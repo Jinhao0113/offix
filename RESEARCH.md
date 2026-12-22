@@ -2,7 +2,7 @@
 
 2026-12-22 · Ubuntu 26.04.1 x86-64 · 本机离线实验
 
-**阶段 1（离线安装与许可存储）已完成，阶段 2/3 已打通应用启动与中文 OOXML 打开。** 在 Wine 12.0-rc3 + MSXML 6 SP2 上补齐 `sppc.dll` 许可文件存储及诚实 stub（不伪造许可授权）、新增 `efswrt.dll` WinRT stub、处理 `CoRegisterActivationFilter` 与禁用硬件加速后，Home 2024（`Home2024Retail`）和 LTSC 2024（`ProPlus2024Volume`）均已通过离线安装（`odt_shell_exit=0`、`Main: returned: 0`），且 Word、Excel、PowerPoint 六个组合全部可稳定启动、完成隐私向导并零崩溃打开中文 `.docx` / `.xlsx` / `.pptx`。当前仍处于未激活/只读状态，LTSC 的 `OSPP.VBS /dstatus` 因 Wine WMI 缺少 `SoftwareLicensingProduct` 无法查询密钥。
+**阶段 3 已恢复 Excel 网格、公式结果及 PowerPoint 缩略图显示。** 在 Wine 12.0-rc3 + MSXML 6 SP2 上补齐 `sppc.dll` 许可文件存储及诚实 stub（不伪造许可授权）、新增 `efswrt.dll` WinRT stub、处理 `CoRegisterActivationFilter` 与禁用硬件加速后，Home 2024（`Home2024Retail`）和 LTSC 2024（`ProPlus2024Volume`）均已通过离线安装（`odt_shell_exit=0`、`Main: returned: 0`），且 Word、Excel、PowerPoint 六个组合全部可稳定启动、完成隐私向导并零崩溃打开中文 `.docx` / `.xlsx` / `.pptx`。当前仍处于未激活/只读状态，LTSC 的 `OSPP.VBS /dstatus` 因 Wine WMI 缺少 `SoftwareLicensingProduct` 无法查询密钥。
 
 ## 1. 本机测试结果
 
@@ -16,6 +16,7 @@
 | 上一组加两项 Bottles 配置 | 17002 | 17002 | 同一调用中止，启动测试也未见可编辑窗口 |
 | **Wine 12.0-rc3，MSXML 6 SP2 + 补丁 `sppc`/`slc`** | **0（安装完成）** | **0（安装完成）** | `odt_shell_exit=0`，`Main: returned: 0`，`ProductReleaseIds` 与版本匹配 Windows，重启后可查回 18/30 个许可 |
 | **上一组 + `efswrt` + `CoRegisterActivationFilter` + 软件渲染** | **三应用打开中文文档无崩溃** | **三应用打开中文文档无崩溃** | 未激活/只读态；Word/PPT 正常渲染中文内容，Excel 网格与部分重绘区域存在黑块 |
+| **再设置 `RenderTechnology=1`** | **三个应用通过文档回归** | **三个应用通过文档回归** | Excel 单元格和公式栏、PPT 缩略图可见，Word 重绘仍有缺陷 |
 
 表中安装数字取自 Click-to-Run 的 `Main: returned`。外层 ODT 的 shell 退出状态单独保留。详见[汇总](evidence/wine.txt)、[Home 对照日志](evidence/windows-home.txt)、[LTSC 对照日志](evidence/windows-ltsc.txt)及[阶段 1/2 归档证据](evidence/phase2/)。每个格子代表一次独立实验，未估算成功率。
 
@@ -35,13 +36,27 @@
 6. **WinRT `Windows.Security.EnterpriseData.ProtectionPolicyManager` 缺失导致 `0x01483052`**：反汇编 `Mso30win32client.dll` 确认其在 `RoGetActivationFactory` 失败时主动崩溃。新增诚实 WinRT stub [patches/wine-efswrt.patch](patches/wine-efswrt.patch)（实现 `IProtectionPolicyManagerStatics2`，`get_IsProtectionEnabled` 槽位 14 经 `_Static_assert` 校验并返回 `FALSE` / `S_OK`）。
 7. **隐私对话框与界面正文空白（`dxgi_resource_GetSharedHandle` stub）**：在 `HKCU\Software\Microsoft\Office\16.0\Common\Graphics` 与 `Policies` 下设置 `DisableHardwareAcceleration=1`、`DisableAnimations=1` 后，`dxgi_resource_GetSharedHandle` 调用从 148 次降为 **0**，中文 UI 文本、图标、链接与按钮全部清晰渲染。[Word 隐私页](evidence/phase2/home-WINWORD-privacy.png)、[Word 开始页](evidence/phase2/home-WINWORD-start.png)。
 
-### 阶段 2/3 文档打开与 OSPP/WMI 实测
+### 阶段 2 文档打开与 OSPP/WMI 实测
 - **六应用打开中文 OOXML 文件无崩溃**：使用自制并通过 XML 校验的 `.local/test-docs/test.{docx,xlsx,pptx}` 走完 3 步隐私向导后，Home 与 LTSC 六个应用均无 WineDbg 崩溃，并干净触发 `SLConsumeRight` stub：
   - Word：[Home](evidence/phase2/home-WINWORD-doc.png) / [LTSC](evidence/phase2/ltsc-WINWORD-doc.png) — 清晰渲染标题、正文与 2×2 表格。
   - PowerPoint：[Home](evidence/phase2/home-POWERPNT-doc.png) / [LTSC](evidence/phase2/ltsc-POWERPNT-doc.png) — 清晰渲染中文标题与副标题幻灯片。
   - Excel：[Home](evidence/phase2/home-EXCEL-doc.png) / [LTSC](evidence/phase2/ltsc-EXCEL-doc.png) — 顶部功能区及“试用期已过……Excel 中的编辑已被禁用”提示（符合未授权状态）正常显示。
-- **已知渲染缺陷**：在 `Xvfb` + `llvmpipe` + `d2d1`（日志含 `d2d_device_context_DrawImage Unhandled image`、`DiscardView1` stub）下，Excel 工作表网格与“选择主题”对话框内部、功能区字体/字号下拉框、PowerPoint 左侧缩略图以及 Word 按 `Escape` 重绘后的页面外围出现黑块。
+- **阶段 2 渲染缺陷**：在 `Xvfb` + `llvmpipe` + `d2d1`（日志含 `d2d_device_context_DrawImage Unhandled image`、`DiscardView1` stub）下，Excel 工作表网格与“选择主题”对话框内部、功能区字体/字号下拉框、PowerPoint 左侧缩略图以及 Word 按 `Escape` 重绘后的页面外围出现黑块。
 - **LTSC 离线只读 OSPP / WMI 状态**：`cscript //nologo "C:\Program Files\Microsoft Office\Office16\OSPP.VBS" /dstatus` 可跑完并输出 `<No installed product keys detected>`（[ltsc-ospp-dstatus.txt](evidence/phase2/ltsc-ospp-dstatus.txt)）；`wmic path SoftwareLicensingProduct` 与 `SoftwareLicensingService` 均返回无效查询（`exit=255`，[ltsc-wmi.txt](evidence/phase2/ltsc-wmi.txt)）。这表明 Wine WMI 尚未暴露 `SoftwareLicensingProduct`/`SoftwareLicensingService`，因此现阶段无法通过 `OSPP.VBS` 查询或配置 KMS。
+
+### 阶段 3 渲染与自动化回归
+
+在相同的 Wine 12.0-rc3、Xvfb、llvmpipe 和禁用 Office 硬件加速的配置下，Excel 在默认 OpenGL、关闭 EGL、WineD3D Vulkan 软件渲染、单独设置 `GdiRendering=1` 时都出现网格黑屏。注册表跟踪显示 Office 会查询 `HKCU\Software\Policies\Microsoft\Office\16.0\Common\Graphics` 下的 `RenderTechnology`。在阶段 2 设置上增加这个 DWORD 并赋值 1 后，两版均显示网格。当前证据能验证这个配置的效果，尚未定位 Wine 内部的具体绘制错误。
+
+| 验收项 | Home | LTSC | 核对内容 |
+|---|---|---|---|
+| Excel | [截图](evidence/phase3/home-EXCEL.png) | [截图](evidence/phase3/ltsc-EXCEL.png) | D2 至 D4 分别显示 37.5、40、77.5。选中 D4 后公式栏显示 `=SUM(D2:D3)` |
+| Word | [截图](evidence/phase3/home-WINWORD.png) | [截图](evidence/phase3/ltsc-WINWORD.png) | 标题、中文正文、2×2 表格。按 Escape 等操作触发重绘后页面外围仍可能变黑 |
+| PowerPoint | [截图](evidence/phase3/home-POWERPNT.png) | [截图](evidence/phase3/ltsc-POWERPNT.png) | 标题、副标题和左侧缩略图可见，窗口边缘偶有黑条 |
+
+[运行脚本](lab/run-apps) 先在隔离副本的 `system.reg` 中将 ClickToRunSvc 设为手动，再执行 `wineboot`。原先在启动之后才改注册表，服务可能在 SamSs 就绪前抢先启动。现逐个等待 SamSs 和 ClickToRunSvc 进入 RUNNING，超时即失败。
+
+[回归记录](evidence/phase3/results.txt) 覆盖两版的空启动和文档模式。脚本在私有显示器上按窗口标题和尺寸处理向导，使用 Alt+F4 退出并核对退出码。文档模式用经过人工检查的 Home 截图作为两版共同参考，对指定区域进行二值化，差异像素超过参考前景像素数的 6% 即失败。此项只覆盖固定样例、字体和分辨率下的可见内容。更换环境后需重新检查参考区域。
 
 ## 3. 可借鉴的项目
 
@@ -62,7 +77,7 @@
 - 当前测试全部在 `bwrap` 隔离网络、`Xvfb` 与 `llvmpipe` 软件渲染下完成，未测试联网激活、真实 GPU、Wayland、中文输入法或剪贴板。
 
 下一阶段优先级：
-1. **渲染缺陷定位**：对比真实 GPU / Vulkan（DXVK）或排查 `d2d1` `DrawImage`（`Unhandled image` / composite mode `0xc`），解决 Excel 网格、下拉框、缩略图与重绘黑块问题。
+1. **重绘缺陷定位**：对比真实 GPU 下的窗口重绘，优先复现 Word 按 Escape 后页面外围变黑和 PowerPoint 窗口边缘黑条。
 2. **源码化补丁**：获取完整 Wine 12.0-rc3 源码后，将 `combase.dll` 的 `CoRegisterActivationFilter` 与 `services.exe`/`secur32` 启动时序整理为正式源码补丁。
 3. **激活与许可路径**：独立验证 Home 账号登录窗口依赖（WebView/mshtml/mscoree）与 LTSC 的 WMI `SoftwareLicensingProduct` / `SoftwareLicensingService` 缺口。
 4. **文档保真度**：在可用编辑态下对比 Windows 与 Wine 的打开、修改、另存、重新打开、导出 PDF（重点核对分页、字体、Excel 公式 `=B2*C2` / `=SUM(D2:D3)` 与 PPT 布局）。

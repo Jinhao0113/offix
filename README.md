@@ -1,6 +1,8 @@
 # Office 2024 on Linux
 
-**阶段 1 已完成，阶段 2/3 已打通应用启动与文档打开。** 在 Wine 12.0-rc3 + MSXML 6 SP2 上应用 `sppc`/`slc` 与 `efswrt` 补丁并禁用硬件加速后，Office 2024 Home（`Home2024Retail`）与 LTSC（`ProPlus2024Volume`）均已完成离线安装（`odt_shell_exit=0`、`Main: returned: 0`），且 Word、Excel、PowerPoint 六个组合均可零崩溃启动并打开中文 `.docx` / `.xlsx` / `.pptx`（当前处于未激活/只读态，部分重绘区域存在黑块）。详见[调研报告与实验矩阵](RESEARCH.md)、[Wine 运行摘要](evidence/wine.txt)与[阶段 1/2 截图及日志](evidence/phase2/)。
+**Office 2024 Home 和 LTSC 均可在 Wine 下离线安装并只读打开中文文档。** Excel 网格、中文单元格和公式结果已经可见。Word 正文、表格及 PowerPoint 幻灯片、缩略图均通过截图对照。Word 重绘和 PowerPoint 窗口边缘仍可能出现黑块。两版均未激活，尚未验证编辑、保存和导出。
+
+[Home Excel](evidence/phase3/home-EXCEL.png) · [LTSC Excel](evidence/phase3/ltsc-EXCEL.png) · [回归记录](evidence/phase3/results.txt) · [实验矩阵与限制](RESEARCH.md)
 
 ## 直接启动 Windows 对照机
 
@@ -41,9 +43,17 @@
 - [patches/wine-sppc.patch](patches/wine-sppc.patch)：许可文件存储实现及诚实 stub（`SLLoadApplicationPolicies`、`SLGetApplicationPolicy`、`SLUnloadApplicationPolicies`、`SLSetAuthenticationData`、`SLGetAuthenticationResult`、`SLConsumeRight`），不伪造许可授权。
 - [patches/wine-efswrt.patch](patches/wine-efswrt.patch)：`Windows.Security.EnterpriseData.ProtectionPolicyManager`（`IProtectionPolicyManagerStatics2`）诚实 WinRT stub。
 - [lab/build-wine](lab/build-wine)：同时执行对 Wine 12.0-rc3 `x86_64` `combase.dll` 副本中 `CoRegisterActivationFilter` 两处 `E_NOTIMPL` 返回的严格字节校验与补丁（不修改 `.local/tools/`）。
-- [lab/run-apps](lab/run-apps)：封装 `LANG=zh_CN.UTF-8`、`SamSs` → `ClickToRunSvc` 启动顺序、`vcruntime140`/`riched20` 覆盖、`efswrt` WinRT 注册与 `DisableHardwareAcceleration=1`。
+- [lab/run-apps](lab/run-apps)：封装 `LANG=zh_CN.UTF-8`、`SamSs` → `ClickToRunSvc` 启动顺序、`vcruntime140`/`riched20` 覆盖、`efswrt` WinRT 注册、`DisableHardwareAcceleration=1` 与 `RenderTechnology=1`。
 
-基线安装复现与校验：
+### 应用回归
+
+`lab/run-apps` 使用下列已有的本机安装前缀。每次会创建一个隔离副本，在本机 ext4 上占用约 6 GiB。首行打印的目录中保留日志、窗口树和截图。运行环境需提供 Xvfb、xwininfo、libXtst 和支持 XCB 的 Python Pillow。
+
+- 默认 `apps` 模式检查三个主窗口和正常退出。加 `docs` 后会打开 [三个测试文档](lab/fixtures/)，并在私有 Xvfb 内完成中文首次向导，选择不发送可选诊断数据。
+- [检查脚本](lab/check-apps.py) 在 1280×1024 下对照 [参考截图](evidence/phase3/)。Excel 选中 D4，核对网格、中文行名、三处计算结果和公式栏。Word 检查标题、正文、表格。PowerPoint 检查标题、副标题及缩略图。
+- 服务未就绪、文档区域不匹配、应用提前结束或无法正常退出时，命令返回非零。窗口检查失败时查看运行目录中的 `*-failure.png` 和 `*-failure.txt`。
+
+### 基线安装复现与校验
 
 ```bash
 ./lab/wine-test home stable builtin

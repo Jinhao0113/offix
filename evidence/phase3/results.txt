@@ -1,0 +1,38 @@
+=== ./lab/run-apps home apps ===
+SamSs RUNNING at 1
+ClickToRunSvc RUNNING at 1
+EXCEL dialog=Microsoft 尊重你的隐私
+EXCEL dialog=一起变得更好
+EXCEL dialog=助推你的体验
+EXCEL PASS exit=0 checks=main window
+WINWORD PASS exit=0 checks=main window
+POWERPNT PASS exit=0 checks=main window
+=== ./lab/run-apps home docs ===
+SamSs RUNNING at 1
+ClickToRunSvc RUNNING at 1
+EXCEL dialog=Microsoft 尊重你的隐私
+EXCEL dialog=一起变得更好
+EXCEL dialog=助推你的体验
+EXCEL PASS exit=0 checks=['grid', 'A1:A4', 'D2=37.5', 'D3=40', 'D4=77.5', 'D4 formula']
+WINWORD dialog=查看全新外观
+WINWORD PASS exit=0 checks=['heading', 'paragraph', 'table']
+POWERPNT PASS exit=0 checks=['title', 'subtitle', 'thumbnail']
+=== ./lab/run-apps ltsc apps ===
+SamSs RUNNING at 1
+ClickToRunSvc RUNNING at 1
+EXCEL dialog=Microsoft 尊重你的隐私
+EXCEL dialog=一起变得更好
+EXCEL dialog=助推你的体验
+EXCEL PASS exit=0 checks=main window
+WINWORD PASS exit=0 checks=main window
+POWERPNT PASS exit=0 checks=main window
+=== ./lab/run-apps ltsc docs ===
+SamSs RUNNING at 1
+ClickToRunSvc RUNNING at 1
+EXCEL dialog=Microsoft 尊重你的隐私
+EXCEL dialog=一起变得更好
+EXCEL dialog=助推你的体验
+EXCEL PASS exit=0 checks=['grid', 'A1:A4', 'D2=37.5', 'D3=40', 'D4=77.5', 'D4 formula']
+WINWORD dialog=查看全新外观
+WINWORD PASS exit=0 checks=['heading', 'paragraph', 'table']
+POWERPNT PASS exit=0 checks=['title', 'subtitle', 'thumbnail']

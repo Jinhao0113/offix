@@ -22,10 +22,16 @@ done
 run=$(mktemp -d "$PWD/.local/run-$sku.XXXXXX")
 echo "$run"
 cp -a --reflink=auto "$src/prefix" "$run/"
+# Prevent auto-start during wineboot, before SamSs can be started explicitly.
+sed -i '/^\[System\\\\ControlSet001\\\\Services\\\\ClickToRunSvc\]/,/^$/s/^"Start"=dword:00000002$/"Start"=dword:00000003/' "$run/prefix/system.reg"
+if ! sed -n '/^\[System\\\\ControlSet001\\\\Services\\\\ClickToRunSvc\]/,/^$/p' "$run/prefix/system.reg" | grep -Fx '"Start"=dword:00000003' >/dev/null; then
+  echo "ClickToRunSvc was not configured for manual start" >&2
+  exit 1
+fi
 if [[ "$mode" == docs ]]; then
   for doc in test.docx test.xlsx test.pptx; do
-    [[ -f ".local/test-docs/$doc" ]] || { echo "missing .local/test-docs/$doc" >&2; exit 1; }
-    cp ".local/test-docs/$doc" "$run/"
+    [[ -f "lab/fixtures/$doc" ]] || { echo "missing lab/fixtures/$doc" >&2; exit 1; }
+    cp "lab/fixtures/$doc" "$run/"
   done
 fi
 
@@ -45,17 +51,18 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
   --tmpfs /tmp --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
   --setenv LIBGL_ALWAYS_SOFTWARE 1 --dir /var --ro-bind "$PWD/.local/tools" /tools \
-  --ro-bind "$PWD/.local/build" /build \
+  --ro-bind "$PWD/.local/build" /build --ro-bind "$PWD/lab" /lab \
+  --ro-bind "$PWD/evidence/phase3" /references \
   "${extra[@]}" --bind "$run" /work --chdir /work --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
   --setenv HOME /work --setenv USER lab --setenv LANG zh_CN.UTF-8 --setenv LC_ALL zh_CN.UTF-8 \
   --setenv WINEPREFIX /work/prefix --setenv MODE "$mode" \
   --setenv WINEDLLPATH /build/x86_64-windows:/build/i386-windows \
   --setenv WINEDLLOVERRIDES 'msxml6,vcruntime140,vcruntime140_1,msvcp140,riched20=n,b;mscoree,mshtml,winemenubuilder.exe=' \
-  --setenv WINEDEBUG 'err+all,+slc,+eventlog,fixme+efswrt' xvfb-run -e /work/xvfb.log bash -c '
-    set -u
+  --setenv WINEDEBUG 'err+all,+slc,+eventlog,fixme+efswrt' xvfb-run -s "-screen 0 1280x1024x24" -e /work/xvfb.log bash -c '
+    set -eu
+    trap "wineserver -k || true" EXIT
     wineserver -p
-    wineboot -u >service.log 2>&1
-    wine reg add "HKLM\SYSTEM\CurrentControlSet\Services\ClickToRunSvc" /v Start /t REG_DWORD /d 3 /f >>service.log 2>&1
+    wineboot -u >>service.log 2>&1
     wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v InstallLanguage /t REG_SZ /d 0804 /f >>service.log 2>&1
     wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v Default /t REG_SZ /d 0804 /f >>service.log 2>&1
     wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v InstallLanguage /t REG_DWORD /d 2052 /f >>service.log 2>&1
@@ -66,6 +73,7 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
       wine reg add "$gkey" /v DisableHardwareAcceleration /t REG_DWORD /d 1 /f >>service.log 2>&1
       wine reg add "$gkey" /v DisableAnimations /t REG_DWORD /d 1 /f >>service.log 2>&1
     done
+    wine reg add "HKCU\Software\Policies\Microsoft\Office\16.0\Common\Graphics" /v RenderTechnology /t REG_DWORD /d 1 /f >>service.log 2>&1
     for k in Word Excel PowerPoint; do
       wine reg delete "HKCU\Software\Microsoft\Office\16.0\\$k\Resiliency" /f >>service.log 2>&1 || true
     done
@@ -75,49 +83,19 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
       wine reg add "$rootkey" /v Threading /t REG_DWORD /d 0 /f >>service.log 2>&1
       wine reg add "$rootkey" /v TrustLevel /t REG_DWORD /d 0 /f >>service.log 2>&1
     done
-    wine sc start SamSs >>service.log 2>&1 || true
-    for i in $(seq 1 30); do
-      if wine sc query SamSs 2>/dev/null | grep -q "RUNNING"; then
-        echo "SamSs RUNNING at $i" >>service.log
-        break
-      fi
-      sleep 1
-    done
-    wine sc start ClickToRunSvc >>service.log 2>&1 || true
-    for i in $(seq 1 30); do
-      if wine sc query ClickToRunSvc 2>/dev/null | grep -q "RUNNING"; then
-        echo "ClickToRunSvc RUNNING at $i" >>service.log
-        break
-      fi
-      sleep 1
-    done
-    root="C:\Program Files\Microsoft Office\root"
-    if [[ "$MODE" == docs ]]; then
-      entries=("WINWORD:test.docx" "EXCEL:test.xlsx" "POWERPNT:test.pptx")
-    else
-      entries=("WINWORD:" "EXCEL:" "POWERPNT:")
-    fi
-    for entry in "${entries[@]}"; do
-      app=${entry%:*}
-      doc=${entry#*:}
-      if [[ -n "$doc" ]]; then
-        wine "$root\Office16\\$app.EXE" "Z:\work\\$doc" >"$app.log" 2>&1 &
-      else
-        wine "$root\Office16\\$app.EXE" >"$app.log" 2>&1 &
-      fi
-      pid=$!
-      for s in $(seq 1 20); do
-        if ! kill -0 "$pid" 2>/dev/null; then break; fi
+    for service in SamSs ClickToRunSvc; do
+      wine sc start "$service" >>service.log 2>&1 || true
+      for i in $(seq 1 30); do
+        if wine sc query "$service" 2>/dev/null | grep -q RUNNING; then
+          echo "$service RUNNING at $i" >>service.log
+          break
+        fi
+        if [[ $i == 30 ]]; then
+          echo "$service failed to reach RUNNING" >&2
+          exit 1
+        fi
         sleep 1
       done
-      xwininfo -root -tree >"$app.txt" 2>&1 || true
-      import -window root "$app.png" 2>/dev/null || true
-      if kill -0 "$pid" 2>/dev/null; then
-        echo "running at 20s" >>"$app.log"
-        timeout 10 wine taskkill /f /im "$app.EXE" >>"$app.log" 2>&1 || true
-      else
-        wait "$pid"; echo "app_exit=$?" >>"$app.log"
-      fi
     done
-    wineserver -k
+    python3 -u /lab/check-apps.py "$MODE"
   '
