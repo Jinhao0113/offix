@@ -1,0 +1,51 @@
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:seh:WerRegisterRuntimeExceptionModule (L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\c2r64werhandler.dll", 0000000000000000) stub
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD7F1E76D, 32) stub
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:ver:GetCurrentPackageId (0000009556D3F0B0 0000000000000000): stub
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0654:fixme:process:RegisterApplicationRecoveryCallback 00006F7DD0A651E0, 00006F7DD129C0DC, 0, 0: stub, faking success
+0654:fixme:process:RegisterApplicationRestart (L"/restore",0)
+0654:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD1D30279, 56) stub
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0654:fixme:ver:GetCurrentPackageId (0000009556D3F660 0000000000000000): stub
+0654:fixme:seh:WerRegisterFile (L"C:\\users\\lab\\AppData\\Local\\Temp\\{A4ED69A9-57CE-4330-B95D-F59FE8A9A702} - OProcSessId.dat", 2, 3) stub
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 15, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 14, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 13, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 12, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 11, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 10, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 9, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 8, result 0000009556D3F420
+0654:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 7, result 0000009556D3F420
+0654:fixme:advapi:RegisterEventSourceW ((null),L"Microsoft Office 16 Alerts"): stub
+0654:fixme:advapi:ReportEventW (00000000CAFE4242,0x0004,0x0000,0x0000012c,0000000000000000,0x0002,0x00000000,0000009556D3F508,0000000000000000): stub
+0654:fixme:advapi:DeregisterEventSource (00000000CAFE4242) stub
+0654:fixme:wtsapi:WTSRegisterSessionNotification Stub 000000000003004E 0x00000000
+0654:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+0654:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+0654:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+0654:fixme:seh:WerRegisterCustomMetadata (L"Audience", L"Production_LTSC2024") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"AudienceGroup", L"Production") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"Channel", L"LTSC2024") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"InstallType", L"2") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"OfficeProcArch", L"x64") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"SessionId", L"{A4ED69A9-57CE-4330-B95D-F59FE8A9A702}") stub
+0654:fixme:seh:WerRegisterCustomMetadata (L"ClientId", L"{CF1679F7-9EFA-4E2E-8BD9-8C554E6D6225}") stub
+0654:fixme:process:GetProcessMitigationPolicy (000000000000014C, 1, 0000009556D3FAD8, 4): stub
+0654:fixme:process:SetProcessMitigationPolicy (1, 0000009556D3FAD8, 4): stub
+0654:fixme:system:SetThreadDpiHostingBehavior (1): stub
+0654:fixme:powrprof:PowerDeterminePlatformRole stub
+0654:fixme:ntdll:NtQueryInformationToken TokenUIAccess stub!
+0654:err:ole:com_get_class_object apartment not initialised
+0654:fixme:ntdll:NtQuerySystemInformation (0x000000c9,0x9556d3f370,0x00000004,(nil)) stub
+0654:fixme:seh:WerUnregisterRuntimeExceptionModule (L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\c2r64werhandler.dll", 0000000000000000) stub

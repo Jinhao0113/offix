@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+lab/build-wine
+lab/build-probe
+run=$(lab/wine-test home devel probe) || { echo "Failed in $run" >&2; exit 1; }
+echo "$run"
+for f in probe probe32; do
+  diff -u evidence/sppc/windows.txt <(tr -d '\r' <"$run/$f.txt")
+  echo "$f matches Windows"
+done

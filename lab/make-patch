@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+base=$(mktemp -d "$PWD/.local/clean-wine.XXXXXX")
+trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$base"' EXIT
+tar -xf source/wine_11.0~repack.orig.tar.xz --strip-components=1 -C "$base" --wildcards \
+  '*/dlls/sppc/*' '*/dlls/slc/*' '*/include/slpublic.h' '*/include/slerror.h'
+mkdir -p patches
+out=patches/wine-sppc.patch
+for file in include/slpublic.h include/slerror.h dlls/slc/slc.spec dlls/slc/tests/slc.c \
+    dlls/sppc/{Makefile.in,sppc.spec,sppc.c,license.c}; do
+  old=a/$file
+  if [[ ! -f "$base/$file" ]]; then old=/dev/null; fi
+  diff -uN --label "$old" --label "b/$file" "$base/$file" "source/wine/$file" || [[ $? == 1 ]]
+done >"$out"
+patch -p1 --dry-run -d "$base" <"$out"

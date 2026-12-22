@@ -1,0 +1,120 @@
+wine-11.0
+home-stable.iNPk98
+odt_shell_exit=106
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Orchestration::TryRefreshMergedManifest 2147942487 HResultOnly (removeChild failed , Error:0x80070057)
+C2R::Worker::TaskExecutionThreadProc 30088 UnexpectedError (Orchestration::UpdateAppV: TryRefreshMergedManifest failed)
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3
+home-devel.TfKhAG
+odt_shell_exit=106
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Worker::TaskExecutionThreadProc 30175 AppVISVAPIError (OISVAPI::ConfigurePackage Failed. publishScope = 1: [AppV Error: Code(0x3e504e25-0x80070057) Result(Error) Type(Windows) Module(Shared Component - 5) File(xmlutils.cpp : 624)] , Error:0x80070057) Source: 0x3e504e25-0x80070057
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3
+ltsc-devel.VClxpQ
+odt_shell_exit=106
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Worker::TaskExecutionThreadProc 30175 AppVISVAPIError (OISVAPI::ConfigurePackage Failed. publishScope = 1: [AppV Error: Code(0x3e504e25-0x80070057) Result(Error) Type(Windows) Module(Shared Component - 5) File(xmlutils.cpp : 624)] , Error:0x80070057) Source: 0x3e504e25-0x80070057
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-11.0
+ltsc-stable.cz0NoA
+odt_shell_exit=106
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Orchestration::TryRefreshMergedManifest 2147942487 HResultOnly (removeChild failed , Error:0x80070057)
+C2R::Worker::TaskExecutionThreadProc 30088 UnexpectedError (Orchestration::UpdateAppV: TryRefreshMergedManifest failed)
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-11.0
+home-stable-msxml6.DiGvuH
+wine: Unhandled page fault on execute access to 0000000076873A90 at address 0000000076873A90 (thread 0160), starting debugger...
+odt_shell_exit=5
+StandaloneStartupBehavior::QueueOrResumeScenario 2147942405 HResultOnly (CoCreateInstance failed , Error:0x80070005)
+Main: returned: 17001
+wWinMain 317 C2RClient returned a failing exit code
+WINWORD absent
+EXCEL absent
+POWERPNT absent
+wine-11.0
+ltsc-stable-msxml6.geFHVU
+wine: Unhandled page fault on execute access to 0000000076873A90 at address 0000000076873A90 (thread 0160), starting debugger...
+odt_shell_exit=5
+StandaloneStartupBehavior::QueueOrResumeScenario 2147942405 HResultOnly (CoCreateInstance failed , Error:0x80070005)
+Main: returned: 17001
+wWinMain 317 C2RClient returned a failing exit code
+WINWORD absent
+EXCEL absent
+POWERPNT absent
+wine-12.0-rc3
+home-devel-msxml6.ztWugO
+wine: Unimplemented function sppc.dll.SLInstallLicense called at address 00006F205D82B51E (thread 0590), starting debugger...
+odt_shell_exit=106
+ProductReleaseIds    REG_SZ    Home2024Retail
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Worker::TaskExecutionThreadProc 2147483904 ErrorCodeOnly (Licenses Installation. , Error:0x80000100)
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3
+ltsc-devel-msxml6.W7Hezg
+wine: Unimplemented function sppc.dll.SLInstallLicense called at address 00006F7DD9E2B51E (thread 05a8), starting debugger...
+odt_shell_exit=106
+ProductReleaseIds    REG_SZ    ProPlus2024Volume
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Worker::TaskExecutionThreadProc 2147483904 ErrorCodeOnly (Licenses Installation. , Error:0x80000100)
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3
+home-devel-c2r.HZ1so4
+wine: Unimplemented function sppc.dll.SLInstallLicense called at address 00006F7A0B47B51E (thread 059c), starting debugger...
+odt_shell_exit=106
+ProductReleaseIds    REG_SZ    Home2024Retail
+wWinMain 317 C2RClient returned a failing exit code
+C2R::Worker::TaskExecutionThreadProc 2147483904 ErrorCodeOnly (Licenses Installation. , Error:0x80000100)
+Main: returned: 17002
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3
+ltsc-devel-c2r.JYbIY7
+wine: Unimplemented function sppc.dll.SLInstallLicense called at address 00006F8EA3FCB51E (thread 05b4), starting debugger...
+odt_shell_exit=106
+ProductReleaseIds    REG_SZ    ProPlus2024Volume
+wWinMain 317 C2RClient returned a failing exit code
+Main: returned: 17002
+C2R::Worker::TaskExecutionThreadProc 2147483904 ErrorCodeOnly (Licenses Installation. , Error:0x80000100)
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3-patched
+wine-12.0-rc3
+home-devel-patched.ECjfg1
+odt_shell_exit=0
+ProductReleaseIds    REG_SZ    Home2024Retail
+Main: returned: 0
+WINWORD present
+EXCEL present
+POWERPNT present
+wine-12.0-rc3-patched
+wine-12.0-rc3
+ltsc-devel-patched.uxsyGx
+odt_shell_exit=0
+ProductReleaseIds    REG_SZ    ProPlus2024Volume
+Main: returned: 0
+WINWORD present
+EXCEL present
+POWERPNT present

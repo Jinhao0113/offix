@@ -1,0 +1,10 @@
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current" SourcePath="D:\" Version="16.0.17928.20148" AllowCdnFallback="FALSE">
+    <Product ID="Home2024Retail">
+      <Language ID="zh-cn" />
+    </Product>
+  </Add>
+  <Property Name="AUTOACTIVATE" Value="0" />
+  <Updates Enabled="FALSE" />
+  <Display Level="None" AcceptEULA="TRUE" />
+</Configuration>

@@ -1,0 +1,18 @@
+No errors were found on the image.
+212079/1572864 = 13.48% allocated, 4.89% fragmented, 0.00% compressed clusters
+Image end offset: 13908049920
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       home-installed        0 B 2026-12-22 16:22:56  0000:00:00.000          0
+No errors were found on the image.
+213917/1572864 = 13.60% allocated, 5.02% fragmented, 0.00% compressed clusters
+Image end offset: 14026539008
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       ltsc-installed        0 B 2026-12-22 16:22:56  0000:00:00.000          0
+No errors were found on the image.
+172744/1572864 = 10.98% allocated, 34.74% fragmented, 0.00% compressed clusters
+Image end offset: 11349524480
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       win10-clean           0 B 2026-12-22 16:09:48  0000:00:00.000          0

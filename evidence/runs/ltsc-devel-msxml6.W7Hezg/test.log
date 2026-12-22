@@ -1,0 +1,1587 @@
+wine-12.0-rc3
+wine: created the configuration directory '/work/prefix'
+002c:fixme:actctx:parse_depend_manifests Could not find dependent assembly L"Microsoft.Windows.Common-Controls" (6.0.0.0)
+004c:fixme:actctx:parse_depend_manifests Could not find dependent assembly L"Microsoft.Windows.Common-Controls" (6.0.0.0)
+0054:fixme:actctx:parse_depend_manifests Could not find dependent assembly L"Microsoft.Windows.Common-Controls" (6.0.0.0)
+0054:err:ole:StdMarshalImpl_MarshalInterface Failed to create ifstub, hr 0x80004002
+0054:err:ole:CoMarshalInterface Failed to marshal the interface {6d5140c1-7436-11ce-8034-00aa006009fa}, hr 0x80004002
+0054:err:ole:apartment_get_local_server_stream Failed: 0x80004002
+0054:warn:seh:dispatch_exception RPC_S_SERVER_UNAVAILABLE exception (code=6ba) raised
+0054:err:ole:start_rpcss Failed to open RpcSs service
+004c:err:ole:StdMarshalImpl_MarshalInterface Failed to create ifstub, hr 0x80004002
+004c:err:ole:CoMarshalInterface Failed to marshal the interface {6d5140c1-7436-11ce-8034-00aa006009fa}, hr 0x80004002
+004c:err:ole:apartment_get_local_server_stream Failed: 0x80004002
+00d8:fixme:msg:pack_message msg 14 (WM_ERASEBKGND) not supported yet
+002c:err:setupapi:do_file_copyW Unsupported style(s) 0x10
+00f4:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+002c:err:setupapi:SetupDiInstallDevice Failed to start service L"winebth" for device L"ROOT\\WINE\\winebth", error 1359.
+002c:err:setupapi:SetupDiInstallDevice Failed to control service L"winebth" for device L"ROOT\\WINE\\winebth", error 1062.
+002c:err:setupapi:do_file_copyW Unsupported style(s) 0x10
+002c:err:setupapi:do_file_copyW Unsupported style(s) 0x10
+011c:err:setupapi:do_file_copyW Unsupported style(s) 0x10
+011c:err:setupapi:do_file_copyW Unsupported style(s) 0x10
+0144:err:wineboot:process_run_key Error running cmd L"C:\\windows\\system32\\winemenubuilder.exe -a -r" (126).
+004c:warn:seh:dispatch_exception RPC_S_SERVER_UNAVAILABLE exception (code=6ba) raised
+004c:err:ole:start_rpcss Failed to start RpcSs service
+0160:err:rpc:I_RpcReceive we got fault packet with status 0x1c010003
+0160:warn:seh:dispatch_exception unknown exception (code=6b5) raised
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"MountMgr" failed to start: 1053
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"PlugPlay" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"Eventlog" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"nsiproxy" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"NDIS" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"winebus" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"wineusb" failed to start: 1115
+0154:fixme:service:scmdatabase_autostart_services Auto-start service L"winebth" failed to start: 1115
+002c:err:wineboot:process_run_key Error running cmd L"C:\\windows\\system32\\winemenubuilder.exe -a -r" (126).
+00a4:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+003c:fixme:service:scmdatabase_autostart_services Auto-start service L"winebth" failed to start: 1359
+
+Microsoft Windows 10.0.19045
+Volume in drive D has no label.
+Volume Serial Number is 4400-0000
+
+Directory of D:
+
+11/21/2024  10:06 AM    <DIR>          Office
+       0 files                        0 bytes
+       1 directory             861,205,204,992 bytes free
+
+0100:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 00000000, 0) stub
+0108:warn:seh:dispatch_exception RPC_S_SERVER_UNAVAILABLE exception (code=6ba) raised
+0100:fixme:ole:CoInitializeSecurity 00000000, -1, 00000000, 00000000, 0, 3, 00000000, 0, 00000000 stub
+0100:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 00000000, 0) stub
+0100:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00D33041, 56) stub
+0100:fixme:ver:GetCurrentPackageId (002BEAAC 00000000): stub
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:fixme:ver:GetCurrentPackageId (002BE478 00000000): stub
+0100:fixme:sync:SetWaitableTimerEx (000000AC, 002BEAB0, 0, 00000000, 00000000, 00000000, 21600070) semi-stub
+0100:warn:seh:dispatch_exception RPC_S_SERVER_UNAVAILABLE exception (code=6ba) raised
+0100:warn:seh:dispatch_exception RPC_S_SERVER_UNAVAILABLE exception (code=6ba) raised
+0100:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+0100:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+0148:fixme:netprofm:init_networks no support for detecting network changes
+0100:fixme:process:SetProcessMitigationPolicy (16, 002BEEB4, 4): stub
+0100:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0100:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0100:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0100:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BE6A8 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BE6B0
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:fixme:ver:GetPackagesByPackageFamily (L"Microsoft.Office.Desktop_8wekyb3d8bbwe" 002BE6B4 00000000 002BE6B8 00000000): stub
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BE398 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BE3A0
+0100:fixme:combase:RoGetActivationFactory (L"Windows.Management.Deployment.PackageManager", {00000035-0000-0000-c000-000000000046}, 002BDDC4): semi-stub
+0100:fixme:appx:factory_QueryInterface {94ea2b94-e9cc-49e0-c0ff-ee64ca8f5b90} not implemented, returning E_NOINTERFACE.
+0100:fixme:appx:package_manager_FindPackagesByNamePublisher iface 01FD72B0, name L"Microsoft.Office.Desktop", publisher L"_8wekyb3d8bbwe", packages 002BDE4C stub!
+0100:fixme:combase:RoOriginateLanguageException 0x80004001, L"", 00000000: stub
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BE64C 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BE654
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0140:fixme:netprofm:init_networks no support for detecting network changes
+0140:fixme:netprofm:init_networks no support for detecting network changes
+0174:fixme:kernelbase:AppPolicyGetThreadInitializationType FFFFFFFA, 02A9FF08
+0174:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 01FEEF34): semi-stub
+0174:fixme:netprofm:init_networks no support for detecting network changes
+0174:fixme:netprofm:cost_manager_GetCost 01FFED7C, 02A9FD34, 00000000
+0174:fixme:netprofm:connection_point_Advise 01FFEDE0, 01FEEF28, 01FEEFC0 - semi-stub
+0174:fixme:netprofm:connection_point_Advise 01FFEE04, 01FEEF28, 01FEEFBC - semi-stub
+0174:fixme:netprofm:connection_point_Advise 01FFED98, 01FEEF28, 01FEEFC4 - semi-stub
+0100:fixme:file:NtLockFile I/O completion on lock not implemented yet
+0100:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 002BD9E0): semi-stub
+0100:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 002BD9DC): semi-stub
+0100:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 75994050, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 002BD9D0 stub!
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:crypt:I_CertUpdateStore semi-stub
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId="1.3.6.1.4.1.311.2.1.28"
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId="1.3.6.1.4.1.311.2.1.28"
+0100:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId=(null)
+0100:fixme:wintrust:CryptCATEnumerateCatAttr 02059C00, 00000000
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BCC80 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BCC88
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BCC80 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BCC88
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0100:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId="1.3.6.1.4.1.311.2.1.28"
+0100:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId=(null)
+0100:fixme:wintrust:CryptCATEnumerateCatAttr 020DAB90, 00000000
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BCC80 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BCC88
+0100:fixme:wldp:WldpGetLockdownPolicy 00000000 002BCC80 0
+0100:fixme:wldp:WldpQueryWindowsLockdownMode 002BCC88
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0180:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0180:fixme:ole:CoInitializeSecurity 0000000000000000, -1, 0000000000000000, 0000000000000000, 0, 3, 0000000000000000, 0, 0000000000000000 stub
+0180:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0180:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF740963831, 56) stub
+0180:fixme:ver:GetCurrentPackageId (00000071EF4EF5B0 0000000000000000): stub
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:fixme:ver:GetCurrentPackageId (00000071EF4EF7E0 0000000000000000): stub
+0180:fixme:sync:SetWaitableTimerEx (00000000000000B0, 00000071EF4EF5D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 21600070) semi-stub
+0180:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+018c:fixme:netprofm:init_networks no support for detecting network changes
+0180:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0184:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0184:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0184:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0184:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0180:fixme:process:SetProcessMitigationPolicy (16, 00000071EF4EFA90, 4): stub
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0180:fixme:reg:NtSetInformationKey (0x170,0x00000002,0x71ef4eebc8,0x00000004) stub
+0180:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+01b4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+01b4:fixme:ver:GetCurrentPackageId (00000071F25BD870 0000000000000000): stub
+01b4:fixme:msi:open_userdata_comp_key only looking at the current user
+00c4:fixme:service:svcctl_ChangeServiceConfig2W SERVICE_CONFIG_FAILURE_ACTIONS not implemented: period 86400 msg (null) cmd (null)
+01b4:fixme:service:SetServiceObjectSecurity 00000071F07DCAC0 4 00000071F07DEA40
+01c0:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+01c0:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+01c0:fixme:ole:CoInitializeSecurity 0000000000000000, -1, 0000000000000000, 0000000000000000, 0, 3, 0000000000000000, 0, 0000000000000000 stub
+01c0:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+01c0:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF740963831, 56) stub
+01c0:fixme:ver:GetCurrentPackageId (000000DD77FAF5B0 0000000000000000): stub
+01c0:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+01c0:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+01c0:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+01c0:fixme:ver:GetCurrentPackageId (000000DD77FAF7E0 0000000000000000): stub
+01c0:fixme:sync:SetWaitableTimerEx (000000000000009C, 000000DD77FAF5D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 21600070) semi-stub
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01c0:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+01c0:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01c4:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+01c4:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+01c4:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+01c4:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+01c0:fixme:process:SetProcessMitigationPolicy (16, 000000DD77FAFA90, 4): stub
+01e4:fixme:wkscli:NetGetJoinInformation Semi-stub (null) 000000DD7A1EF5E0 000000DD7A1EF5D0
+01e0:fixme:reg:NtSetInformationKey (0x184,0x00000002,0xdd79fddcc8,0x00000004) stub
+01f8:fixme:netprofm:init_networks no support for detecting network changes
+01e0:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+01f8:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01f8:fixme:netprofm:connection_point_Advise 000000DD7923BC60, 000000DD79259320, 000000DD7A81FEC0 - semi-stub
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId="1.3.6.1.4.1.311.2.1.28"
+0214:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId=(null)
+0214:fixme:wintrust:CryptCATEnumerateCatAttr 000000DD79318F60, 0000000000000000
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B9289D8 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B9289D4
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B928A08 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B928A04
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType 1.3.6.1.4.1.311.2.1.4
+0214:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId="1.3.6.1.4.1.311.2.1.28"
+0214:fixme:wintrust:SOFTPUB_VerifyImageHash Cannot verify hash for pszObjId=(null)
+0214:fixme:wintrust:CryptCATEnumerateCatAttr 000000DD79326080, 0000000000000000
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B9289D8 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B9289D4
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B928A08 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B928A04
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B92DEB8 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B92DEB4
+0214:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+0214:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+0214:fixme:wkscli:NetGetJoinInformation Semi-stub (null) 000000DD7B92DFF0 000000DD7B92DFE0
+0214:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 000000DD7B92E1C8 0
+0214:fixme:wldp:WldpQueryWindowsLockdownMode 000000DD7B92E1C4
+0224:fixme:wofutil:WofShouldCompressBinaries L"C:", 000000DD79320F64
+0224:fixme:file:NtLockFile I/O completion on lock not implemented yet
+0148:fixme:netprofm:init_networks no support for detecting network changes
+0148:fixme:netprofm:init_networks no support for detecting network changes
+0140:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{245d8541-3943-4422-b025-13a784f679b7},0): stub
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{5d3e9a59-e9d5-4b00-a6bd-ff34ff516548},0): stub
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{a7ad8041-b45a-4cae-87a3-eecbb468a9e1},0): stub
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{98a7f580-01f7-48aa-9c0f-44352c29e5c0},0): stub
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{02731015-4510-4526-99e6-e5a17ebd1aea},0): stub
+0144:fixme:win:RegisterPowerSettingNotification (00010056,{3c0f4548-c03f-4c4d-b9f2-237ede686376},0): stub
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+022c:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 00000071F07D2C68): semi-stub
+022c:fixme:netprofm:init_networks no support for detecting network changes
+022c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+022c:fixme:netprofm:cost_manager_GetCost 00000071F08288E8, 00000071F26BFC90, 0000000000000000
+022c:fixme:netprofm:connection_point_Advise 00000071F0828990, 00000071F07D2C50, 00000071F07D2D60 - semi-stub
+022c:fixme:netprofm:connection_point_Advise 00000071F08289C8, 00000071F07D2C50, 00000071F07D2D5C - semi-stub
+022c:fixme:netprofm:connection_point_Advise 00000071F0828920, 00000071F07D2C50, 00000071F07D2D64 - semi-stub
+0184:fixme:file:NtLockFile I/O completion on lock not implemented yet
+0184:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 00000071F0C9F200): semi-stub
+0184:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 00000071F0C9F218): semi-stub
+0184:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F7DD2B14098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 00000071F0C9F220 stub!
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+018c:fixme:netprofm:init_networks no support for detecting network changes
+018c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0184:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0234:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 000000DD7ED50F38): semi-stub
+0234:fixme:netprofm:init_networks no support for detecting network changes
+0234:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0234:fixme:netprofm:cost_manager_GetCost 000000DD7BE66F78, 000000DD7B92FC90, 0000000000000000
+0234:fixme:netprofm:connection_point_Advise 000000DD7BE67020, 000000DD7ED50F20, 000000DD7ED51030 - semi-stub
+0234:fixme:netprofm:connection_point_Advise 000000DD7BE67058, 000000DD7ED50F20, 000000DD7ED5102C - semi-stub
+0234:fixme:netprofm:connection_point_Advise 000000DD7BE66FB0, 000000DD7ED50F20, 000000DD7ED51034 - semi-stub
+01c4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 000000DD7955EFD0): semi-stub
+01c4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 000000DD7955EFE8): semi-stub
+01c4:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F7DD2B14098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 000000DD7955EFF0 stub!
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01cc:fixme:netprofm:init_networks no support for detecting network changes
+01cc:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{245d8541-3943-4422-b025-13a784f679b7},0): stub
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{5d3e9a59-e9d5-4b00-a6bd-ff34ff516548},0): stub
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{a7ad8041-b45a-4cae-87a3-eecbb468a9e1},0): stub
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{98a7f580-01f7-48aa-9c0f-44352c29e5c0},0): stub
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{02731015-4510-4526-99e6-e5a17ebd1aea},0): stub
+0188:fixme:win:RegisterPowerSettingNotification (0000000000010060,{3c0f4548-c03f-4c4d-b9f2-237ede686376},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{245d8541-3943-4422-b025-13a784f679b7},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{5d3e9a59-e9d5-4b00-a6bd-ff34ff516548},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{a7ad8041-b45a-4cae-87a3-eecbb468a9e1},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{98a7f580-01f7-48aa-9c0f-44352c29e5c0},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{02731015-4510-4526-99e6-e5a17ebd1aea},0): stub
+01c8:fixme:win:RegisterPowerSettingNotification (000000000001006E,{3c0f4548-c03f-4c4d-b9f2-237ede686376},0): stub
+023c:fixme:wofutil:WofShouldCompressBinaries L"C:", 000000DD811DC55C
+023c:fixme:rstrtmgr:RmStartSession 000000DD7DF0E80C, 0, 000000DD7DF0E710 stub!
+023c:fixme:rstrtmgr:RmEndSession 3735928559 stub!
+023c:fixme:rstrtmgr:RmStartSession 000000DD7DF0E80C, 0, 000000DD7DF0E710 stub!
+023c:fixme:rstrtmgr:RmEndSession 3735928559 stub!
+023c:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD83081100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD83081100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD7B4B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD78667A80,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlValidRelativeSecurityDescriptor 000000DD836B1100,396,0: semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectWithMultipleInheritance semi-stub
+025c:fixme:ntdll:RtlNewSecurityObjectEx 000000DD78665450, 0000000000000000, 000000DD7DF0DCA0, 0000000000000000, 1, 0x1078, 0000000000000000 00006F7DD2B04028 - semi-stub
+025c:fixme:ntdll:RtlDeleteSecurityObject 000000DD7DF0DCA0 stub.
+0264:fixme:wldp:WldpGetLockdownPolicy 0000000000000000 00000071F2CEEBA8 0
+0264:fixme:wldp:WldpQueryWindowsLockdownMode 00000071F2CEEBA4
+026c:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+026c:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+0274:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+0274:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+027c:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+027c:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+0284:fixme:powershell:wmain stub.
+0284:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+0284:fixme:powershell:wmain argv[1] L"-NoProfile"
+0284:fixme:powershell:wmain argv[2] L"$App = Get-AppxProvisionedPackage -ONLINE | Where {$_.DisplayName -eq \"Microsoft.Office.Desktop\"}; Remove-ProvisionedAppxPackage -online -allUsers -PackageName $App.PackageName; if ($error.Count -eq 0) { Out-File -FilePath 'C:\\users\\lab\\AppData\\Local\\Temp\\Office.DeprovisionResult."...
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+0294:fixme:powershell:wmain stub.
+0294:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+0294:fixme:powershell:wmain argv[1] L"-NoProfile"
+0294:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -allUsers | Remove-AppXPackage -allUsers"
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+02a4:fixme:powershell:wmain stub.
+02a4:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+02a4:fixme:powershell:wmain argv[1] L"-NoProfile"
+02a4:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -PackageTypeFilter bundle -allUsers | Remove-AppXPackage -allUsers"
+02b4:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+02b4:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+02bc:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+02bc:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+02c4:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+02c4:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+02cc:fixme:powershell:wmain stub.
+02cc:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+02cc:fixme:powershell:wmain argv[1] L"-NoProfile"
+02cc:fixme:powershell:wmain argv[2] L"$App = Get-AppxProvisionedPackage -ONLINE | Where {$_.DisplayName -eq \"Microsoft.Office.Desktop\"}; Remove-ProvisionedAppxPackage -online -allUsers -PackageName $App.PackageName; if ($error.Count -eq 0) { Out-File -FilePath 'C:\\users\\lab\\AppData\\Local\\Temp\\Office.DeprovisionResult."...
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+02dc:fixme:powershell:wmain stub.
+02dc:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+02dc:fixme:powershell:wmain argv[1] L"-NoProfile"
+02dc:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -allUsers | Remove-AppXPackage -allUsers"
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+02ec:fixme:powershell:wmain stub.
+02ec:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+02ec:fixme:powershell:wmain argv[1] L"-NoProfile"
+02ec:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -PackageTypeFilter bundle -allUsers | Remove-AppXPackage -allUsers"
+02fc:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+02fc:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+0304:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+0304:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+030c:err:module:fixup_imports_ilonly mscoree.dll not found, IL-only binary L"InspectorOfficeGadget.exe" cannot be loaded
+030c:err:module:loader_init Importing dlls for L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\InspectorOfficeGadget.exe" failed, status c0000135
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+0314:fixme:powershell:wmain stub.
+0314:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+0314:fixme:powershell:wmain argv[1] L"-NoProfile"
+0314:fixme:powershell:wmain argv[2] L"$App = Get-AppxProvisionedPackage -ONLINE | Where {$_.DisplayName -eq \"Microsoft.Office.Desktop\"}; Remove-ProvisionedAppxPackage -online -allUsers -PackageName $App.PackageName; if ($error.Count -eq 0) { Out-File -FilePath 'C:\\users\\lab\\AppData\\Local\\Temp\\Office.DeprovisionResult."...
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+0324:fixme:powershell:wmain stub.
+0324:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+0324:fixme:powershell:wmain argv[1] L"-NoProfile"
+0324:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -allUsers | Remove-AppXPackage -allUsers"
+0264:fixme:exec:SHELL_execute flags ignored: 0x00000100
+0334:fixme:powershell:wmain stub.
+0334:fixme:powershell:wmain argv[0] L"C:\\windows\\system32\\WindowsPowershell\\v1.0\\powershell.exe"
+0334:fixme:powershell:wmain argv[1] L"-NoProfile"
+0334:fixme:powershell:wmain argv[2] L"Get-AppXPackage Microsoft.Office.Desktop -PackageTypeFilter bundle -allUsers | Remove-AppXPackage -allUsers"
+0344:fixme:combase:RoGetActivationFactory (L"Windows.Security.Isolation.IsolatedWindowsEnvironmentHost", {2c0e22c7-05a0-517a-b81c-6ee8790c381f}, 000000DD7DADE4C0): semi-stub
+0344:fixme:hvsi:isolated_host_statics_get_HostErrors iface 00006F7DD2AE3048, value 000000DD7DADE540 stub!
+0344:fixme:combase:RoOriginateLanguageException 0x80004001, L"", 0000000000000000: stub
+0344:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+034c:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+034c:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+034c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF6720476A1, 56) stub
+034c:fixme:ver:GetCurrentPackageId (000000A8DBFFF380 0000000000000000): stub
+034c:fixme:ver:GetCurrentPackageId (000000A8DBFFEDF0 0000000000000000): stub
+034c:fixme:sync:SetWaitableTimerEx (00000000000000AC, 000000A8DBFFF4D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 1320) semi-stub
+0358:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+034c:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+0368:fixme:netprofm:init_networks no support for detecting network changes
+0358:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0358:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0358:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0358:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0370:fixme:kernelbase:AppPolicyGetThreadInitializationType FFFFFFFFFFFFFFFA, 000000A8DE62FF50
+0370:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 000000A8DD828978): semi-stub
+0370:fixme:netprofm:init_networks no support for detecting network changes
+0370:fixme:netprofm:cost_manager_GetCost 000000A8DD83F048, 000000A8DE62FDA8, 0000000000000000
+0370:fixme:netprofm:connection_point_Advise 000000A8DD83F0F0, 000000A8DD828960, 000000A8DD828A70 - semi-stub
+0370:fixme:netprofm:connection_point_Advise 000000A8DD83F128, 000000A8DD828960, 000000A8DD828A6C - semi-stub
+0370:fixme:netprofm:connection_point_Advise 000000A8DD83F080, 000000A8DD828960, 000000A8DD828A74 - semi-stub
+036c:fixme:file:NtLockFile I/O completion on lock not implemented yet
+036c:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 000000A8DE41FB98): semi-stub
+036c:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 000000A8DE41FBA8): semi-stub
+036c:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F7DD2B14098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 000000A8DE41FBB8 stub!
+034c:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+034c:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFFFFFFFFFA, 000000A8DBFFFE80
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD2A10F5C, 32) stub
+0344:fixme:ntdll:EtwEventActivityIdControl 0x1, 000000DD7DADD91C: stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD296273D, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD282B2AD, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD2780AAD, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD26F3432, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD264EE6D, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD23FE9F5, 32) stub
+0344:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD24D684A, 32) stub
+0344:fixme:userenv:GetProfileType 000000DD7DADCD48
+0344:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0378:fixme:wtsapi:WTSEnumerateSessionsW 0000000000000000 0x00000000 0x00000001 000000DD7DF0FBB8 000000DD7DF0FBC4 semi-stub.
+0378:fixme:wtsapi:WTSQueryUserToken 1 000000DD7DF0F878 semi-stub!
+0378:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+0378:fixme:userenv:LoadUserProfileW 0000000000000340 000000DD7DF0F548
+0378:fixme:security:ImpersonateLoggedOnUser (0000000000000344)
+0378:fixme:userenv:GetProfileType 000000DD7DF0F188
+0344:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD263D380 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD263D380 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD263D380 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041E8 000000DD8349F5B8): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:fixme:shell:propertystore_SetValue (000000DD7C54FE70)->(00006F7DD26041D0 000000DD8349F5B0): stub
+0384:fixme:shell:propertystore_Commit (000000DD7C54FE70): stub
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0384:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+03d8:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03d8:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03d8:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03dc:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03d8:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03e0:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03dc:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03e0:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03d8:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03d8:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03dc:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03dc:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03e0:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03e0:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03d8:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03d8:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03dc:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03dc:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03e0:fixme:rpc:RpcMgmtSetCancelTimeout (0): stub
+03e0:fixme:rpc:RpcBindingSetAuthInfoExW unsupported AuthzSvr 9
+03d4:fixme:heap:RtlSetHeapInformation HEAP_INFORMATION_CLASS 1 not implemented!
+03d4:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF607D9B85D, 32) stub
+0418:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0418:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0418:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF6B1E076A1, 56) stub
+0418:fixme:ver:GetCurrentPackageId (00000100CDACF380 0000000000000000): stub
+0418:fixme:ver:GetCurrentPackageId (00000100CDACEDF0 0000000000000000): stub
+0418:fixme:sync:SetWaitableTimerEx (00000000000000AC, 00000100CDACF4D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 1320) semi-stub
+043c:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+0418:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+0448:fixme:netprofm:init_networks no support for detecting network changes
+043c:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+043c:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+043c:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+043c:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0418:fixme:file:NtLockFile I/O completion on lock not implemented yet
+0418:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+04a8:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+04a8:fixme:slc:SLOpen (000000A1044BF1E0) stub
+04a8:fixme:slc:SLPersistApplicationPolicies ({0ff1ce15-a989-479d-af46-f275c6370663},(null),0) stub
+04a8:fixme:slc:SLClose (00000000DEADBEEF) stub
+04b0:fixme:kernelbase:AppPolicyGetThreadInitializationType FFFFFFFFFFFFFFFA, 00000100D072FF50
+04b0:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 00000100CE1CD718): semi-stub
+04b0:fixme:netprofm:init_networks no support for detecting network changes
+04b0:fixme:netprofm:cost_manager_GetCost 00000100CF32BC58, 00000100D072FDA8, 0000000000000000
+04b0:fixme:netprofm:connection_point_Advise 00000100CF32BD00, 00000100CE1CD700, 00000100CE1CD810 - semi-stub
+04b0:fixme:netprofm:connection_point_Advise 00000100CF32BD38, 00000100CE1CD700, 00000100CE1CD80C - semi-stub
+04b0:fixme:netprofm:connection_point_Advise 00000100CF32BC90, 00000100CE1CD700, 00000100CE1CD814 - semi-stub
+04ac:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 00000100D00FFB98): semi-stub
+04ac:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 00000100D00FFBA8): semi-stub
+04ac:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F7DD2B14098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 00000100D00FFBB8 stub!
+0418:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+04c8:fixme:schtasks:get_registered_task GetTask failed: 80070003
+04e4:fixme:taskschd:read_triggers stub
+04e4:fixme:taskschd:read_task unhandled Task element L"CalendarTrigger"
+04e4:fixme:taskschd:read_task unhandled Task element L"Repetition"
+04e4:fixme:taskschd:read_task unhandled Task element L"Interval"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"Duration"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"StopAtDurationEnd"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"StartBoundary"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"Enabled"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"RandomDelay"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"ScheduleByDay"
+04e4:fixme:taskschd:read_task unhandled Task element L"DaysInterval"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:Principal_put_Id 0000005FEF666C00,L"Author": stub
+04e4:fixme:taskschd:Principal_put_UserId 0000005FEF666C00,L"S-1-5-18": stub
+04e4:fixme:taskschd:read_principal unhandled RunLevel L"HighestAvailable"
+04e4:fixme:taskschd:Principal_put_RunLevel 0000005FEF666C00,0: stub
+04e4:fixme:taskschd:read_idle_settings stub
+04e4:fixme:taskschd:read_settings unhandled Settings element L"StopOnIdleEnd"
+04e4:fixme:taskschd:read_settings unhandled Settings node type 3
+04e4:fixme:taskschd:read_settings unhandled Settings element L"RestartOnIdle"
+04e4:fixme:taskschd:read_settings unhandled Settings node type 3
+04e4:fixme:taskschd:read_actions stub
+04e4:fixme:taskschd:read_task unhandled Task element L"Exec"
+04e4:fixme:taskschd:read_task unhandled Task element L"Command"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:read_task unhandled Task element L"Arguments"
+04e4:fixme:taskschd:read_task unhandled Task node type 3
+04e4:fixme:taskschd:RegistrationInfo_get_SecurityDescriptor 0000005FEED646A0,0000005FEED3FBB0: stub
+04e4:fixme:taskschd:Principal_get_Id 0000005FEF666C00,0000005FEED3FBB0: stub
+04e4:fixme:taskschd:Principal_get_GroupId 0000005FEF666C00,0000005FEED3FBB0: stub
+04e4:fixme:taskschd:Principal_get_DisplayName 0000005FEF666C00,0000005FEED3FBB0: stub
+04e4:fixme:taskschd:Principal_get_UserId 0000005FEF666C00,0000005FEED3FBB0: stub
+04e4:fixme:taskschd:Principal_get_RunLevel 0000005FEF666C00,0000005FEED3FBA8: stub
+04e4:fixme:taskschd:Principal_get_LogonType 0000005FEF666C00,0000005FEED3FBA0: stub
+04e4:fixme:taskschd:TaskSettings_get_IdleSettings 0000005FEF663AD0,0000005FEED3FBA0: stub
+04e4:fixme:taskschd:TaskSettings_get_NetworkSettings 0000005FEF663AD0,0000005FEED3FB98: stub
+0500:fixme:taskschd:read_triggers stub
+0500:fixme:taskschd:read_actions stub
+0500:fixme:taskschd:read_task unhandled Task element L"Exec"
+0500:fixme:taskschd:regtask_put_Enabled 00000010152E3A40,-1: stub
+051c:fixme:schtasks:get_registered_task GetTask failed: 80070002
+0554:fixme:schtasks:get_registered_task GetTask failed: 80070002
+0570:fixme:taskschd:read_triggers stub
+0570:fixme:taskschd:read_task unhandled Task element L"CalendarTrigger"
+0570:fixme:taskschd:read_task unhandled Task element L"StartBoundary"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"Enabled"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"RandomDelay"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"ScheduleByWeek"
+0570:fixme:taskschd:read_task unhandled Task element L"DaysOfWeek"
+0570:fixme:taskschd:read_task unhandled Task element L"Sunday"
+0570:fixme:taskschd:read_task unhandled Task element L"Monday"
+0570:fixme:taskschd:read_task unhandled Task element L"Tuesday"
+0570:fixme:taskschd:read_task unhandled Task element L"Wednesday"
+0570:fixme:taskschd:read_task unhandled Task element L"Thursday"
+0570:fixme:taskschd:read_task unhandled Task element L"Friday"
+0570:fixme:taskschd:read_task unhandled Task element L"Saturday"
+0570:fixme:taskschd:read_task unhandled Task element L"WeeksInterval"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"LogonTrigger"
+0570:fixme:taskschd:read_task unhandled Task element L"ExecutionTimeLimit"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"Enabled"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"Delay"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"IdleTrigger"
+0570:fixme:taskschd:read_task unhandled Task element L"ExecutionTimeLimit"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"Enabled"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:Principal_put_Id 00000084F91A7380,L"Author": stub
+0570:fixme:taskschd:Principal_put_UserId 00000084F91A7380,L"S-1-5-18": stub
+0570:fixme:taskschd:read_principal unhandled RunLevel L"HighestAvailable"
+0570:fixme:taskschd:Principal_put_RunLevel 00000084F91A7380,0: stub
+0570:fixme:taskschd:read_idle_settings stub
+0570:fixme:taskschd:read_settings unhandled Settings element L"StopOnIdleEnd"
+0570:fixme:taskschd:read_settings unhandled Settings node type 3
+0570:fixme:taskschd:read_settings unhandled Settings element L"RestartOnIdle"
+0570:fixme:taskschd:read_settings unhandled Settings node type 3
+0570:fixme:taskschd:read_settings unhandled Settings element L"RestartOnFailure"
+0570:fixme:taskschd:read_settings unhandled Settings element L"Interval"
+0570:fixme:taskschd:read_settings unhandled Settings node type 3
+0570:fixme:taskschd:read_settings unhandled Settings element L"Count"
+0570:fixme:taskschd:read_settings unhandled Settings node type 3
+0570:fixme:taskschd:read_actions stub
+0570:fixme:taskschd:read_task unhandled Task element L"Exec"
+0570:fixme:taskschd:read_task unhandled Task element L"Command"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:read_task unhandled Task element L"Arguments"
+0570:fixme:taskschd:read_task unhandled Task node type 3
+0570:fixme:taskschd:RegistrationInfo_get_SecurityDescriptor 00000084F88A46A0,00000084F887FBB0: stub
+0570:fixme:taskschd:Principal_get_Id 00000084F91A7380,00000084F887FBB0: stub
+0570:fixme:taskschd:Principal_get_GroupId 00000084F91A7380,00000084F887FBB0: stub
+0570:fixme:taskschd:Principal_get_DisplayName 00000084F91A7380,00000084F887FBB0: stub
+0570:fixme:taskschd:Principal_get_UserId 00000084F91A7380,00000084F887FBB0: stub
+0570:fixme:taskschd:Principal_get_RunLevel 00000084F91A7380,00000084F887FBA8: stub
+0570:fixme:taskschd:Principal_get_LogonType 00000084F91A7380,00000084F887FBA0: stub
+0570:fixme:taskschd:TaskSettings_get_IdleSettings 00000084F91A38F0,00000084F887FBA0: stub
+0570:fixme:taskschd:TaskSettings_get_NetworkSettings 00000084F91A38F0,00000084F887FB98: stub
+058c:fixme:taskschd:read_triggers stub
+058c:fixme:taskschd:read_actions stub
+058c:fixme:taskschd:read_task unhandled Task element L"Exec"
+058c:fixme:taskschd:regtask_put_Enabled 000000F1A6233B20,-1: stub
+0418:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFFFFFFFFFA, 00000100CDACFE80
+05a8:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05a8:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05a8:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF6F5EC76A1, 56) stub
+05a8:fixme:ver:GetCurrentPackageId (00000044ED55F380 0000000000000000): stub
+05a8:fixme:ver:GetCurrentPackageId (00000044ED55EDF0 0000000000000000): stub
+05a8:fixme:sync:SetWaitableTimerEx (00000000000000AC, 00000044ED55F4D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 1320) semi-stub
+05a8:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+05a8:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+05c0:fixme:netprofm:init_networks no support for detecting network changes
+05b4:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+05b4:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+05b4:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+05b4:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+05a8:fixme:slc:SLOpen (00000044EED85198) stub
+wine: Call from 00006F7DD9E2B51E (kernelbase.dll+0004b51e) to unimplemented function sppc.dll.SLInstallLicense, aborting
+wine: Unimplemented function sppc.dll.SLInstallLicense called at address 00006F7DD9E2B51E (thread 05a8), starting debugger...
+05c8:fixme:dbghelp:elf_search_auxv can't find symbol in module
+05c8:fixme:dbghelp:elf_search_auxv can't find symbol in module
+wine: Call from 00006F7DD9E2B51E (kernelbase.dll+0004b51e) to unimplemented function sppc.dll.SLInstallLicense, aborting
+0408:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0408:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0408:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0408:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0408:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0188:fixme:win:UnregisterPowerSettingNotification (00000000DEADBEEF): stub
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0100:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0144:fixme:win:UnregisterPowerSettingNotification (DEADBEEF): stub
+0100:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFA, 002BFEA8
+odt_shell_exit=106
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\ClickToRun\Configuration
+    ProductReleaseIds    REG_SZ    ProPlus2024Volume
+
+/work/prefix/drive_c/Program Files/Microsoft Office 15/ClientX64/OfficeClickToRun.exe
+/work/prefix/drive_c/Program Files/Common Files/Microsoft Shared/ClickToRun/OfficeClickToRun.exe
+/work/prefix/drive_c/Program Files/Microsoft Office/root/Office16/WINWORD.EXE
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Microsoft Office\\root\\VFS"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\ProgramData"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\Fonts"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\system32"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\syswow64"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows"
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+Error: Could not find process "WINWORD.EXE".
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Microsoft Office\\root\\VFS"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\ProgramData"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\Fonts"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\system32"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\syswow64"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows"
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0058:fixme:mountmgr:query_property Faking StorageDeviceSeekPenaltyProperty data.
+Error: Could not find process "EXCEL.EXE".
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Microsoft Office\\root\\VFS"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\ProgramData"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\Fonts"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)\\Common Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\Program Files (x86)"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\system32"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows\\syswow64"
+0210:fixme:file:GetLongPathNameW UNC pathname L"\\\\?\\C:\\windows"
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+01c4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 000000DD7955F8C0): semi-stub
+01c4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 000000DD7955F8D8): semi-stub
+01c4:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F7DD2B14098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 000000DD7955F8E0 stub!
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+0210:fixme:file:NtFsControlFile FSCTL_PIPE_IMPERSONATE: impersonating self
+Process "POWERPNT.EXE" with PID 1704 was forcibly terminated.

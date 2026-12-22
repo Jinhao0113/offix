@@ -1,0 +1,54 @@
+=== Home post-restart license persistence (check-state-home.Ltnbut) ===
+01a8:trace:slc:SLGetSLIDList query 2 {0676aa13-289d-6859-d1e4-9c1564f045d4} -> 3
+01a8:trace:slc:SLGetLicenseInformation {6040a6e7-445d-4609-b6c4-8a66b709cb54}, L"LicenseType"
+01a8:trace:slc:SLGetSLIDList query 2 {d2df2b84-a870-d292-fb75-551216e2dde2} -> 3
+01a8:trace:slc:SLGetLicenseInformation {2543aa8e-c0e4-4813-aa56-e6c9578aba49}, L"LicenseType"
+01a8:trace:slc:SLGetSLIDList query 2 {0b4705f9-17d9-ec0c-9ec4-64927b998779} -> 3
+01a8:trace:slc:SLGetLicenseInformation {70927ae0-f30d-c6f4-8a11-8739588e2559}, L"LicenseType"
+errors=0
+roprobe_exit=0
+=== LTSC post-restart license persistence (check-state-ltsc.KbDJ0f) ===
+01a4:trace:slc:SLGetSLIDList query 2 {0676aa13-289d-6859-d1e4-9c1564f045d4} -> 3
+01a4:trace:slc:SLGetLicenseInformation {6040a6e7-445d-4609-b6c4-8a66b709cb54}, L"LicenseType"
+01a4:trace:slc:SLGetSLIDList query 2 {d82013a4-9d82-eeac-316f-0a3b4872dd0c} -> 3
+01a4:trace:slc:SLGetLicenseInformation {68ff78f0-1c20-1bb2-c18b-e7885a17c557}, L"LicenseType"
+errors=0
+roprobe_exit=0
+=== Home ClickToRunSvc start/stop/restart (c2r-testC1-home.k5hbDx) ===
+=== start SamSs ===
+SERVICE_NAME: SamSs
+        STATE              : 4  RUNNING
+=== SamSs status ===
+SERVICE_NAME: SamSs
+        STATE              : 4  RUNNING
+=== start ClickToRunSvc ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING
+=== ClickToRunSvc after start+6s ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING
+=== stop ClickToRunSvc ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 3  STOP_PENDING
+=== ClickToRunSvc after stop+3s ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 1  STOPPED
+=== restart ClickToRunSvc ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING
+=== ClickToRunSvc after restart+5s ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING
+=== LTSC ClickToRunSvc start/stop/restart (c2r-testC1-ltsc.FAUSA5) ===
+=== start SamSs ===
+SERVICE_NAME: SamSs
+        STATE              : 4  RUNNING
+=== SamSs status ===
+SERVICE_NAME: SamSs
+        STATE              : 4  RUNNING
+=== start ClickToRunSvc ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING
+=== ClickToRunSvc after start+6s ===
+SERVICE_NAME: ClickToRunSvc
+        STATE              : 4  RUNNING

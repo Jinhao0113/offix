@@ -1,0 +1,106 @@
+open-null=80070057
+no-context=80070057
+no-size=80070057
+no-data=80070057
+no-output=80070057
+bad-xml=c004f01f
+find-bad=c004f011
+read-absent=c004f011
+null-close=00000000
+null-id=80070057
+null-size=80070057
+null-result=80070057
+empty-find=80070057
+close=00000000
+
+config.xrm-ms
+before=c004f011
+install=00000000
+id={0676AA13-289D-6859-D1E4-9C1564F045D4}
+repeat=00000000
+lookup=00000000
+read=00000000
+size=1369735 read=1369735 equal=1
+licenses=00000000
+count=1
+id={6040A6E7-445D-4609-B6C4-8A66B709CB54}
+Description=00000000 type=1 bytes=90 value=XrML 2.1 License - Product Key Configuration
+LicenseType=00000000 type=1 bytes=52 value=msft:sl/PKEYCONFIG/SIGNED
+Version=00000000 type=1 bytes=8 value=2.0
+productSkuId=c004f012
+Missing=c004f012
+files=00000000
+remove=00000000
+removed=c004f011
+remove-again=c004f011
+
+home.xrm-ms
+before=c004f011
+install=00000000
+id={D2DF2B84-A870-D292-FB75-551216E2DDE2}
+repeat=00000000
+lookup=00000000
+read=00000000
+size=10641 read=10641 equal=1
+licenses=00000000
+count=2
+id={2543AA8E-C0E4-4813-AA56-E6C9578ABA49}
+Description=00000000 type=1 bytes=76 value=Office 24 Publishing License (Public)
+LicenseType=00000000 type=1 bytes=52 value=msft:sl/PL/GENERIC/PUBLIC
+Version=00000000 type=1 bytes=8 value=2.0
+productSkuId=00000000 type=1 bytes=74 value=885f83e0-5e18-4199-b8be-56697d0debfb
+Missing=c004f012
+files=00000000
+id={7453812B-3F4A-4077-9BC7-08F1E05DFAE8}
+Description=00000000 type=1 bytes=78 value=Office 24 Publishing License (Private)
+LicenseType=00000000 type=1 bytes=54 value=msft:sl/PL/GENERIC/PRIVATE
+Version=00000000 type=1 bytes=8 value=2.0
+productSkuId=c004f012
+Missing=c004f012
+files=00000000
+remove=00000000
+removed=c004f011
+remove-again=c004f011
+
+grace.xrm-ms
+before=c004f011
+install=00000000
+id={0B4705F9-17D9-EC0C-9EC4-64927B998779}
+repeat=00000000
+lookup=00000000
+read=00000000
+size=33434 read=33434 equal=1
+licenses=00000000
+count=1
+id={70927AE0-F30D-C6F4-8A11-8739588E2559}
+Description=00000000 type=1 bytes=110 value=OfficeA2D2C78E-2E0B-4214-8098-D5D13E718DC5 PPD License
+LicenseType=00000000 type=1 bytes=24 value=msft:sl/PPD
+Version=00000000 type=1 bytes=8 value=2.0
+productSkuId=c004f012
+Missing=c004f012
+files=00000000
+remove=00000000
+removed=c004f011
+remove-again=c004f011
+
+ltsc.xrm-ms
+before=c004f011
+install=00000000
+id={D82013A4-9D82-EEAC-316F-0A3B4872DD0C}
+repeat=00000000
+lookup=00000000
+read=00000000
+size=36410 read=36410 equal=1
+licenses=00000000
+count=1
+id={68FF78F0-1C20-1BB2-C18B-E7885A17C557}
+Description=00000000 type=1 bytes=110 value=Office8D368FC1-9470-4BE2-8D66-90E836CBB051 PPD License
+LicenseType=00000000 type=1 bytes=24 value=msft:sl/PPD
+Version=00000000 type=1 bytes=8 value=2.0
+productSkuId=c004f012
+Missing=c004f012
+files=00000000
+remove=00000000
+removed=c004f011
+remove-again=c004f011
+errors=0

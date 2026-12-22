@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.local/tools/usr/bin:$PATH"
+mkdir -p .local/probe
+licenses=$(find .local/home-devel-msxml6.ztWugO/prefix/drive_c -type d -iname Licenses16 -print -quit)
+cp "$(find .local/home-devel-msxml6.ztWugO/prefix/drive_c -iname pkeyconfig-office.xrm-ms -print -quit)" .local/probe/config.xrm-ms
+cp "$licenses/Home2024R_Retail-pl.xrm-ms" .local/probe/home.xrm-ms
+cp "$licenses/Home2024R_Grace-ppd.xrm-ms" .local/probe/grace.xrm-ms
+cp "$licenses/ProPlus2024VL_KMS_Client_AE-ppd.xrm-ms" .local/probe/ltsc.xrm-ms
+x86_64-w64-mingw32-gcc-posix -Wall -Werror -O2 lab/slprobe.c -o .local/probe/probe.exe -lslc -lole32
+.local/tools/opt/wine-devel/bin/winebuild -b i686-w64-mingw32 --implib -o .local/build/libslc.a -E source/wine/dlls/slc/slc.spec
+i686-w64-mingw32-gcc-posix -Wall -Werror -O2 lab/slprobe.c -o .local/probe/probe32.exe .local/build/libslc.a -lole32
+printf '@echo off\r\ncd /d %%~dp0\r\nprobe.exe --disposable > COM1\r\necho end >COM1\r\n' >.local/probe/test.cmd
+xorriso -as mkisofs -quiet -J -r -o .local/probe.iso .local/probe

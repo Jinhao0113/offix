@@ -1,0 +1,13 @@
+---Processing--------------------------
+---------------------------------------
+01e4:err:ole:apartment_getclassobject DllGetClassObject returned error 0x80004002 for dll L"C:\\windows\\system32\\wbem\\wbemdisp.dll"
+01e4:err:ole:create_server class {172bddf8-ceea-11d1-8b05-00600806d9b6} not registered
+01e4:fixme:ole:com_get_class_object CLSCTX_REMOTE_SERVER not supported
+01e4:err:ole:com_get_class_object no class object {172bddf8-ceea-11d1-8b05-00600806d9b6} could be created for context 0x15
+01e4:fixme:wbemdisp:WinMGMTS_ParseDisplayName ignoring security settings
+01e4:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+<No installed product keys detected>
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+01e4:fixme:wscript:Host_Quit (0) semi-stub: no script engine clean up

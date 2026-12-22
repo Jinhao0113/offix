@@ -1,0 +1,59 @@
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:seh:WerRegisterRuntimeExceptionModule (L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\c2r64werhandler.dll", 0000000000000000) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD7F1E76D, 32) stub
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ver:GetCurrentPackageId (0000003A05F4AEA0 0000000000000000): stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD0EBAE53, 45) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD0EBADD5, 46) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DD0EBAE14, 46) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+05ec:fixme:process:RegisterApplicationRecoveryCallback 00006F7DCC6D51E0, 00006F7DCCF0C0DC, 0, 0: stub, faking success
+05ec:fixme:process:RegisterApplicationRestart (L"/restore",0)
+05ec:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7DCD9A0279, 56) stub
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+05ec:fixme:ver:GetCurrentPackageId (0000003A05F4B3F0 0000000000000000): stub
+05ec:fixme:seh:WerRegisterFile (L"C:\\users\\lab\\AppData\\Local\\Temp\\{919323B9-6924-4AE8-8B86-6B3E1EF55CD1} - OProcSessId.dat", 2, 3) stub
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 15, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 14, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 13, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 12, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 11, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 10, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 9, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 8, result 0000003A05F4B1B0
+05ec:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 7, result 0000003A05F4B1B0
+05ec:fixme:advapi:RegisterEventSourceW ((null),L"Microsoft Office 16 Alerts"): stub
+05ec:fixme:advapi:ReportEventW (00000000CAFE4242,0x0004,0x0000,0x0000012c,0000000000000000,0x0002,0x00000000,0000003A05F4B298,0000000000000000): stub
+05ec:fixme:advapi:DeregisterEventSource (00000000CAFE4242) stub
+05ec:fixme:wtsapi:WTSRegisterSessionNotification Stub 0000000000040058 0x00000000
+05ec:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+05ec:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+05ec:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+05ec:fixme:seh:WerRegisterCustomMetadata (L"Audience", L"Production_LTSC2024") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"AudienceGroup", L"Production") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"Channel", L"LTSC2024") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"InstallType", L"2") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"OfficeProcArch", L"x64") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"SessionId", L"{919323B9-6924-4AE8-8B86-6B3E1EF55CD1}") stub
+05ec:fixme:seh:WerRegisterCustomMetadata (L"ClientId", L"{CF1679F7-9EFA-4E2E-8BD9-8C554E6D6225}") stub
+05ec:fixme:process:GetProcessMitigationPolicy (0000000000000158, 1, 0000003A05F4B868, 4): stub
+05ec:fixme:process:SetProcessMitigationPolicy (1, 0000003A05F4B868, 4): stub
+05ec:err:ole:CoFreeUnusedLibrariesEx apartment not initialised
+05ec:err:ole:CoFreeUnusedLibrariesEx apartment not initialised
+05ec:fixme:wtsapi:WTSUnRegisterSessionNotification Stub 0000000000040058
+05ec:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+05ec:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+05ec:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+05ec:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+05ec:fixme:seh:WerUnregisterRuntimeExceptionModule (L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\c2r64werhandler.dll", 0000000000000000) stub

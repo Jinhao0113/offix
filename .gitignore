@@ -1,0 +1,9 @@
+*.iso
+*.ISO
+*.img
+*.qcow2
+/UstcKms.bat
+/.local/
+/vm/
+/source/
+__pycache__/

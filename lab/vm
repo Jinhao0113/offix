@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+action=${1:-list}
+sku=${2:-win10}
+case "$sku" in
+  win10) tag=win10-clean ;;
+  home|ltsc) tag="$sku-installed" ;;
+  *) echo "Choose win10, home or ltsc" >&2; exit 2 ;;
+esac
+disk="vm/$sku.qcow2"
+network=none
+case "$action" in
+  list) for f in vm/*.qcow2; do echo "$f"; qemu-img snapshot -l "$f"; done; exit ;;
+  restore) [[ ${3:-} == --discard-current ]] || exit 2; exec qemu-img snapshot -a "$tag" "$disk" ;;
+  start|trial)
+    args=(-display gtk)
+    if [[ "$action" == trial ]]; then args+=(-snapshot); fi
+    case "${3:-}" in
+      "") ;;
+      --network) network=user,model=e1000e ;;
+      --campus)
+        [[ "$sku" == ltsc ]] || { echo "Requires ltsc" >&2; exit 2; }
+        network=user,model=e1000e
+        xorriso -as mkisofs -J -r -V CAMPUS -o vm/campus.iso -graft-points /UstcKms.bat=UstcKms.bat
+        args+=(-drive file=vm/campus.iso,media=cdrom,if=ide,index=1,readonly=on,format=raw)
+        ;;
+      *) exit 2 ;;
+    esac
+    ;;
+  smoke) args=(-snapshot -display none -daemonize -pidfile "vm/$sku.pid") ;;
+  test) args=(-display none -daemonize -pidfile "vm/$sku.pid"
+      -drive "file=$4,media=cdrom,if=ide,index=1,readonly=on,format=raw"
+      -drive "file=$3,media=cdrom,if=ide,index=2,readonly=on,format=raw") ;;
+  *) echo 'Usage: lab/vm list | start|trial {win10|home|ltsc} [--network|--campus] | restore {win10|home|ltsc} --discard-current' >&2; exit 2 ;;
+esac
+exec qemu-system-x86_64 -name "office-$sku" -machine pc-q35-10.2,accel=kvm \
+  -cpu host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_time \
+  -smp 6,sockets=1,cores=6,threads=1 -m 8192 -rtc base=localtime \
+  -usb -device usb-tablet -vga std -nic "$network" \
+  -drive "file=$disk,format=qcow2,if=ide,index=0,discard=unmap" \
+  -boot order=c,menu=on -serial "file:vm/$sku.log" \
+  -monitor "unix:vm/$sku.sock,server=on,wait=off" "${args[@]}"

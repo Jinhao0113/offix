@@ -1,0 +1,22 @@
+
+xwininfo: Window id: 0x21f (the root window) (has no name)
+
+  Root window id: 0x21f (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     15 children:
+     0xa00008 (has no name): ("powerpnt.exe" "powerpnt.exe")  1x1+0+0  +0+0
+     0xa00007 (has no name): ("powerpnt.exe" "powerpnt.exe")  106x84+587+371  +587+371
+     0xa00006 (has no name): ("powerpnt.exe" "powerpnt.exe")  65535x65535+31+31  +31+31
+     0xa00005 (has no name): ("powerpnt.exe" "powerpnt.exe")  65535x65535+31+31  +31+31
+     0x800017 (has no name): ()  1x1+0+0  +0+0
+     0xa00001 (has no name): ("powerpnt.exe" "powerpnt.exe")  65535x65535+31+31  +31+31
+     0xa00002 "Default IME": ("powerpnt.exe" "powerpnt.exe")  1x1+0+0  +0+0
+     0x600001 (has no name): ()  1x1+0+0  +0+0
+     0x400007 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400006 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400005 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400004 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400002 (has no name): ("explorer.exe" "explorer.exe")  160x20+3+29  +3+29
+     0x400003 "Default IME": ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400001 (has no name): ()  1x1+0+0  +0+0
+

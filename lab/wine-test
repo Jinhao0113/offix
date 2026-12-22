@@ -1,0 +1,91 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+sku=$1
+channel=$2
+mode=${3:-builtin}
+case "$mode" in builtin|msxml6|c2r|patched|probe) ;; *) exit 2 ;; esac
+case "$sku" in
+  home) media=home ;;
+  ltsc) media=media ;;
+  *) exit 2 ;;
+esac
+case "$channel" in stable|devel) ;; *) exit 2 ;; esac
+extra=()
+debug=err+all,warn+seh
+if [[ "$mode" == patched || "$mode" == probe ]]; then
+  [[ $channel == devel ]] || { echo "Build targets Wine devel" >&2; exit 2; }
+  for dll in {x86_64,i386}-windows/{slc,sppc}; do
+    extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+  done
+  debug+=,+slc
+  if [[ "$mode" == probe ]]; then
+    extra+=(--ro-bind "$PWD/.local/probe" /probe --ro-bind "$PWD/.local/build/slc-test.exe" /slc-test.exe)
+  fi
+fi
+run=$(mktemp -d "$PWD/.local/$sku-$channel-$mode.XXXXXX")
+echo "$run"
+exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+  --symlink usr/bin /bin --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+  --tmpfs /tmp --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json --setenv LIBGL_ALWAYS_SOFTWARE 1 --dir /var --ro-bind "$PWD/.local/tools" /tools \
+  --ro-bind "$PWD/.local/$media" /media --ro-bind "$PWD/.local/install.exe" /test/setup.exe \
+  --ro-bind "$PWD/lab/odt/$sku.xml" /test/test.xml --bind "$run" /work --chdir /work \
+  --setenv PATH "/tools/opt/wine-$channel/bin:/tools/usr/bin:/usr/bin" \
+  --setenv HOME /work --setenv USER lab --setenv LANG C.UTF-8 \
+  --setenv WINEPREFIX /work/prefix --setenv WINEDLLOVERRIDES 'mscoree,mshtml,winemenubuilder.exe=' \
+  --ro-bind "$PWD/.local/sp2" /xml --setenv MODE "$mode" --setenv WINEDEBUG "$debug" "${extra[@]}" \
+  xvfb-run -e /work/xvfb.log -s '-screen 0 1280x800x24' bash -ec '
+   exec > /work/test.log 2>&1
+   wine --version
+   wineboot -i
+   wineserver -w
+   if [[ "$MODE" == probe ]]; then
+     cd /probe
+     rc=0
+     timeout -k 5 60 wine probe.exe --disposable >/work/probe.txt || rc=$?
+     timeout -k 5 60 wine probe32.exe --disposable >/work/probe32.txt || rc=$?
+     timeout -k 5 60 wine /slc-test.exe >/work/slc-test.txt || rc=$?
+     wineserver -k
+     exit "$rc"
+   fi
+   if [[ "$MODE" != builtin ]]; then
+     for dir in System32 SysWOW64; do
+       cp -r --remove-destination "/xml/$dir/." "$WINEPREFIX/drive_c/windows/${dir,,}/"
+     done
+     export WINEDLLOVERRIDES="msxml6=n,b;$WINEDLLOVERRIDES"
+   fi
+   ln -s /media "$WINEPREFIX/dosdevices/d:"
+   ln -s /test "$WINEPREFIX/dosdevices/e:"
+   set +e
+   wine cmd /c ver
+   wine cmd /c dir "D:\\"
+   if [[ "$MODE" == c2r ]]; then
+     wine sc create ClickToRunSvc binPath= "\"C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe\" /service" start= auto type= own error= normal
+   fi
+   timeout -k 5 360 wine "E:\\setup.exe" /configure "E:\\test.xml"
+   code=$?
+   echo "odt_shell_exit=$code"
+   sleep 3
+   xwininfo -root -tree >windows.txt
+   import -window root screen.png
+   wine reg query "HKLM\\SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration" /v ProductReleaseIds
+   find "$WINEPREFIX/drive_c" -iname WINWORD.EXE -o -iname OfficeClickToRun.exe
+   if [[ -f "$WINEPREFIX/drive_c/Program Files/Microsoft Office/root/Office16/WINWORD.EXE" ]]; then
+     if [[ "$MODE" == c2r ]]; then
+       src="$WINEPREFIX/drive_c/Program Files/Common Files/Microsoft Shared/ClickToRun"
+       dst="$WINEPREFIX/drive_c/Program Files/Microsoft Office/root/Office16"
+       cp "$src"/{AppvIsvSubsystems64,C2R64}.dll "$dst/"
+     fi
+     for app in WINWORD EXCEL POWERPNT; do
+       wine "$WINEPREFIX/drive_c/Program Files/Microsoft Office/root/Office16/$app.EXE" >"$app.log" 2>&1 &
+       sleep 10
+       xwininfo -root -tree >"$app.txt"
+       import -window root "$app.png"
+       wine taskkill /f /im "$app.EXE"
+     done
+   fi
+   wineserver -k
+   exit "$code"
+  '

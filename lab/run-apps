@@ -1,0 +1,123 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+sku=${1:-}
+mode=${2:-apps}
+case "$sku" in
+  home) src=.local/home-devel-patched.ECjfg1 ;;
+  ltsc) src=.local/ltsc-devel-patched.uxsyGx ;;
+  *) echo "usage: $0 <home|ltsc> [apps|docs]" >&2; exit 2 ;;
+esac
+case "$mode" in
+  apps|docs) ;;
+  *) echo "usage: $0 <home|ltsc> [apps|docs]" >&2; exit 2 ;;
+esac
+
+grep -q "^odt_shell_exit=0$" "$src/test.log" || { echo "installation incomplete: $src" >&2; exit 1; }
+for dll in x86_64-windows/{slc,sppc,efswrt,combase}.dll i386-windows/{slc,sppc,efswrt}.dll; do
+  [[ -f ".local/build/$dll" ]] || { echo "missing .local/build/$dll — run ./lab/build-wine first" >&2; exit 1; }
+done
+
+run=$(mktemp -d "$PWD/.local/run-$sku.XXXXXX")
+echo "$run"
+cp -a --reflink=auto "$src/prefix" "$run/"
+if [[ "$mode" == docs ]]; then
+  for doc in test.docx test.xlsx test.pptx; do
+    [[ -f ".local/test-docs/$doc" ]] || { echo "missing .local/test-docs/$doc" >&2; exit 1; }
+    cp ".local/test-docs/$doc" "$run/"
+  done
+fi
+
+for pair in x86_64:system32 i386:syswow64; do
+  arch=${pair%:*}; sysdir=${pair#*:}
+  cp --remove-destination ".local/build/$arch-windows"/{slc,sppc,efswrt}.dll "$run/prefix/drive_c/windows/$sysdir/"
+done
+cp --remove-destination ".local/build/x86_64-windows/combase.dll" "$run/prefix/drive_c/windows/system32/"
+
+extra=()
+for dll in {x86_64,i386}-windows/{slc,sppc} x86_64-windows/combase; do
+  extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+done
+
+exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin \
+  --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+  --tmpfs /tmp --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
+  --setenv LIBGL_ALWAYS_SOFTWARE 1 --dir /var --ro-bind "$PWD/.local/tools" /tools \
+  --ro-bind "$PWD/.local/build" /build \
+  "${extra[@]}" --bind "$run" /work --chdir /work --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
+  --setenv HOME /work --setenv USER lab --setenv LANG zh_CN.UTF-8 --setenv LC_ALL zh_CN.UTF-8 \
+  --setenv WINEPREFIX /work/prefix --setenv MODE "$mode" \
+  --setenv WINEDLLPATH /build/x86_64-windows:/build/i386-windows \
+  --setenv WINEDLLOVERRIDES 'msxml6,vcruntime140,vcruntime140_1,msvcp140,riched20=n,b;mscoree,mshtml,winemenubuilder.exe=' \
+  --setenv WINEDEBUG 'err+all,+slc,+eventlog,fixme+efswrt' xvfb-run -e /work/xvfb.log bash -c '
+    set -u
+    wineserver -p
+    wineboot -u >service.log 2>&1
+    wine reg add "HKLM\SYSTEM\CurrentControlSet\Services\ClickToRunSvc" /v Start /t REG_DWORD /d 3 /f >>service.log 2>&1
+    wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v InstallLanguage /t REG_SZ /d 0804 /f >>service.log 2>&1
+    wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v Default /t REG_SZ /d 0804 /f >>service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v InstallLanguage /t REG_DWORD /d 2052 /f >>service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v UILanguageTag /t REG_SZ /d zh-CN /f >>service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v LocaleName /t REG_SZ /d zh-CN /f >>service.log 2>&1
+    for gkey in "HKCU\Software\Microsoft\Office\16.0\Common\Graphics" \
+                "HKCU\Software\Policies\Microsoft\Office\16.0\Common\Graphics"; do
+      wine reg add "$gkey" /v DisableHardwareAcceleration /t REG_DWORD /d 1 /f >>service.log 2>&1
+      wine reg add "$gkey" /v DisableAnimations /t REG_DWORD /d 1 /f >>service.log 2>&1
+    done
+    for k in Word Excel PowerPoint; do
+      wine reg delete "HKCU\Software\Microsoft\Office\16.0\\$k\Resiliency" /f >>service.log 2>&1 || true
+    done
+    for rootkey in "HKLM\Software\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Security.EnterpriseData.ProtectionPolicyManager" \
+                   "HKLM\Software\Wow6432Node\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Security.EnterpriseData.ProtectionPolicyManager"; do
+      wine reg add "$rootkey" /v DllPath /t REG_SZ /d "C:\windows\system32\efswrt.dll" /f >>service.log 2>&1
+      wine reg add "$rootkey" /v Threading /t REG_DWORD /d 0 /f >>service.log 2>&1
+      wine reg add "$rootkey" /v TrustLevel /t REG_DWORD /d 0 /f >>service.log 2>&1
+    done
+    wine sc start SamSs >>service.log 2>&1 || true
+    for i in $(seq 1 30); do
+      if wine sc query SamSs 2>/dev/null | grep -q "RUNNING"; then
+        echo "SamSs RUNNING at $i" >>service.log
+        break
+      fi
+      sleep 1
+    done
+    wine sc start ClickToRunSvc >>service.log 2>&1 || true
+    for i in $(seq 1 30); do
+      if wine sc query ClickToRunSvc 2>/dev/null | grep -q "RUNNING"; then
+        echo "ClickToRunSvc RUNNING at $i" >>service.log
+        break
+      fi
+      sleep 1
+    done
+    root="C:\Program Files\Microsoft Office\root"
+    if [[ "$MODE" == docs ]]; then
+      entries=("WINWORD:test.docx" "EXCEL:test.xlsx" "POWERPNT:test.pptx")
+    else
+      entries=("WINWORD:" "EXCEL:" "POWERPNT:")
+    fi
+    for entry in "${entries[@]}"; do
+      app=${entry%:*}
+      doc=${entry#*:}
+      if [[ -n "$doc" ]]; then
+        wine "$root\Office16\\$app.EXE" "Z:\work\\$doc" >"$app.log" 2>&1 &
+      else
+        wine "$root\Office16\\$app.EXE" >"$app.log" 2>&1 &
+      fi
+      pid=$!
+      for s in $(seq 1 20); do
+        if ! kill -0 "$pid" 2>/dev/null; then break; fi
+        sleep 1
+      done
+      xwininfo -root -tree >"$app.txt" 2>&1 || true
+      import -window root "$app.png" 2>/dev/null || true
+      if kill -0 "$pid" 2>/dev/null; then
+        echo "running at 20s" >>"$app.log"
+        timeout 10 wine taskkill /f /im "$app.EXE" >>"$app.log" 2>&1 || true
+      else
+        wait "$pid"; echo "app_exit=$?" >>"$app.log"
+      fi
+    done
+    wineserver -k
+  '

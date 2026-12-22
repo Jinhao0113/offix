@@ -1,0 +1,168 @@
+002c:err:wineboot:process_run_key Error running cmd L"C:\\windows\\system32\\winemenubuilder.exe -a -r" (126).
+0080:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0080:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0080:fixme:ole:CoInitializeSecurity 0000000000000000, -1, 0000000000000000, 0000000000000000, 0, 3, 0000000000000000, 0, 0000000000000000 stub
+0080:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0080:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF6424426F1, 56) stub
+0080:fixme:ver:GetCurrentPackageId (000000C8810EF5B0 0000000000000000): stub
+0080:fixme:ver:GetCurrentPackageId (000000C8810EF7E0 0000000000000000): stub
+0080:fixme:sync:SetWaitableTimerEx (00000000000000B8, 000000C8810EF5D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 21600070) semi-stub
+0080:err:secur32:start_samss Failed to start SamSs service
+0080:err:secur32:load_auth_packages Failed to get security packages list: 80090304
+0080:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+0080:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+008c:fixme:netprofm:init_networks no support for detecting network changes
+008c:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0084:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0084:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0084:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0084:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0080:fixme:process:SetProcessMitigationPolicy (16, 000000C8810EFA90, 4): stub
+00a0:fixme:wkscli:NetGetJoinInformation Semi-stub (null) 000000C88332F5E0 000000C88332F5D0
+009c:fixme:reg:NtSetInformationKey (0x198,0x00000002,0xc88311dcc8,0x00000004) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F36816D0F5C, 32) stub
+009c:fixme:ntdll:EtwEventActivityIdControl 0x1, 000000C88311D77C: stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F368162273D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F36814EB2AD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3681440AAD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F36813B3432, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F368130EE6D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F36810BE9F5, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F368119684A, 32) stub
+009c:fixme:userenv:GetProfileType 000000C88311CBA8
+009c:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+00f8:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+003c:fixme:service:scmdatabase_autostart_services Auto-start service L"winebth" failed to start: 1359
+0024:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0024:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+0024:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00007FF724F076A1, 56) stub
+0024:fixme:ver:GetCurrentPackageId (00000077D624F380 0000000000000000): stub
+0024:fixme:ver:GetCurrentPackageId (00000077D624EDF0 0000000000000000): stub
+0024:fixme:sync:SetWaitableTimerEx (00000000000000B0, 00000077D624F4D0, 0, 0000000000000000, 0000000000000000, 0000000000000000, 1320) semi-stub
+0024:fixme:secur32:GetUserNameExW NameFormat 12 not implemented
+0024:fixme:secur32:GetUserNameExW NameFormat 3 not implemented
+01a0:fixme:netprofm:init_networks no support for detecting network changes
+0174:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0174:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0174:fixme:ver:GetFileVersionInfoSizeExW flags 0x2 ignored
+0174:fixme:ver:GetFileVersionInfoExW flags 0x2 ignored
+0024:trace:slc:SLInstallLicense store L"{0676AA13-289D-6859-D1E4-9C1564F045D4}", 1369735 bytes
+0024:trace:slc:SLGetSLIDList query 2 {0676aa13-289d-6859-d1e4-9c1564f045d4} -> 3
+0024:trace:slc:SLGetLicenseInformation {6040a6e7-445d-4609-b6c4-8a66b709cb54}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{43153212-69ED-70DE-DE79-CF9066AE6816}", 635419 bytes
+0024:trace:slc:SLGetSLIDList query 2 {43153212-69ed-70de-de79-cf9066ae6816} -> 3
+0024:trace:slc:SLGetLicenseInformation {dc6454b3-ceba-4e40-b6cc-26afb8fe8fa6}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{B8C58A46-5A66-25E3-D9F6-C1832307D5E5}", 3104 bytes
+0024:trace:slc:SLGetSLIDList query 2 {b8c58a46-5a66-25e3-d9f6-c1832307d5e5} -> 3
+0024:trace:slc:SLGetLicenseInformation {7cbeb41c-1778-47f2-aa36-51a5a618f716}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{B9E1479E-2126-49B0-1BA5-C79D62AC5C68}", 3381 bytes
+0024:trace:slc:SLGetSLIDList query 2 {b9e1479e-2126-49b0-1ba5-c79d62ac5c68} -> 3
+0024:trace:slc:SLGetLicenseInformation {285583cd-fc43-4806-ace6-d247b7edd434}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{DCBE7B38-F4E2-2A8B-E3EA-FD83BC0BD838}", 4209 bytes
+0024:trace:slc:SLGetSLIDList query 2 {dcbe7b38-f4e2-2a8b-e3ea-fd83bc0bd838} -> 3
+0024:trace:slc:SLGetLicenseInformation {ce939c0e-53f7-4011-a286-78b6975fa5f0}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{82036D78-0E7D-7439-5F05-EEA04642F675}", 4393 bytes
+0024:trace:slc:SLGetSLIDList query 2 {82036d78-0e7d-7439-5f05-eea04642f675} -> 3
+0024:trace:slc:SLGetLicenseInformation {7209e8e3-cce2-49dd-8f6e-2cc8a611f202}, L"LicenseType"
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680FE273D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680EAB2AD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680E00AAD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680D73432, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680CCEE6D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680A7E9F5, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680B5684A, 32) stub
+009c:fixme:userenv:GetProfileType 000000C883119B48
+009c:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+0024:trace:slc:SLInstallLicense store L"{4DBD6EE8-E5B5-3057-13AF-B6B9A9D019BF}", 3220 bytes
+0024:trace:slc:SLGetSLIDList query 2 {4dbd6ee8-e5b5-3057-13af-b6b9a9d019bf} -> 3
+0024:trace:slc:SLGetLicenseInformation {7256a55f-e989-4e06-b2c2-c527f49e4527}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{00CCBC65-5B8F-D244-DBD8-80C0C33AFCFF}", 3211 bytes
+0024:trace:slc:SLGetSLIDList query 2 {00ccbc65-5b8f-d244-dbd8-80c0c33afcff} -> 3
+0024:trace:slc:SLGetLicenseInformation {4d4a5396-01a7-4ae5-9973-b53bb1af5c30}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{D4AB060F-1BCB-4839-DFE7-890C9476E478}", 11609 bytes
+0024:trace:slc:SLGetSLIDList query 2 {d4ab060f-1bcb-4839-dfe7-890c9476e478} -> 3
+0024:trace:slc:SLGetLicenseInformation {8697a68b-bed6-44f0-b0ea-fd9b8ff44644}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {8697a68b-bed6-44f0-b0ea-fd9b8ff44644}, L"productSkuId"
+0024:trace:slc:SLGetSLIDList query 1 {a2d2c78e-2e0b-4214-8098-d5d13e718dc5} -> 3
+0024:trace:slc:SLInstallLicense store L"{0B4705F9-17D9-EC0C-9EC4-64927B998779}", 33434 bytes
+0024:trace:slc:SLGetSLIDList query 2 {0b4705f9-17d9-ec0c-9ec4-64927b998779} -> 3
+0024:trace:slc:SLGetLicenseInformation {70927ae0-f30d-c6f4-8a11-8739588e2559}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{50421E4F-76A9-A9E4-FFF7-D2BF2DD1C1B6}", 10649 bytes
+0024:trace:slc:SLGetSLIDList query 2 {50421e4f-76a9-a9e4-fff7-d2bf2dd1c1b6} -> 3
+0024:trace:slc:SLGetLicenseInformation {a563d107-7370-41c0-b06d-5a36a9e6b9f9}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {a563d107-7370-41c0-b06d-5a36a9e6b9f9}, L"productSkuId"
+0024:trace:slc:SLGetSLIDList query 1 {b20512cc-d17c-465d-bb49-c4143c367aee} -> 3
+0024:trace:slc:SLInstallLicense store L"{B367A0E7-1278-1585-E70C-591B044C3744}", 19946 bytes
+0024:trace:slc:SLGetSLIDList query 2 {b367a0e7-1278-1585-e70c-591b044c3744} -> 3
+0024:trace:slc:SLGetLicenseInformation {dcb1c80d-575b-463a-a12f-b9b2a281a4a2}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {4465c91f-5d03-4234-a75d-db7d4ee705bb}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{A4A040CE-1479-778F-2DC7-A551E65405EC}", 11602 bytes
+0024:trace:slc:SLGetSLIDList query 2 {a4a040ce-1479-778f-2dc7-a551e65405ec} -> 3
+0024:trace:slc:SLGetLicenseInformation {b668ab1e-ba28-4e5f-a77f-6ae4695781eb}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {b668ab1e-ba28-4e5f-a77f-6ae4695781eb}, L"productSkuId"
+0024:trace:slc:SLGetSLIDList query 1 {b20512cc-d17c-465d-bb49-c4143c367aee} -> 3
+0024:trace:slc:SLInstallLicense store L"{59BA3DC3-7C7A-52B4-57E5-7FCD47EC85EA}", 33494 bytes
+0024:trace:slc:SLGetSLIDList query 2 {59ba3dc3-7c7a-52b4-57e5-7fcd47ec85ea} -> 3
+0024:trace:slc:SLGetLicenseInformation {ff4eb4be-cf54-bc5b-f738-cbd4c6adf05b}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{D2DF2B84-A870-D292-FB75-551216E2DDE2}", 10641 bytes
+0024:trace:slc:SLGetSLIDList query 2 {d2df2b84-a870-d292-fb75-551216e2dde2} -> 3
+0024:trace:slc:SLGetLicenseInformation {2543aa8e-c0e4-4813-aa56-e6c9578aba49}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {2543aa8e-c0e4-4813-aa56-e6c9578aba49}, L"productSkuId"
+0024:trace:slc:SLGetSLIDList query 1 {885f83e0-5e18-4199-b8be-56697d0debfb} -> 3
+0024:trace:slc:SLInstallLicense store L"{CE08779E-E36F-F6D5-0680-6B11E32B1074}", 19938 bytes
+0024:trace:slc:SLGetSLIDList query 2 {ce08779e-e36f-f6d5-0680-6b11e32b1074} -> 3
+0024:trace:slc:SLGetLicenseInformation {01a98dd4-7d91-4535-901c-8e35df4ff5ed}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {cd008d3d-776f-4f21-a260-d91af706068c}, L"LicenseType"
+0024:trace:slc:SLInstallLicense store L"{4DBCB706-9CFD-7886-BD69-09D9AC938201}", 11594 bytes
+0024:trace:slc:SLGetSLIDList query 2 {4dbcb706-9cfd-7886-bd69-09d9ac938201} -> 3
+0024:trace:slc:SLGetLicenseInformation {00a3f8b6-b5ec-4779-9818-aaff454e0030}, L"LicenseType"
+0024:trace:slc:SLGetLicenseInformation {00a3f8b6-b5ec-4779-9818-aaff454e0030}, L"productSkuId"
+0024:trace:slc:SLGetSLIDList query 1 {885f83e0-5e18-4199-b8be-56697d0debfb} -> 3
+0024:trace:slc:SLInstallLicense store L"{19D58862-3B8E-01D6-E378-32AE3BD54804}", 33492 bytes
+0024:trace:slc:SLGetSLIDList query 2 {19d58862-3b8e-01d6-e378-32ae3bd54804} -> 3
+0024:trace:slc:SLGetLicenseInformation {4a9a0817-315c-ba36-ae99-72827d5765de}, L"LicenseType"
+01a8:fixme:kernelbase:AppPolicyGetThreadInitializationType FFFFFFFFFFFFFFFA, 00000077D887FF50
+01a8:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 00000077D6936878): semi-stub
+01a8:fixme:netprofm:init_networks no support for detecting network changes
+01a8:fixme:netprofm:cost_manager_GetCost 00000077D7A9D358, 00000077D887FDA8, 0000000000000000
+01a8:fixme:netprofm:connection_point_Advise 00000077D7A9D400, 00000077D6936860, 00000077D6936970 - semi-stub
+01a8:fixme:netprofm:connection_point_Advise 00000077D7A9D438, 00000077D6936860, 00000077D693696C - semi-stub
+01a8:fixme:netprofm:connection_point_Advise 00000077D7A9D390, 00000077D6936860, 00000077D6936974 - semi-stub
+01a4:fixme:file:NtLockFile I/O completion on lock not implemented yet
+01a4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 00000077D866FB98): semi-stub
+01a4:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 00000077D866FBA8): semi-stub
+01a4:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F3680F74098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 00000077D866FBB8 stub!
+0024:trace:slc:SLGetWindowsInformationDWORD (L"Microsoft-Windows-Container-License-Mode")
+0024:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680F5273D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680E1B2AD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680D70AAD, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680CE3432, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680C3EE6D, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F36809EE9F5, 32) stub
+009c:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F3680AC684A, 32) stub
+009c:fixme:userenv:GetProfileType 000000C883116B18
+009c:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+01b0:fixme:netprofm:init_networks no support for detecting network changes
+009c:fixme:rpc:RpcServerRegisterIf3 Unsupported SecurityDescriptor argument.
+01b0:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01b0:fixme:netprofm:connection_point_Advise 000000C8824110B0, 000000C88238BC00, 000000C88353FEC0 - semi-stub
+0084:fixme:netprofm:init_networks no support for detecting network changes
+0084:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+0084:fixme:netprofm:init_networks no support for detecting network changes
+0084:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01c0:fixme:combase:RoGetActivationFactory (L"Windows.Networking.Connectivity.NetworkInformation", {5074f851-950d-4165-9c15-365619481eea}, 000000C882395CD8): semi-stub
+01c0:fixme:netprofm:init_networks no support for detecting network changes
+01c0:fixme:netprofm:list_manager_QueryInterface interface {e19c7100-9709-4db7-9373-e7b518b47086} not implemented
+01c0:fixme:netprofm:cost_manager_GetCost 000000C88237B308, 000000C88332FC90, 0000000000000000
+01c0:fixme:netprofm:connection_point_Advise 000000C88237B3B0, 000000C882395CC0, 000000C882395DD0 - semi-stub
+01c0:fixme:netprofm:connection_point_Advise 000000C88237B3E8, 000000C882395CC0, 000000C882395DCC - semi-stub
+01c0:fixme:netprofm:connection_point_Advise 000000C88237B340, 000000C882395CC0, 000000C882395DD4 - semi-stub
+0080:fixme:file:NtLockFile I/O completion on lock not implemented yet
+0080:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdSystemAuthenticator", {85047792-f634-41e3-96a4-5164e902c740}, 000000C8810EEFF0): semi-stub
+0080:fixme:combase:RoGetActivationFactory (L"Windows.Security.Authentication.OnlineId.OnlineIdServiceTicketRequest", {bebb0a08-9e73-4077-9614-08614c0bc245}, 000000C8810EF008): semi-stub
+0080:fixme:onlineid:ticket_request_factory_statics_CreateOnlineIdServiceTicketRequest iface 00006F3680F74098, service L"https://events.data.microsoft.com/OneCollector/1.0/", policy L"NFS_1wk_compact_SSL", request 000000C8810EF010 stub!
+0080:trace:slc:SLGetWindowsInformationDWORD (L"Microsoft-Windows-Container-License-Mode")
+0080:fixme:reg:NtQueryLicenseValue License key L"Microsoft-Windows-Container-License-Mode" not found
+0024:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFFFFFFFFFA, 00000077D624FE80
+integrator_exit=0

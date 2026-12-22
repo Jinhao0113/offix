@@ -1,0 +1,48 @@
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:seh:WerRegisterRuntimeExceptionModule (L"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\c2r64werhandler.dll", 0000000000000000) stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7A0956E76D, 32) stub
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:ver:GetCurrentPackageId (000000C2DC21ED40 0000000000000000): stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 0, 0000000000000000, 0) stub
+06a4:fixme:ntdll:EtwEventSetInformation (deadbeef, 2, 00006F7A016B0339, 56) stub
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:fixme:ver:GetCurrentPackageId (000000C2DC21F2C0 0000000000000000): stub
+06a4:fixme:seh:WerRegisterFile (L"C:\\users\\lab\\AppData\\Local\\Temp\\{B6BE565F-030E-4FA0-ACD9-254A2DEED53F} - OProcSessId.dat", 2, 3) stub
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 15, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 14, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 13, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 12, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 11, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 10, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 9, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 8, result 000000C2DC21F080
+06a4:fixme:wintypes:RoIsApiContractMajorVersionPresent name L"Windows.Foundation.UniversalApiContract", major 7, result 000000C2DC21F080
+06a4:fixme:advapi:RegisterEventSourceW ((null),L"Microsoft Office 16 Alerts"): stub
+06a4:fixme:advapi:ReportEventW (00000000CAFE4242,0x0004,0x0000,0x0000012c,0000000000000000,0x0002,0x00000000,000000C2DC21F168,0000000000000000): stub
+06a4:fixme:advapi:DeregisterEventSource (00000000CAFE4242) stub
+06a4:fixme:wtsapi:WTSRegisterSessionNotification Stub 0000000000040050 0x00000000
+06a4:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+06a4:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+06a4:fixme:d3d:wined3d_guess_card No card selector available for card vendor 0000 (using GL_RENDERER "llvmpipe (LLVM 22.1.2, 256 bits)").
+06a4:fixme:seh:WerRegisterCustomMetadata (L"Audience", L"Production") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"AudienceGroup", L"Production") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"Channel", L"CC") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"InstallType", L"2") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"OfficeProcArch", L"x64") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"SessionId", L"{B6BE565F-030E-4FA0-ACD9-254A2DEED53F}") stub
+06a4:fixme:seh:WerRegisterCustomMetadata (L"ClientId", L"{B4B30233-55FF-44DD-96EA-0D55EC45BF3D}") stub
+06a4:fixme:process:GetProcessMitigationPolicy (0000000000000150, 1, 000000C2DC21F738, 4): stub
+06a4:fixme:process:SetProcessMitigationPolicy (1, 000000C2DC21F738, 4): stub
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised
+06a4:warn:seh:dispatch_exception EXCEPTION_WINE_CXX_EXCEPTION exception (code=e06d7363) raised

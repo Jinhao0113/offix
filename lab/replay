@@ -1,0 +1,65 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mode=${2:-integrator}
+case "$1" in
+  home) src=.local/home-devel-patched.rr2SaN; product=Home2024Retail ;;
+  ltsc) src=.local/ltsc-devel-patched.doO8m1; product=ProPlus2024Volume ;;
+  *) exit 2 ;;
+esac
+case "$mode" in
+  integrator) ;;
+  apps|raw)
+    if [[ "$1" == home ]]; then src=.local/home-devel-patched.ECjfg1; else src=.local/ltsc-devel-patched.uxsyGx; fi
+    grep -q "^odt_shell_exit=0$" "$src/test.log" || { echo "installation incomplete" >&2;exit 1; } ;;
+  *) exit 2 ;;
+esac
+run=$(mktemp -d "$PWD/.local/replay-$1-$mode.XXXXXX")
+echo "$run"
+cp -a --reflink=auto "$src/prefix" "$run/"
+if [[ $mode == apps ]]; then
+  from="$run/prefix/drive_c/Program Files/Common Files/Microsoft Shared/ClickToRun"
+  to="$run/prefix/drive_c/Program Files/Microsoft Office/root/Office16"
+  cp --remove-destination "$from"/{C2R64,AppvIsvSubsystems64}.dll "$to/"
+fi
+extra=()
+for dll in {x86_64,i386}-windows/{slc,sppc}; do
+  extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+done
+for pair in x86_64:system32 i386:syswow64; do
+  cp --remove-destination .local/build/"${pair%:*}-windows"/{slc,sppc}.dll "$run/prefix/drive_c/windows/${pair#*:}/"
+done
+exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+ --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin \
+ --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+ --tmpfs /tmp --dir /tmp/.X11-unix --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
+ --setenv LIBGL_ALWAYS_SOFTWARE 1 --dir /var --ro-bind "$PWD/.local/tools" /tools \
+ "${extra[@]}" --bind "$run" /work --chdir /work --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
+ --setenv HOME /work --setenv USER lab --setenv LANG C.UTF-8 --setenv PRODUCT "$product" --setenv MODE "$mode" \
+ --setenv WINEPREFIX /work/prefix --setenv WINEDLLOVERRIDES 'msxml6=n,b;mscoree,mshtml,winemenubuilder.exe=' \
+ --setenv WINEDEBUG 'err+all,+slc,+eventlog' xvfb-run -e /work/xvfb.log bash -c '
+   root="C:\Program Files\Microsoft Office\root"
+   if [[ "$MODE" != integrator ]]; then
+     for app in WINWORD EXCEL POWERPNT; do
+       wine "$root\Office16\\$app.EXE" >"$app.log" 2>&1 &
+       pid=$!
+       sleep 12
+       xwininfo -root -tree >"$app.txt"
+       import -window root "$app.png"
+       if kill -0 "$pid" 2>/dev/null; then
+         echo "running at 12s" >>"$app.log"
+         timeout 10 wine taskkill /f /im "$app.EXE" >>"$app.log" 2>&1
+       else
+         wait "$pid"; echo "app_exit=$?" >>"$app.log"
+       fi
+     done
+     wineserver -k
+     exit 0
+   fi
+   timeout -k 3 100 wine "$root\Integration\Integrator.exe" /I /License "PRIDName=$PRODUCT.16" /C2R \
+      "PackageGUID=9AC08E99-230B-47e8-9721-4577B7F124EA" "PackageRoot=$root" >test.log 2>&1
+   ret=$?
+   echo "integrator_exit=$ret" >>test.log
+   wineserver -k
+   exit "$ret"
+ '

@@ -1,0 +1,18 @@
+Microsoft Windows [版本 10.0.19045.2728]
+edition=home 
+Valid
+CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+odt=0 
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\ClickToRun\Configuration
+    ProductReleaseIds    REG_SZ    Home2024Retail
+
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Office\ClickToRun\Configuration
+    VersionToReport    REG_SZ    16.0.17928.20148
+
+WINWORD.EXE found 
+EXCEL.EXE found 
+POWERPNT.EXE found 
+Office16\ospp.vbs found 
+done

@@ -1,0 +1,7 @@
+=== wmic path SoftwareLicensingProduct get Name,LicenseStatus ===
+0204:fixme:ole:CoInitializeSecurity 0000000000000000, -1, 0000000000000000, 0000000000000000, 0, 3, 0000000000000000, 0, 0000000000000000 stub
+¥ÌŒÛ: Œﬁ–ß≤È—Ø
+wmi_exit=255
+=== wmic path SoftwareLicensingService get Version,KeyManagementServiceMachine ===
+021c:fixme:ole:CoInitializeSecurity 0000000000000000, -1, 0000000000000000, 0000000000000000, 0, 3, 0000000000000000, 0, 0000000000000000 stub
+wmi_sls_exit=255

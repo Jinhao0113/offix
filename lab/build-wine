@@ -1,0 +1,92 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export W="$PWD/.local/tools/opt/wine-devel"
+src="$PWD/source/wine"
+build="$PWD/.local/build"
+mkdir -p "$build/bin" "$build/include/wine"
+ln -sfn "$src/include/wine/list.h" "$build/include/wine/list.h"
+for h in slpublic slerror; do ln -sfn "$src/include/$h.h" "$build/include/$h.h"; done
+export PATH="$build/bin:$PWD/.local/tools/usr/bin:$W/bin:$PATH"
+for arch in x86_64 i386; do
+  target=x86_64-w64-mingw32
+  if [[ $arch == i386 ]]; then target=i686-w64-mingw32; fi
+  ln -sfn "$PWD/.local/tools/usr/bin/$target-gcc-posix" "$build/bin/$target-gcc"
+  mkdir -p "$build/$arch-windows"
+  for name in sppc slc efswrt; do
+    dir="$src/dlls/$name"
+    args=()
+    srcfiles=("$dir/$name.spec")
+    if [[ "$name" == sppc ]]; then
+      srcfiles+=("$dir/$name.c")
+      args+=("$dir/license.c" -ladvapi32 -lbcrypt -lole32 -lshlwapi -lxmllite)
+    elif [[ "$name" == efswrt ]]; then
+      srcfiles+=("$dir/main.c")
+      args+=(-lcombase -luuid)
+    else
+      srcfiles+=("$dir/$name.c")
+    fi
+    winegcc -b $target -shared -Wl,--wine-builtin -Wb,--prefer-native -D_SLC_ -D__WINESRC__ -O2 -Wall -Werror \
+      -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/$arch-windows" \
+      -o "$build/$arch-windows/$name.dll" "${srcfiles[@]}" "${args[@]}"
+  done
+done
+python3 - "$W/lib/wine/x86_64-windows/combase.dll" "$build/x86_64-windows/combase.dll" <<'PY'
+import struct, sys
+
+src, dst = sys.argv[1], sys.argv[2]
+data = bytearray(open(src, "rb").read())
+e_lfanew = struct.unpack_from("<I", data, 0x3c)[0]
+n_sec = struct.unpack_from("<H", data, e_lfanew + 6)[0]
+opt_sz = struct.unpack_from("<H", data, e_lfanew + 20)[0]
+img_base = struct.unpack_from("<Q", data, e_lfanew + 24 + 24)[0]
+secs = []
+for i in range(n_sec):
+    o = e_lfanew + 24 + opt_sz + i * 40
+    vsz, va, rsz, roff = struct.unpack_from("<4I", data, o + 8)
+    secs.append((va, vsz, roff, rsz))
+
+def rva_to_off(rva):
+    for va, vsz, roff, rsz in secs:
+        if va <= rva < va + max(vsz, rsz):
+            return roff + (rva - va)
+    raise SystemExit(f"RVA 0x{rva:x} not mapped")
+
+# Verify CoRegisterActivationFilter export exists and patch its two E_NOTIMPL returns to S_OK
+exp_rva = struct.unpack_from("<I", data, e_lfanew + 24 + 112)[0]
+exp_off = rva_to_off(exp_rva)
+n_names = struct.unpack_from("<I", data, exp_off + 24)[0]
+addr_funcs = rva_to_off(struct.unpack_from("<I", data, exp_off + 28)[0])
+addr_names = rva_to_off(struct.unpack_from("<I", data, exp_off + 32)[0])
+addr_ords = rva_to_off(struct.unpack_from("<I", data, exp_off + 36)[0])
+func_rva = None
+for i in range(n_names):
+    nrva = struct.unpack_from("<I", data, addr_names + i * 4)[0]
+    noff = rva_to_off(nrva)
+    end = data.index(0, noff)
+    if bytes(data[noff:end]) == b"CoRegisterActivationFilter":
+        ord_idx = struct.unpack_from("<H", data, addr_ords + i * 2)[0]
+        func_rva = struct.unpack_from("<I", data, addr_funcs + ord_idx * 4)[0]
+        break
+if func_rva is None:
+    raise SystemExit("CoRegisterActivationFilter export not found")
+func_va = img_base + func_rva
+# Wine 12.0-rc3 x86_64 combase.dll: two `mov $0x80004001,%eax` inside CoRegisterActivationFilter
+orig = bytes.fromhex("b801400080")
+repl = bytes.fromhex("31c0909090")
+for target_va in (0x18000b63d, 0x18000b671):
+    if not (func_va <= target_va < func_va + 0x100):
+        raise SystemExit(f"Target VA 0x{target_va:x} outside CoRegisterActivationFilter (0x{func_va:x})")
+    off = rva_to_off(target_va - img_base)
+    if bytes(data[off:off+5]) != orig:
+        raise SystemExit(f"Unexpected bytes at VA 0x{target_va:x} (off 0x{off:x}): {bytes(data[off:off+5]).hex()}")
+    data[off:off+5] = repl
+
+with open(dst, "wb") as f:
+    f.write(data)
+PY
+ln -sfn "$src/include/wine/test.h" "$build/include/wine/test.h"
+winebuild -b x86_64-w64-mingw32 --implib -o "$build/libslc64.a" -E "$src/dlls/slc/slc.spec"
+winegcc -b x86_64-w64-mingw32 -DSTANDALONE -include windows.h -D__WINESRC__ -O2 -Wall -Werror \
+  -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$build/slc-test.exe" "$src/dlls/slc/tests/slc.c" "$build/libslc64.a"

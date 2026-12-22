@@ -1,0 +1,21 @@
+
+xwininfo: Window id: 0x21f (the root window) (has no name)
+
+  Root window id: 0x21f (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     14 children:
+     0xc00003 (has no name): ("winedbg.exe" "winedbg.exe")  1x1+0+0  +0+0
+     0xc00001 "Program Error": ("winedbg.exe" "winedbg.exe")  274x89+503+368  +503+368
+     0xc00002 "Default IME": ("winedbg.exe" "winedbg.exe")  1x1+0+0  +0+0
+     0x1000003 (has no name): ("conhost.exe" "conhost.exe")  1x1+0+0  +0+0
+     0x1000001 "Wine Debugger": ("conhost.exe" "conhost.exe")  657x400+4+30  +4+30
+     0x1000002 "Default IME": ("conhost.exe" "conhost.exe")  1x1+0+0  +0+0
+     0x600001 (has no name): ()  1x1+0+0  +0+0
+     0x400007 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400006 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400005 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400004 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400002 (has no name): ("explorer.exe" "explorer.exe")  160x20+3+29  +3+29
+     0x400003 "Default IME": ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x400001 (has no name): ()  1x1+0+0  +0+0
+
