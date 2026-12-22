@@ -8,6 +8,16 @@ mkdir -p "$build/bin" "$build/include/wine"
 ln -sfn "$src/include/wine/list.h" "$build/include/wine/list.h"
 for h in slpublic slerror; do ln -sfn "$src/include/$h.h" "$build/include/$h.h"; done
 export PATH="$build/bin:$PWD/.local/tools/usr/bin:$W/bin:$PATH"
+
+# Generate shared parser/IDL/typelib resources
+bison -o "$build/wql.tab.c" "$src/dlls/wbemprox/wql.y"
+widl -I"$src/programs/wscript" -I"$W/include/wine/windows" -h -H "$build/include/ihost.h" "$src/programs/wscript/ihost.idl"
+widl -I"$W/include/wine/windows" -h -H "$build/include/wbemdisp_classes.h" "$src/dlls/wbemdisp/wbemdisp_classes.idl"
+widl -I"$W/include/wine/windows" -t -o "$build/wbemdisp_tlb.tlb" "$src/dlls/wbemdisp/wbemdisp_tlb.idl"
+widl -I"$W/include/wine/windows" -r -o "$build/wbemdisp_classes.res" "$src/dlls/wbemdisp/wbemdisp_classes.idl"
+echo '1 TYPELIB "wbemdisp_tlb.tlb"' > "$build/wbemdisp_tlb.rc"
+wrc -I"$build" -o "$build/wbemdisp_tlb.res" "$build/wbemdisp_tlb.rc"
+
 for arch in x86_64 i386; do
   target=x86_64-w64-mingw32
   if [[ $arch == i386 ]]; then target=i686-w64-mingw32; fi
@@ -19,7 +29,7 @@ for arch in x86_64 i386; do
     srcfiles=("$dir/$name.spec")
     if [[ "$name" == sppc ]]; then
       srcfiles+=("$dir/$name.c")
-      args+=("$dir/license.c" -ladvapi32 -lbcrypt -lole32 -lshlwapi -lxmllite)
+      args+=("$dir/license.c" "$dir/kms.c" -ladvapi32 -lbcrypt -lole32 -lshlwapi -lws2_32 -lxmllite)
     elif [[ "$name" == efswrt ]]; then
       srcfiles+=("$dir/main.c")
       args+=(-lcombase -luuid)
@@ -30,7 +40,26 @@ for arch in x86_64 i386; do
       -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/$arch-windows" \
       -o "$build/$arch-windows/$name.dll" "${srcfiles[@]}" "${args[@]}"
   done
+
+  # Build wbemprox.dll linked against our patched sppc.spec implib
+  winebuild -b "$target" --implib -o "$build/$arch-windows/libsppc.a" -E "$src/dlls/sppc/sppc.spec"
+  winegcc -b "$target" -shared -Wl,--wine-builtin -Wb,--prefer-native -D__WINESRC__ -O2 -Wall -Werror -fno-strict-aliasing \
+    -I"$src/dlls/wbemprox" -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/$arch-windows" \
+    -o "$build/$arch-windows/wbemprox.dll" "$src/dlls/wbemprox/wbemprox.spec" "$src/dlls/wbemprox"/*.c "$build/wql.tab.c" \
+    -lwinspool -lversion -liphlpapi -lsetupapi -loleaut32 -lole32 -ladvapi32 -luser32 -lgdi32 -lws2_32 -lshlwapi -lxmllite "$build/$arch-windows/libsppc.a"
+
+  # Build wbemdisp.dll (with DISPATCH_METHOD support on SWbemObject)
+  winegcc -b "$target" -shared -Wl,--wine-builtin -Wb,--prefer-native -D__WINESRC__ -O2 -Wall -Werror \
+    -I"$src/dlls/wbemdisp" -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/$arch-windows" \
+    -o "$build/$arch-windows/wbemdisp.dll" "$src/dlls/wbemdisp/wbemdisp.spec" "$src/dlls/wbemdisp/locator.c" "$src/dlls/wbemdisp/main.c" \
+    "$build/wbemdisp_tlb.res" "$build/wbemdisp_classes.res" -loleaut32 -lole32 -luuid
 done
+
+# Build x86_64 cscript.exe (with IServiceProvider fix for MSXML / OSPP.VBS)
+winegcc -b x86_64-w64-mingw32 -mconsole -municode -DCSCRIPT_BUILD -D__WINESRC__ -O2 -Wall -Werror \
+  -I"$build/include" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$build/x86_64-windows/cscript.exe" "$src/programs/wscript"/*.c -luuid -lshell32 -loleaut32 -lole32 -luser32 -ladvapi32
+
 python3 - "$W/lib/wine/x86_64-windows/combase.dll" "$build/x86_64-windows/combase.dll" <<'PY'
 import struct, sys
 

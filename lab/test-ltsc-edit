@@ -1,0 +1,81 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+run=${1:-}
+if [[ -z "$run" || ! -d "$run/prefix" ]]; then
+  echo "usage: $0 <activated-ltsc-run-dir>" >&2
+  exit 2
+fi
+
+for doc in test.docx test.xlsx test.pptx; do
+  cp "lab/fixtures/$doc" "$run/$doc"
+done
+
+for pair in x86_64:system32 i386:syswow64; do
+  arch=${pair%:*}; sysdir=${pair#*:}
+  cp --remove-destination ".local/build/$arch-windows"/{slc,sppc,efswrt,wbemprox,wbemdisp}.dll "$run/prefix/drive_c/windows/$sysdir/"
+done
+cp --remove-destination ".local/build/x86_64-windows/combase.dll" "$run/prefix/drive_c/windows/system32/"
+cp --remove-destination ".local/build/x86_64-windows/cscript.exe" "$run/prefix/drive_c/windows/system32/"
+
+extra=(--ro-bind "$PWD/.local/build/x86_64-windows/cscript.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/cscript.exe")
+for dll in {x86_64,i386}-windows/{slc,sppc,wbemprox,wbemdisp} x86_64-windows/combase; do
+  extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+done
+
+exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin \
+  --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+  --tmpfs /tmp --dir /tmp/.X11-unix \
+  --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
+  --setenv LIBGL_ALWAYS_SOFTWARE 1 --dir /var \
+  --ro-bind "$PWD/.local/tools" /tools --ro-bind "$PWD/.local/build" /build --ro-bind "$PWD/lab" /lab \
+  "${extra[@]}" --bind "$run" /work --chdir /work \
+  --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
+  --setenv HOME /work --setenv USER lab --setenv LANG zh_CN.UTF-8 --setenv LC_ALL zh_CN.UTF-8 \
+  --setenv WINEPREFIX /work/prefix \
+  --setenv WINEDLLPATH /build/x86_64-windows:/build/i386-windows \
+  --setenv WINEDLLOVERRIDES 'msxml6,vcruntime140,vcruntime140_1,msvcp140,riched20=n,b;mscoree,mshtml,winemenubuilder.exe=' \
+  --setenv WINEDEBUG 'err+all,+slc,+eventlog,fixme+efswrt' \
+  xvfb-run -s "-screen 0 1280x1024x24" -e /work/edit-xvfb.log bash -c '
+    set -eu
+    trap "wineserver -k || true" EXIT
+    wineserver -p
+    wineboot -u >>edit-service.log 2>&1
+    wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v InstallLanguage /t REG_SZ /d 0804 /f >>edit-service.log 2>&1
+    wine reg add "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v Default /t REG_SZ /d 0804 /f >>edit-service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v InstallLanguage /t REG_DWORD /d 2052 /f >>edit-service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v UILanguageTag /t REG_SZ /d zh-CN /f >>edit-service.log 2>&1
+    wine reg add "HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources" /v LocaleName /t REG_SZ /d zh-CN /f >>edit-service.log 2>&1
+    for gkey in "HKCU\Software\Microsoft\Office\16.0\Common\Graphics" \
+                "HKCU\Software\Policies\Microsoft\Office\16.0\Common\Graphics"; do
+      wine reg add "$gkey" /v DisableHardwareAcceleration /t REG_DWORD /d 1 /f >>edit-service.log 2>&1
+      wine reg add "$gkey" /v DisableAnimations /t REG_DWORD /d 1 /f >>edit-service.log 2>&1
+    done
+    wine reg add "HKCU\Software\Policies\Microsoft\Office\16.0\Common\Graphics" /v RenderTechnology /t REG_DWORD /d 1 /f >>edit-service.log 2>&1
+    for k in Word Excel PowerPoint; do
+      wine reg delete "HKCU\Software\Microsoft\Office\16.0\\$k\Resiliency" /f >>edit-service.log 2>&1 || true
+    done
+    for rootkey in "HKLM\Software\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Security.EnterpriseData.ProtectionPolicyManager" \
+                   "HKLM\Software\Wow6432Node\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Security.EnterpriseData.ProtectionPolicyManager"; do
+      wine reg add "$rootkey" /v DllPath /t REG_SZ /d "C:\windows\system32\efswrt.dll" /f >>edit-service.log 2>&1
+      wine reg add "$rootkey" /v Threading /t REG_DWORD /d 0 /f >>edit-service.log 2>&1
+      wine reg add "$rootkey" /v TrustLevel /t REG_DWORD /d 0 /f >>edit-service.log 2>&1
+    done
+    for service in SamSs ClickToRunSvc; do
+      wine sc start "$service" >>edit-service.log 2>&1 || true
+      for i in $(seq 1 30); do
+        if wine sc query "$service" 2>/dev/null | grep -q RUNNING; then
+          echo "$service RUNNING at $i" >>edit-service.log
+          break
+        fi
+        if [[ $i == 30 ]]; then
+          echo "$service failed to reach RUNNING" >&2
+          exit 1
+        fi
+        sleep 1
+      done
+    done
+    python3 -u /lab/check-edit-save.py
+  '

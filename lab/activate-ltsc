@@ -1,0 +1,57 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kms_host=${1:-222.195.70.164}
+gvlk=${2:-XJ2XN-FW8RK-P4HMP-DKDBV-GCVGB}
+prefix_run=${3:-}
+
+if [[ -z "$prefix_run" ]]; then
+  prefix_run=$(mktemp -d "$PWD/.local/ltsc-kms.XXXXXX")
+  cp -a --reflink=auto .local/ltsc-devel-patched.uxsyGx/prefix "$prefix_run/"
+  sed -i '/^\[System\\\\ControlSet001\\\\Services\\\\ClickToRunSvc\]/,/^$/s/^"Start"=dword:00000002$/"Start"=dword:00000003/' "$prefix_run/prefix/system.reg"
+fi
+
+echo "$prefix_run"
+for pair in x86_64:system32 i386:syswow64; do
+  arch=${pair%:*}; sysdir=${pair#*:}
+  cp --remove-destination ".local/build/$arch-windows"/{slc,sppc,efswrt,wbemprox,wbemdisp}.dll "$prefix_run/prefix/drive_c/windows/$sysdir/"
+done
+cp --remove-destination ".local/build/x86_64-windows/combase.dll" "$prefix_run/prefix/drive_c/windows/system32/"
+cp --remove-destination ".local/build/x86_64-windows/cscript.exe" "$prefix_run/prefix/drive_c/windows/system32/"
+
+extra=(--ro-bind "$PWD/.local/build/x86_64-windows/cscript.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/cscript.exe")
+for dll in {x86_64,i386}-windows/{slc,sppc,wbemprox,wbemdisp} x86_64-windows/combase; do
+  extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+done
+
+bwrap --unshare-user --unshare-pid --unshare-ipc --unshare-uts --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin \
+  --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+  --tmpfs /tmp --dir /tmp/.X11-unix --dir /var \
+  --setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json \
+  --setenv LIBGL_ALWAYS_SOFTWARE 1 \
+  --ro-bind "$PWD/.local/tools" /tools --ro-bind "$PWD/.local/build" /build \
+  "${extra[@]}" --bind "$prefix_run" /work --chdir /work \
+  --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
+  --setenv HOME /work --setenv USER lab --setenv LANG zh_CN.UTF-8 --setenv LC_ALL zh_CN.UTF-8 \
+  --setenv WINEPREFIX /work/prefix \
+  --setenv KMS_HOST "$kms_host" --setenv GVLK "$gvlk" \
+  --setenv WINEDLLPATH /build/x86_64-windows:/build/i386-windows \
+  --setenv WINEDLLOVERRIDES 'msxml6=b;vcruntime140,vcruntime140_1,msvcp140,riched20=n,b;mscoree,mshtml,winemenubuilder.exe=' \
+  --setenv WINEDEBUG 'err+all,+slc' \
+  xvfb-run -s "-screen 0 1280x1024x24" -e /work/xvfb.log bash -c '
+    set -eu
+    trap "wineserver -k || true" EXIT
+    wineserver -p
+    wineboot -u >>kms-service.log 2>&1
+    cd "prefix/drive_c/Program Files/Microsoft Office/Office16"
+    echo "=== sethst: $KMS_HOST ==="
+    wine /build/x86_64-windows/cscript.exe //nologo OSPP.VBS /sethst:"$KMS_HOST" 2>>/work/kms-debug.log
+    echo "=== inpkey ==="
+    wine /build/x86_64-windows/cscript.exe //nologo OSPP.VBS /inpkey:"$GVLK" 2>>/work/kms-debug.log
+    echo "=== act ==="
+    wine /build/x86_64-windows/cscript.exe //nologo OSPP.VBS /act 2>>/work/kms-debug.log
+    echo "=== dstatus ==="
+    wine /build/x86_64-windows/cscript.exe //nologo OSPP.VBS /dstatus 2>>/work/kms-debug.log
+  '

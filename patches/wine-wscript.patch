@@ -1,0 +1,56 @@
+--- a/programs/wscript/main.c
++++ b/programs/wscript/main.c
+@@ -29,6 +29,7 @@
+ #include <initguid.h>
+ 
+ #include "wscript.h"
++#include "servprov.h"
+ 
+ #include <wine/debug.h>
+ 
+@@ -194,6 +195,36 @@
+ 
+ static IActiveScriptSiteWindow script_site_window = { &ActiveScriptSiteWindowVtbl };
+ 
++/* MSXML uses IObjectWithSite and asks the VBScript engine for a site.
++ * Keep the same COM identity as IActiveScriptSite; no extra host services. */
++static HRESULT WINAPI provider_query(IServiceProvider *iface, REFIID iid, void **out)
++{
++    return query_interface(iid, out);
++}
++
++static ULONG WINAPI provider_addref(IServiceProvider *iface)
++{
++    return IActiveScriptSite_AddRef(&script_site);
++}
++
++static ULONG WINAPI provider_release(IServiceProvider *iface)
++{
++    return IActiveScriptSite_Release(&script_site);
++}
++
++static HRESULT WINAPI provider_service(IServiceProvider *iface, REFGUID service, REFIID iid, void **out)
++{
++    if (!out) return E_POINTER;
++    *out = NULL;
++    return E_NOINTERFACE;
++}
++
++static IServiceProviderVtbl provider_vtbl =
++{
++    provider_query, provider_addref, provider_release, provider_service
++};
++static IServiceProvider provider = { &provider_vtbl };
++
+ static HRESULT query_interface(REFIID riid, void **ppv)
+ {
+     if(IsEqualGUID(riid, &IID_IUnknown)) {
+@@ -205,6 +236,8 @@
+     }else if(IsEqualGUID(riid, &IID_IActiveScriptSiteWindow)) {
+         TRACE("(IID_IActiveScriptSiteWindow %p)\n", ppv);
+         *ppv = &script_site_window;
++    }else if(IsEqualGUID(riid, &IID_IServiceProvider)) {
++        *ppv = &provider;
+     }else {
+         *ppv = NULL;
+         TRACE("(%s %p)\n", wine_dbgstr_guid(riid), ppv);

@@ -1,0 +1,158 @@
+=== [NEG] dstatus before key ===
+---Processing--------------------------
+---------------------------------------
+<No installed product keys detected>
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+=== [NEG] invalid key ===
+---Processing--------------------------
+---------------------------------------
+ERROR CODE: 0xC004F050
+ERROR DESCRIPTION: The Software Licensing Service reported that the product key is invalid.
+---------------------------------------
+---Exiting-----------------------------
+=== [NEG] valid GVLK ===
+---Processing--------------------------
+---------------------------------------
+<Product key installation successful>
+---------------------------------------
+---Exiting-----------------------------
+=== [NEG] sethst 222.195.70.164 + offline act ===
+---Processing--------------------------
+---------------------------------------
+Successfully applied setting.
+---------------------------------------
+---Exiting-----------------------------
+---Processing--------------------------
+---------------------------------------
+Installed product key detected - attempting to activate the following product:
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+Last 5 characters of installed product key: GCVGB
+ERROR CODE: 0xC004F074
+ERROR DESCRIPTION: The Software Licensing Service reported that the product could not be activated. No Key Management Service (KMS) could be contacted. Please see the Application Event Log for additional information.
+To view the activation event history run: cscript OSPP.VBS /dhistorykms
+NOTICE: A KB article has been detected for activation failure: 0xC004F074
+FOR MORE INFORMATION PLEASE VISIT: https://support.microsoft.com/kb/2870357#Error0xC004F074
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+=== [NEG] dstatus after failed offline act ===
+---Processing--------------------------
+---------------------------------------
+PRODUCT ID: 00000-05024-00000-AA000
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+LICENSE STATUS:  ---UNLICENSED--- 
+ERROR CODE: 0xC004F002
+ERROR DESCRIPTION: The Software Licensing Service reported that rights consumption failed.
+Last 5 characters of installed product key: GCVGB
+Activation Type Configuration: ALL
+	DNS auto-discovery: KMS name not available
+	KMS machine registry override defined: 222.195.70.164:1688
+	Activation Interval: 120 minutes
+	Renewal Interval: 10080 minutes
+	KMS host caching: Enabled
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+
+=== [ONLINE] kms.ustc.edu.cn ===
+/home/jinhao/code/office-for-linux/.local/ltsc-kms.ut9FIR
+=== sethst: kms.ustc.edu.cn ===
+---Processing--------------------------
+---------------------------------------
+Successfully applied setting.
+---------------------------------------
+---Exiting-----------------------------
+=== inpkey ===
+---Processing--------------------------
+---------------------------------------
+<Product key installation successful>
+---------------------------------------
+---Exiting-----------------------------
+=== act ===
+---Processing--------------------------
+---------------------------------------
+Installed product key detected - attempting to activate the following product:
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+Last 5 characters of installed product key: GCVGB
+ERROR CODE: 0xC004F074
+ERROR DESCRIPTION: The Software Licensing Service reported that the product could not be activated. No Key Management Service (KMS) could be contacted. Please see the Application Event Log for additional information.
+To view the activation event history run: cscript OSPP.VBS /dhistorykms
+NOTICE: A KB article has been detected for activation failure: 0xC004F074
+FOR MORE INFORMATION PLEASE VISIT: https://support.microsoft.com/kb/2870357#Error0xC004F074
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+=== dstatus ===
+---Processing--------------------------
+---------------------------------------
+PRODUCT ID: 00000-05024-00000-AA000
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+LICENSE STATUS:  ---UNLICENSED--- 
+ERROR CODE: 0xC004F002
+ERROR DESCRIPTION: The Software Licensing Service reported that rights consumption failed.
+Last 5 characters of installed product key: GCVGB
+Activation Type Configuration: ALL
+	DNS auto-discovery: KMS name not available
+	KMS machine registry override defined: kms.ustc.edu.cn:1688
+	Activation Interval: 120 minutes
+	Renewal Interval: 10080 minutes
+	KMS host caching: Enabled
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+
+=== [ONLINE] 222.195.70.164 ===
+/home/jinhao/code/office-for-linux/.local/ltsc-kms.ut9FIR
+=== sethst: 222.195.70.164 ===
+---Processing--------------------------
+---------------------------------------
+Successfully applied setting.
+---------------------------------------
+---Exiting-----------------------------
+=== inpkey ===
+---Processing--------------------------
+---------------------------------------
+<Product key installation successful>
+---------------------------------------
+---Exiting-----------------------------
+=== act ===
+---Processing--------------------------
+---------------------------------------
+Installed product key detected - attempting to activate the following product:
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+Last 5 characters of installed product key: GCVGB
+<Product activation successful>
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+=== dstatus ===
+---Processing--------------------------
+---------------------------------------
+PRODUCT ID: 00000-05024-00000-AA000
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+LICENSE STATUS:  ---LICENSED--- 
+REMAINING GRACE: 179 days  (259199 minute(s) before expiring)
+Last 5 characters of installed product key: GCVGB
+Activation Type Configuration: ALL
+	KMS machine name from DNS: 222.195.70.164:1688
+	KMS machine registry override defined: 222.195.70.164:1688
+	Activation Interval: 120 minutes
+	Renewal Interval: 10080 minutes
+	KMS host caching: Enabled
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------

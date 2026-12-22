@@ -15,7 +15,7 @@ case "$mode" in
 esac
 
 grep -q "^odt_shell_exit=0$" "$src/test.log" || { echo "installation incomplete: $src" >&2; exit 1; }
-for dll in x86_64-windows/{slc,sppc,efswrt,combase}.dll i386-windows/{slc,sppc,efswrt}.dll; do
+for dll in x86_64-windows/{slc,sppc,efswrt,wbemprox,wbemdisp,combase}.dll i386-windows/{slc,sppc,efswrt,wbemprox,wbemdisp}.dll x86_64-windows/cscript.exe; do
   [[ -f ".local/build/$dll" ]] || { echo "missing .local/build/$dll — run ./lab/build-wine first" >&2; exit 1; }
 done
 
@@ -41,8 +41,8 @@ for pair in x86_64:system32 i386:syswow64; do
 done
 cp --remove-destination ".local/build/x86_64-windows/combase.dll" "$run/prefix/drive_c/windows/system32/"
 
-extra=()
-for dll in {x86_64,i386}-windows/{slc,sppc} x86_64-windows/combase; do
+extra=(--ro-bind "$PWD/.local/build/x86_64-windows/cscript.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/cscript.exe")
+for dll in {x86_64,i386}-windows/{slc,sppc,wbemprox,wbemdisp} x86_64-windows/combase; do
   extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
 done
 

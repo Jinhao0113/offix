@@ -4,13 +4,33 @@ cd "$(dirname "$0")/.."
 base=$(mktemp -d "$PWD/.local/clean-wine.XXXXXX")
 trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$base"' EXIT
 tar -xf source/wine_11.0~repack.orig.tar.xz --strip-components=1 -C "$base" --wildcards \
-  '*/dlls/sppc/*' '*/dlls/slc/*' '*/include/slpublic.h' '*/include/slerror.h'
+  '*/dlls/sppc/*' '*/dlls/slc/*' '*/dlls/wbemprox/*' '*/dlls/wbemdisp/*' '*/programs/wscript/*' \
+  '*/include/slpublic.h' '*/include/slerror.h'
 mkdir -p patches
-out=patches/wine-sppc.patch
-for file in include/slpublic.h include/slerror.h dlls/slc/slc.spec dlls/slc/tests/slc.c \
-    dlls/sppc/{Makefile.in,sppc.spec,sppc.c,license.c}; do
-  old=a/$file
-  if [[ ! -f "$base/$file" ]]; then old=/dev/null; fi
-  diff -uN --label "$old" --label "b/$file" "$base/$file" "source/wine/$file" || [[ $? == 1 ]]
-done >"$out"
-patch -p1 --dry-run -d "$base" <"$out"
+
+make_patch() {
+  local out=$1; shift
+  for file in "$@"; do
+    local old=a/$file
+    if [[ ! -f "$base/$file" ]]; then old=/dev/null; fi
+    diff -uN --label "$old" --label "b/$file" "$base/$file" "source/wine/$file" || [[ $? == 1 ]]
+  done >"$out"
+  patch -p1 --dry-run -d "$base" <"$out"
+  echo "OK: $out"
+}
+
+make_patch patches/wine-sppc.patch \
+  include/slpublic.h include/slerror.h dlls/slc/slc.spec dlls/slc/tests/slc.c \
+  dlls/sppc/{Makefile.in,sppc.spec,sppc.c,sppc_private.h,license.c,kms.c}
+
+make_patch patches/wine-efswrt.patch \
+  dlls/efswrt/{efswrt.spec,main.c}
+
+make_patch patches/wine-wmi.patch \
+  dlls/wbemprox/{Makefile.in,wbemprox_private.h,builtin.c,sl.c}
+
+make_patch patches/wine-wbemdisp.patch \
+  dlls/wbemdisp/locator.c
+
+make_patch patches/wine-wscript.patch \
+  programs/wscript/main.c

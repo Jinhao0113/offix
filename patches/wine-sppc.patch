@@ -21,50 +21,88 @@
  
  typedef enum _tagSLDATATYPE
  {
-@@ -62,10 +76,23 @@
+@@ -62,10 +76,47 @@
      UINT64 qwValidityExpiration;
  } SL_LICENSING_STATUS;
  
++typedef enum _tagSL_ACTIVATION_TYPE
++{
++    SL_ACTIVATION_TYPE_DEFAULT = 0,
++    SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY = 1
++} SL_ACTIVATION_TYPE;
++
++typedef struct _tagSL_ACTIVATION_INFO_HEADER
++{
++    DWORD cbSize;
++    SL_ACTIVATION_TYPE type;
++} SL_ACTIVATION_INFO_HEADER;
++
++#define SL_PKEY_ALGORITHM_MSFT L"msft:rm/algorithm/pkey/2009"
++
++SLCAPI HRESULT WINAPI SLActivateProduct(HSLC, const SLID*, UINT, const void*, const SL_ACTIVATION_INFO_HEADER*, LPCWSTR, WORD);
 +SLCAPI HRESULT WINAPI SLClose(HSLC);
 +SLCAPI HRESULT WINAPI SLConsumeRight(HSLC, const SLID*, const SLID*, LPCWSTR, PVOID);
 +SLCAPI HRESULT WINAPI SLGetApplicationPolicy(HSLP, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
 +SLCAPI HRESULT WINAPI SLGetAuthenticationResult(HSLC, UINT*, BYTE**);
++SLCAPI HRESULT WINAPI SLGetInstalledProductKeyIds(HSLC, const SLID*, UINT*, SLID**);
 +SLCAPI HRESULT WINAPI SLGetLicense(HSLC, const SLID*, UINT*, BYTE**);
 +SLCAPI HRESULT WINAPI SLGetLicenseFileId(HSLC, UINT, const BYTE*, SLID*);
 +SLCAPI HRESULT WINAPI SLGetLicenseInformation(HSLC, const SLID*, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
  SLCAPI HRESULT WINAPI SLGetLicensingStatusInformation(HSLC, const SLID*, const SLID*, LPCWSTR, UINT*, SL_LICENSING_STATUS**);
++SLCAPI HRESULT WINAPI SLGetPKeyId(HSLC, LPCWSTR, LPCWSTR, UINT, const BYTE*, SLID*);
++SLCAPI HRESULT WINAPI SLGetPKeyInformation(HSLC, const SLID*, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
++SLCAPI HRESULT WINAPI SLGetPolicyInformation(HSLC, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
++SLCAPI HRESULT WINAPI SLGetPolicyInformationDWORD(HSLC, LPCWSTR, DWORD*);
++SLCAPI HRESULT WINAPI SLGetProductSkuInformation(HSLC, const SLID*, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
 +SLCAPI HRESULT WINAPI SLGetSLIDList(HSLC, SLIDTYPE, const SLID*, SLIDTYPE, UINT*, SLID**);
++SLCAPI HRESULT WINAPI SLGetServiceInformation(HSLC, LPCWSTR, SLDATATYPE*, UINT*, BYTE**);
  SLCAPI HRESULT WINAPI SLGetWindowsInformation(LPCWSTR, SLDATATYPE*, UINT*, LPBYTE*);
  SLCAPI HRESULT WINAPI SLGetWindowsInformationDWORD(LPCWSTR, LPDWORD);
 +SLCAPI HRESULT WINAPI SLInstallLicense(HSLC, UINT, const BYTE*, SLID*);
++SLCAPI HRESULT WINAPI SLInstallProofOfPurchase(HSLC, LPCWSTR, LPCWSTR, UINT, const BYTE*, SLID*);
 +SLCAPI HRESULT WINAPI SLLoadApplicationPolicies(const SLID*, const SLID*, DWORD, HSLP*);
  SLCAPI HRESULT WINAPI SLOpen(HSLC*);
 +SLCAPI HRESULT WINAPI SLSetAuthenticationData(HSLC, UINT, const BYTE*);
 +SLCAPI HRESULT WINAPI SLUninstallLicense(HSLC, const SLID*);
++SLCAPI HRESULT WINAPI SLUninstallProofOfPurchase(HSLC, const SLID*);
 +SLCAPI HRESULT WINAPI SLUnloadApplicationPolicies(HSLP, DWORD);
  
  #ifdef __cplusplus
  }
 --- a/include/slerror.h
 +++ b/include/slerror.h
-@@ -20,8 +20,12 @@
+@@ -19,9 +19,20 @@
+ #ifndef __WINE_SLERROR_H
  #define __WINE_SLERROR_H
  
- #define SL_E_RIGHT_NOT_CONSUMED       0xC004F002
-+#define SL_E_LICENSE_FILE_NOT_INSTALLED 0xC004F011
- #define SL_E_VALUE_NOT_FOUND          0xC004F012
- #define SL_E_RIGHT_NOT_GRANTED        0xC004F013
-+#define SL_E_NOT_SUPPORTED           0xC004F016
- #define SL_E_DATATYPE_MISMATCHED      0xC004F01E
-+#define SL_E_INVALID_LICENSE          0xC004F01F
-+#define SL_E_LUA_ACCESSDENIED         0xC004F025
+-#define SL_E_RIGHT_NOT_CONSUMED       0xC004F002
+-#define SL_E_VALUE_NOT_FOUND          0xC004F012
+-#define SL_E_RIGHT_NOT_GRANTED        0xC004F013
+-#define SL_E_DATATYPE_MISMATCHED      0xC004F01E
++#define SL_REMINDER_GRACE                            0x4004F00C
++#define SL_E_RIGHT_NOT_CONSUMED                      0xC004F002
++#define SL_E_LICENSE_FILE_NOT_INSTALLED              0xC004F011
++#define SL_E_VALUE_NOT_FOUND                         0xC004F012
++#define SL_E_RIGHT_NOT_GRANTED                       0xC004F013
++#define SL_E_PKEY_NOT_INSTALLED                      0xC004F014
++#define SL_E_PRODUCT_SKU_NOT_INSTALLED               0xC004F015
++#define SL_E_NOT_SUPPORTED                           0xC004F016
++#define SL_E_DATATYPE_MISMATCHED                     0xC004F01E
++#define SL_E_INVALID_LICENSE                         0xC004F01F
++#define SL_E_LUA_ACCESSDENIED                        0xC004F025
++#define SL_E_KMS_COUNT_INSUFFICIENT                  0xC004F038
++#define SL_E_VL_KEY_MANAGEMENT_SERVICE_ID_MISMATCH   0xC004F042
++#define SL_E_INVALID_PRODUCT_KEY                     0xC004F050
++#define SL_E_CHPA_NO_KMS_SERVER                      0xC004F074
  
  #endif /* __WINE_SLERROR_H */
 --- a/dlls/slc/slc.spec
 +++ b/dlls/slc/slc.spec
-@@ -7,15 +7,15 @@
+@@ -6,36 +6,37 @@
+ @ stub SLpGetLicenseAcquisitionInfo
  @ stub SLpGetMachineUGUID
  @ stub SLpVLActivateProduct
++@ stdcall SLActivateProduct(ptr ptr long ptr ptr wstr long) sppc.SLActivateProduct
  @ stdcall SLClose(ptr) sppc.SLClose
 -@ stub SLConsumeRight
 +@ stdcall SLConsumeRight(ptr ptr ptr wstr ptr) sppc.SLConsumeRight
@@ -80,30 +118,39 @@
 +@ stdcall SLGetLicenseFileId(ptr long ptr ptr) sppc.SLGetLicenseFileId
 +@ stdcall SLGetLicenseInformation(ptr ptr wstr ptr ptr ptr) sppc.SLGetLicenseInformation
  @ stdcall SLGetLicensingStatusInformation(ptr ptr ptr wstr ptr ptr) sppc.SLGetLicensingStatusInformation
- @ stub SLGetPKeyId
- @ stub SLGetPKeyInformation
-@@ -23,18 +23,18 @@
- @ stub SLGetPolicyInformationDWORD
- @ stub SLGetProductSkuInformation
+-@ stub SLGetPKeyId
+-@ stub SLGetPKeyInformation
+-@ stub SLGetPolicyInformation
+-@ stub SLGetPolicyInformationDWORD
+-@ stub SLGetProductSkuInformation
++@ stdcall SLGetPKeyId(ptr wstr wstr long ptr ptr) sppc.SLGetPKeyId
++@ stdcall SLGetPKeyInformation(ptr ptr wstr ptr ptr ptr) sppc.SLGetPKeyInformation
++@ stdcall SLGetPolicyInformation(ptr wstr ptr ptr ptr) sppc.SLGetPolicyInformation
++@ stdcall SLGetPolicyInformationDWORD(ptr wstr ptr) sppc.SLGetPolicyInformationDWORD
++@ stdcall SLGetProductSkuInformation(ptr ptr wstr ptr ptr ptr) sppc.SLGetProductSkuInformation
  @ stub SLGetSAMLicense
 -@ stub SLGetSLIDList
+-@ stub SLGetServiceInformation
 +@ stdcall SLGetSLIDList(ptr long ptr long ptr ptr) sppc.SLGetSLIDList
- @ stub SLGetServiceInformation
++@ stdcall SLGetServiceInformation(ptr wstr ptr ptr ptr) sppc.SLGetServiceInformation
  @ stdcall SLGetWindowsInformation(wstr ptr ptr ptr)
  @ stdcall SLGetWindowsInformationDWORD(wstr ptr)
 -@ stub SLInstallLicense
+-@ stub SLInstallProofOfPurchase
 +@ stdcall SLInstallLicense(ptr long ptr ptr) sppc.SLInstallLicense
- @ stub SLInstallProofOfPurchase
++@ stdcall SLInstallProofOfPurchase(ptr wstr wstr long ptr ptr) sppc.SLInstallProofOfPurchase
  @ stub SLInstallSAMLicense
  @ stdcall SLOpen(ptr) sppc.SLOpen
  @ stub SLReArmWindows
  @ stub SLRegisterEvent
  @ stub SLRegisterWindowsEvent
 -@ stub SLUninstallLicense
+-@ stub SLUninstallProofOfPurchase
 +@ stdcall SLUninstallLicense(ptr ptr) sppc.SLUninstallLicense
- @ stub SLUninstallProofOfPurchase
++@ stdcall SLUninstallProofOfPurchase(ptr ptr) sppc.SLUninstallProofOfPurchase
  @ stub SLUninstallSAMLicense
  @ stub SLUnregisterEvent
+ @ stub SLUnregisterWindowsEvent
 --- a/dlls/slc/tests/slc.c
 +++ b/dlls/slc/tests/slc.c
 @@ -61,7 +61,48 @@
@@ -157,28 +204,31 @@
  }
 --- a/dlls/sppc/Makefile.in
 +++ b/dlls/sppc/Makefile.in
-@@ -1,7 +1,9 @@
+@@ -1,7 +1,10 @@
  EXTRADEFS = -D_SLC_
  MODULE    = sppc.dll
-+IMPORTS   = advapi32 bcrypt ole32 shlwapi xmllite
++IMPORTS   = advapi32 bcrypt ole32 shlwapi ws2_32 xmllite
  
  EXTRADLLFLAGS = -Wb,--prefer-native
  
  SOURCES = \
++	kms.c \
 +	license.c \
  	sppc.c
 --- a/dlls/sppc/sppc.spec
 +++ b/dlls/sppc/sppc.spec
-@@ -18,7 +18,7 @@
+@@ -17,8 +17,9 @@
+ @ stub SLpSetActivationInProgress
  @ stub SLpTriggerServiceWorker
  @ stub SLpVLActivateProduct
++@ stdcall SLActivateProduct(ptr ptr long ptr ptr wstr long)
  @ stdcall SLClose(ptr)
 -@ stub SLConsumeRight
 +@ stdcall SLConsumeRight(ptr ptr ptr wstr ptr)
  @ stub SLDepositMigrationBlob
  @ stub SLDepositOfflineConfirmationId
  @ stub SLDepositOfflineConfirmationIdEx
-@@ -30,38 +30,38 @@
+@@ -30,38 +31,38 @@
  @ stub SLGenerateOfflineInstallationIdEx
  @ stub SLGetActiveLicenseInfo
  @ stub SLGetApplicationInformation
@@ -188,25 +238,33 @@
 +@ stdcall SLGetAuthenticationResult(ptr ptr ptr)
  @ stub SLGetEncryptedPIDEx
  @ stub SLGetGenuineInformation
- @ stub SLGetInstalledProductKeyIds
+-@ stub SLGetInstalledProductKeyIds
 -@ stub SLGetLicense
 -@ stub SLGetLicenseFileId
 -@ stub SLGetLicenseInformation
++@ stdcall SLGetInstalledProductKeyIds(ptr ptr ptr ptr)
 +@ stdcall SLGetLicense(ptr ptr ptr ptr)
 +@ stdcall SLGetLicenseFileId(ptr long ptr ptr)
 +@ stdcall SLGetLicenseInformation(ptr ptr wstr ptr ptr ptr)
  @ stdcall SLGetLicensingStatusInformation(ptr ptr ptr wstr ptr ptr)
- @ stub SLGetPKeyId
- @ stub SLGetPKeyInformation
- @ stub SLGetPolicyInformation
- @ stub SLGetPolicyInformationDWORD
- @ stub SLGetProductSkuInformation
+-@ stub SLGetPKeyId
+-@ stub SLGetPKeyInformation
+-@ stub SLGetPolicyInformation
+-@ stub SLGetPolicyInformationDWORD
+-@ stub SLGetProductSkuInformation
 -@ stub SLGetSLIDList
-+@ stdcall SLGetSLIDList(ptr long ptr long ptr ptr)
- @ stub SLGetServiceInformation
+-@ stub SLGetServiceInformation
 -@ stub SLInstallLicense
+-@ stub SLInstallProofOfPurchase
++@ stdcall SLGetPKeyId(ptr wstr wstr long ptr ptr)
++@ stdcall SLGetPKeyInformation(ptr ptr wstr ptr ptr ptr)
++@ stdcall SLGetPolicyInformation(ptr wstr ptr ptr ptr)
++@ stdcall SLGetPolicyInformationDWORD(ptr wstr ptr)
++@ stdcall SLGetProductSkuInformation(ptr ptr wstr ptr ptr ptr)
++@ stdcall SLGetSLIDList(ptr long ptr long ptr ptr)
++@ stdcall SLGetServiceInformation(ptr wstr ptr ptr ptr)
 +@ stdcall SLInstallLicense(ptr long ptr ptr)
- @ stub SLInstallProofOfPurchase
++@ stdcall SLInstallProofOfPurchase(ptr wstr wstr long ptr ptr)
  @ stub SLInstallProofOfPurchaseEx
  @ stub SLIsGenuineLocalEx
 -@ stub SLLoadApplicationPolicies
@@ -222,18 +280,27 @@
  @ stub SLSetCurrentProductKey
  @ stub SLSetGenuineInformation
 -@ stub SLUninstallLicense
-+@ stdcall SLUninstallLicense(ptr ptr)
- @ stub SLUninstallProofOfPurchase
+-@ stub SLUninstallProofOfPurchase
 -@ stub SLUnloadApplicationPolicies
++@ stdcall SLUninstallLicense(ptr ptr)
++@ stdcall SLUninstallProofOfPurchase(ptr ptr)
 +@ stdcall SLUnloadApplicationPolicies(ptr long)
  @ stub SLUnregisterEvent
  @ stub SLUnregisterPlugin
 --- a/dlls/sppc/sppc.c
 +++ b/dlls/sppc/sppc.c
-@@ -39,31 +39,76 @@
-     return SL_E_RIGHT_NOT_CONSUMED;
- }
+@@ -31,39 +31,34 @@
  
+ WINE_DEFAULT_DEBUG_CHANNEL(slc);
+ 
+-HRESULT WINAPI SLGetLicensingStatusInformation(HSLC handle, const SLID *app, const SLID *product,
+-                                               LPCWSTR name, UINT *count, SL_LICENSING_STATUS **status)
+-{
+-    FIXME("(%p %p %p %s %p %p) stub\n", handle, app, product, debugstr_w(name), count, status );
+-
+-    return SL_E_RIGHT_NOT_CONSUMED;
+-}
+-
 -HRESULT WINAPI SLOpen(HSLC *handle)
 +HRESULT WINAPI SLPersistApplicationPolicies(const SLID *app, const SLID *product, DWORD flags)
  {
@@ -250,78 +317,72 @@
  }
  
 -HRESULT WINAPI SLClose(HSLC handle)
-+HRESULT WINAPI SLLoadApplicationPolicies(const SLID *app, const SLID *product, DWORD flags, HSLP *context)
++HRESULT WINAPI SLSetAuthenticationData(HSLC handle, UINT size, const BYTE *data)
  {
 -    FIXME("(%p) stub\n", handle );
-+    FIXME("(%s,%s,%lx,%p) stub\n", wine_dbgstr_guid(app), wine_dbgstr_guid(product), flags, context);
- 
--    return S_OK;
-+    if (!app || !context)
-+        return E_INVALIDARG;
-+
-+    *context = NULL;
-+    return SL_E_RIGHT_NOT_CONSUMED;
- }
- 
--HRESULT WINAPI SLPersistApplicationPolicies(const SLID *app, const SLID *product, DWORD flags)
-+HRESULT WINAPI SLGetApplicationPolicy(HSLP context, LPCWSTR name, SLDATATYPE *type, UINT *size, BYTE **value)
- {
--    FIXME("(%s,%s,%lx) stub\n", wine_dbgstr_guid(app), wine_dbgstr_guid(product), flags);
-+    FIXME("(%p,%s,%p,%p,%p) stub\n", context, debugstr_w(name), type, size, value);
- 
--    if (!app)
-+    if (!name || !size || !value)
-         return E_INVALIDARG;
- 
--    return S_OK;
-+    *size = 0;
-+    *value = NULL;
-+    return SL_E_VALUE_NOT_FOUND;
-+}
-+
-+HRESULT WINAPI SLUnloadApplicationPolicies(HSLP context, DWORD flags)
-+{
-+    FIXME("(%p,%lx) stub\n", context, flags);
-+
-+    return context ? E_INVALIDARG : S_OK;
-+}
-+
-+HRESULT WINAPI SLSetAuthenticationData(HSLC handle, UINT size, const BYTE *data)
-+{
 +    FIXME("(%p,%u,%p) stub\n", handle, size, data);
-+
+ 
+-    return S_OK;
 +    if (!handle)
 +        return E_INVALIDARG;
 +
 +    return SL_E_NOT_SUPPORTED;
-+}
-+
+ }
+ 
+-HRESULT WINAPI SLPersistApplicationPolicies(const SLID *app, const SLID *product, DWORD flags)
 +HRESULT WINAPI SLGetAuthenticationResult(HSLC handle, UINT *size, BYTE **data)
-+{
+ {
+-    FIXME("(%s,%s,%lx) stub\n", wine_dbgstr_guid(app), wine_dbgstr_guid(product), flags);
 +    FIXME("(%p,%p,%p) stub\n", handle, size, data);
-+
+ 
+-    if (!app)
 +    if (!handle || !size || !data)
-+        return E_INVALIDARG;
-+
+         return E_INVALIDARG;
+ 
+-    return S_OK;
 +    *size = 0;
 +    *data = NULL;
 +    return SL_E_NOT_SUPPORTED;
-+}
-+
-+HRESULT WINAPI SLConsumeRight(HSLC handle, const SLID *app, const SLID *product,
-+                              LPCWSTR right, PVOID reserved)
-+{
-+    FIXME("(%p,%s,%s,%s,%p) stub\n", handle, wine_dbgstr_guid(app),
-+          wine_dbgstr_guid(product), debugstr_w(right), reserved);
-+
-+    if (!handle || !app || reserved)
-+        return E_INVALIDARG;
-+
-+    return SL_E_RIGHT_NOT_GRANTED;
  }
 --- /dev/null
++++ b/dlls/sppc/sppc_private.h
+@@ -0,0 +1,33 @@
++/*
++ * Internal declarations for sppc.dll.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++#ifndef __WINE_SPPC_PRIVATE_H
++#define __WINE_SPPC_PRIVATE_H
++
++#define SPPC_LICENSES_KEY   L"Software\\Wine\\Sppc\\Licenses"
++#define SPPC_KEYS_KEY       L"Software\\Wine\\Sppc\\Keys"
++#define SPPC_ACTIVATION_KEY L"Software\\Wine\\Sppc\\Activation"
++#define SPPC_KMS_KEY        L"Software\\Wine\\Sppc\\Kms"
++#define SPPC_CONFIG_KEY     L"Software\\Wine\\Sppc\\Config"
++#define OSPP_KEY            L"Software\\Microsoft\\OfficeSoftwareProtectionPlatform"
++
++BOOL sppc_valid_context(HSLC handle);
++void sppc_release_handle_policies(HSLC handle);
++HRESULT sppc_get_slid_list_ext(SLIDTYPE query_type, const SLID *query,
++                               SLIDTYPE return_type, UINT *count, SLID **ids);
++
++#endif /* __WINE_SPPC_PRIVATE_H */
+--- /dev/null
 +++ b/dlls/sppc/license.c
-@@ -0,0 +1,453 @@
+@@ -0,0 +1,455 @@
 +/*
 + * Software Licensing Client license file storage.
 + *
@@ -357,6 +418,7 @@
 +#include "slerror.h"
 +#include "wine/debug.h"
 +#include "wine/list.h"
++#include "sppc_private.h"
 +
 +WINE_DEFAULT_DEBUG_CHANNEL(slc);
 +
@@ -379,7 +441,7 @@
 +    return NULL;
 +}
 +
-+static BOOL valid_context(HSLC id)
++BOOL sppc_valid_context(HSLC id)
 +{
 +    BOOL ret;
 +    AcquireSRWLockShared(&contexts_lock);
@@ -413,6 +475,7 @@
 +    if (ctx) list_remove(&ctx->entry);
 +    ReleaseSRWLockExclusive(&contexts_lock);
 +    if (!ctx) return E_INVALIDARG;
++    sppc_release_handle_policies(handle);
 +    free(ctx);
 +    return S_OK;
 +}
@@ -571,7 +634,7 @@
 +    LONG err;
 +    HKEY key;
 +
-+    if (!valid_context(handle) || !data || !size || !id) return E_INVALIDARG;
++    if (!sppc_valid_context(handle) || !data || !size || !id) return E_INVALIDARG;
 +    if (FAILED(hr = parse_container(data, size, NULL, NULL))) return hr;
 +    if (FAILED(hr = file_id(data, size, &file))) return hr;
 +    StringFromGUID2(&file, name, ARRAY_SIZE(name));
@@ -595,7 +658,7 @@
 +    HKEY key;
 +    LONG err;
 +
-+    if (!valid_context(handle) || !id || !size || !data) return E_INVALIDARG;
++    if (!sppc_valid_context(handle) || !id || !size || !data) return E_INVALIDARG;
 +    StringFromGUID2(id, name, ARRAY_SIZE(name));
 +    err = RegOpenKeyExW(HKEY_LOCAL_MACHINE, store_path, 0, KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key);
 +    if (err) return store_error(err);
@@ -624,7 +687,7 @@
 +    SLID file;
 +    HRESULT hr;
 +
-+    if (!valid_context(handle) || !data || !size || !id) return E_INVALIDARG;
++    if (!sppc_valid_context(handle) || !data || !size || !id) return E_INVALIDARG;
 +    if (FAILED(hr = file_id(data, size, &file))) return hr;
 +    if (FAILED(hr = SLGetLicense(handle, &file, &len, &stored))) return hr;
 +    if (len != size || memcmp(stored, data, size)) hr = SL_E_LICENSE_FILE_NOT_INSTALLED;
@@ -639,7 +702,7 @@
 +    HKEY key;
 +    LONG err;
 +
-+    if (!valid_context(handle) || !id) return E_INVALIDARG;
++    if (!sppc_valid_context(handle) || !id) return E_INVALIDARG;
 +    StringFromGUID2(id, name, ARRAY_SIZE(name));
 +    err = RegOpenKeyExW(HKEY_LOCAL_MACHINE, store_path, 0, KEY_SET_VALUE | KEY_WOW64_64KEY, &key);
 +    if (err) return store_error(err);
@@ -711,7 +774,7 @@
 +    HRESULT hr;
 +
 +    TRACE("query %u %s -> %u\n", query_type, debugstr_guid(query), return_type);
-+    if (!valid_context(handle) || !count || !ids || (UINT)query_type >= SL_ID_LAST ||
++    if (!sppc_valid_context(handle) || !count || !ids || (UINT)query_type >= SL_ID_LAST ||
 +        (UINT)return_type >= SL_ID_LAST) return E_INVALIDARG;
 +    *count = 0;
 +    *ids = NULL;
@@ -720,7 +783,7 @@
 +    else if (query_type == SL_ID_LICENSE && return_type == SL_ID_LICENSE_FILE)
 +        hr = query ? get_file_ids(handle, query, &list) : E_INVALIDARG;
 +    else
-+        return SL_E_NOT_SUPPORTED;
++        return sppc_get_slid_list_ext(query_type, query, return_type, count, ids);
 +    if (FAILED(hr) || !list.count)
 +    {
 +        LocalFree(list.ids);
@@ -740,7 +803,7 @@
 +    UINT len;
 +    HRESULT hr;
 +
-+    if (!valid_context(handle) || !license || !name || !size || !data) return E_INVALIDARG;
++    if (!sppc_valid_context(handle) || !license || !name || !size || !data) return E_INVALIDARG;
 +    TRACE("%s, %s\n", debugstr_guid(license), debugstr_w(name));
 +    hr = get_file_ids(handle, license, &files);
 +    if (SUCCEEDED(hr) && !files.count) hr = SL_E_VALUE_NOT_FOUND;
@@ -774,4 +837,2274 @@
 +    *size = (wcslen(prop.value) + 1) * sizeof(WCHAR);
 +    *data = (BYTE *)prop.value;
 +    return S_OK;
++}
+--- /dev/null
++++ b/dlls/sppc/kms.c
+@@ -0,0 +1,2267 @@
++/*
++ * Software Licensing Client product key validation, KMS v6 client,
++ * licensing status, and PPD policy evaluation.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++
++#define COBJMACROS
++#define WIN32_LEAN_AND_MEAN
++#include <stdarg.h>
++#include <stdlib.h>
++#include <string.h>
++#include <stdio.h>
++#include <wctype.h>
++#include <winsock2.h>
++#include <ws2tcpip.h>
++#include "windef.h"
++#include "winbase.h"
++#include "winreg.h"
++#include "ole2.h"
++#include "shlwapi.h"
++#include "bcrypt.h"
++#include "xmllite.h"
++#include "slpublic.h"
++#include "slerror.h"
++#include "wine/debug.h"
++#include "wine/list.h"
++#include "sppc_private.h"
++
++WINE_DEFAULT_DEBUG_CHANNEL(slc);
++
++/* =========================================================================
++ * KMS v6 AES-128 variant (standard AES-128 with 3-byte round-key XOR)
++ * ========================================================================= */
++
++static const BYTE kms_aes_key_v6[16] =
++{
++    0xA9, 0x4A, 0x41, 0x95, 0xE2, 0x01, 0x43, 0x2D,
++    0x9B, 0xCB, 0x46, 0x04, 0x05, 0xD8, 0x4A, 0x21
++};
++
++static const BYTE aes_sbox[256] =
++{
++    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
++    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
++    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
++    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
++    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
++    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
++    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
++    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
++    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
++    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
++    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
++    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
++    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
++    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
++    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
++    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
++};
++
++static const BYTE aes_isbox[256] =
++{
++    0x52,0x09,0x6a,0xd5,0x30,0x36,0xa5,0x38,0xbf,0x40,0xa3,0x9e,0x81,0xf3,0xd7,0xfb,
++    0x7c,0xe3,0x39,0x82,0x9b,0x2f,0xff,0x87,0x34,0x8e,0x43,0x44,0xc4,0xde,0xe9,0xcb,
++    0x54,0x7b,0x94,0x32,0xa6,0xc2,0x23,0x3d,0xee,0x4c,0x95,0x0b,0x42,0xfa,0xc3,0x4e,
++    0x08,0x2e,0xa1,0x66,0x28,0xd9,0x24,0xb2,0x76,0x5b,0xa2,0x49,0x6d,0x8b,0xd1,0x25,
++    0x72,0xf8,0xf6,0x64,0x86,0x68,0x98,0x16,0xd4,0xa4,0x5c,0xcc,0x5d,0x65,0xb6,0x92,
++    0x6c,0x70,0x48,0x50,0xfd,0xed,0xb9,0xda,0x5e,0x15,0x46,0x57,0xa7,0x8d,0x9d,0x84,
++    0x90,0xd8,0xab,0x00,0x8c,0xbc,0xd3,0x0a,0xf7,0xe4,0x58,0x05,0xb8,0xb3,0x45,0x06,
++    0xd0,0x2c,0x1e,0x8f,0xca,0x3f,0x0f,0x02,0xc1,0xaf,0xbd,0x03,0x01,0x13,0x8a,0x6b,
++    0x3a,0x91,0x11,0x41,0x4f,0x67,0xdc,0xea,0x97,0xf2,0xcf,0xce,0xf0,0xb4,0xe6,0x73,
++    0x96,0xac,0x74,0x22,0xe7,0xad,0x35,0x85,0xe2,0xf9,0x37,0xe8,0x1c,0x75,0xdf,0x6e,
++    0x47,0xf1,0x1a,0x71,0x1d,0x29,0xc5,0x89,0x6f,0xb7,0x62,0x0e,0xaa,0x18,0xbe,0x1b,
++    0xfc,0x56,0x3e,0x4b,0xc6,0xd2,0x79,0x20,0x9a,0xdb,0xc0,0xfe,0x78,0xcd,0x5a,0xf4,
++    0x1f,0xdd,0xa8,0x33,0x88,0x07,0xc7,0x31,0xb1,0x12,0x10,0x59,0x27,0x80,0xec,0x5f,
++    0x60,0x51,0x7f,0xa9,0x19,0xb5,0x4a,0x0d,0x2d,0xe5,0x7a,0x9f,0x93,0xc9,0x9c,0xef,
++    0xa0,0xe0,0x3b,0x4d,0xae,0x2a,0xf5,0xb0,0xc8,0xeb,0xbb,0x3c,0x83,0x53,0x99,0x61,
++    0x17,0x2b,0x04,0x7e,0xba,0x77,0xd6,0x26,0xe1,0x69,0x14,0x63,0x55,0x21,0x0c,0x7d
++};
++
++static const BYTE aes_rcon[11] = { 0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36 };
++
++static BYTE gmul(BYTE a, BYTE b)
++{
++    BYTE p = 0;
++    int i;
++    for (i = 0; i < 8; i++)
++    {
++        if (b & 1) p ^= a;
++        a = (BYTE)((a << 1) ^ ((a & 0x80) ? 0x1b : 0));
++        b >>= 1;
++    }
++    return p;
++}
++
++static void kms_v6_expand_key(BYTE rk[176])
++{
++    int i, j;
++    BYTE t[4];
++
++    memcpy(rk, kms_aes_key_v6, 16);
++    for (i = 4; i < 44; i++)
++    {
++        memcpy(t, &rk[(i - 1) * 4], 4);
++        if ((i % 4) == 0)
++        {
++            BYTE tmp = t[0];
++            t[0] = aes_sbox[t[1]] ^ aes_rcon[i / 4];
++            t[1] = aes_sbox[t[2]];
++            t[2] = aes_sbox[t[3]];
++            t[3] = aes_sbox[tmp];
++        }
++        for (j = 0; j < 4; j++)
++            rk[i * 4 + j] = rk[(i - 4) * 4 + j] ^ t[j];
++    }
++    rk[4 * 16] ^= 0x73;
++    rk[6 * 16] ^= 0x09;
++    rk[8 * 16] ^= 0xE4;
++}
++
++static void aes_enc_block(const BYTE rk[176], const BYTE in[16], BYTE out[16])
++{
++    BYTE s[16], ns[16];
++    int i, r, c;
++
++    for (i = 0; i < 16; i++) s[i] = in[i] ^ rk[i];
++    for (r = 1; r <= 10; r++)
++    {
++        ns[0]  = aes_sbox[s[0]];  ns[1]  = aes_sbox[s[5]];  ns[2]  = aes_sbox[s[10]]; ns[3]  = aes_sbox[s[15]];
++        ns[4]  = aes_sbox[s[4]];  ns[5]  = aes_sbox[s[9]];  ns[6]  = aes_sbox[s[14]]; ns[7]  = aes_sbox[s[3]];
++        ns[8]  = aes_sbox[s[8]];  ns[9]  = aes_sbox[s[13]]; ns[10] = aes_sbox[s[2]];  ns[11] = aes_sbox[s[7]];
++        ns[12] = aes_sbox[s[12]]; ns[13] = aes_sbox[s[1]];  ns[14] = aes_sbox[s[6]];  ns[15] = aes_sbox[s[11]];
++        if (r < 10)
++        {
++            for (c = 0; c < 4; c++)
++            {
++                const BYTE *a = &ns[c * 4];
++                s[c * 4 + 0] = gmul(a[0], 2) ^ gmul(a[1], 3) ^ a[2] ^ a[3];
++                s[c * 4 + 1] = a[0] ^ gmul(a[1], 2) ^ gmul(a[2], 3) ^ a[3];
++                s[c * 4 + 2] = a[0] ^ a[1] ^ gmul(a[2], 2) ^ gmul(a[3], 3);
++                s[c * 4 + 3] = gmul(a[0], 3) ^ a[1] ^ a[2] ^ gmul(a[3], 2);
++            }
++        }
++        else
++            memcpy(s, ns, 16);
++        for (i = 0; i < 16; i++) s[i] ^= rk[r * 16 + i];
++    }
++    memcpy(out, s, 16);
++}
++
++static void aes_dec_block(const BYTE rk[176], const BYTE in[16], BYTE out[16])
++{
++    BYTE s[16], ns[16];
++    int i, r, c;
++
++    for (i = 0; i < 16; i++) s[i] = in[i] ^ rk[160 + i];
++    for (r = 9; r >= 0; r--)
++    {
++        ns[0]  = aes_isbox[s[0]];  ns[1]  = aes_isbox[s[13]]; ns[2]  = aes_isbox[s[10]]; ns[3]  = aes_isbox[s[7]];
++        ns[4]  = aes_isbox[s[4]];  ns[5]  = aes_isbox[s[1]];  ns[6]  = aes_isbox[s[14]]; ns[7]  = aes_isbox[s[11]];
++        ns[8]  = aes_isbox[s[8]];  ns[9]  = aes_isbox[s[5]];  ns[10] = aes_isbox[s[2]];  ns[11] = aes_isbox[s[15]];
++        ns[12] = aes_isbox[s[12]]; ns[13] = aes_isbox[s[9]];  ns[14] = aes_isbox[s[6]];  ns[15] = aes_isbox[s[3]];
++        for (i = 0; i < 16; i++) ns[i] ^= rk[r * 16 + i];
++        if (r > 0)
++        {
++            for (c = 0; c < 4; c++)
++            {
++                const BYTE *a = &ns[c * 4];
++                s[c * 4 + 0] = gmul(a[0], 14) ^ gmul(a[1], 11) ^ gmul(a[2], 13) ^ gmul(a[3], 9);
++                s[c * 4 + 1] = gmul(a[0], 9)  ^ gmul(a[1], 14) ^ gmul(a[2], 11) ^ gmul(a[3], 13);
++                s[c * 4 + 2] = gmul(a[0], 13) ^ gmul(a[1], 9)  ^ gmul(a[2], 14) ^ gmul(a[3], 11);
++                s[c * 4 + 3] = gmul(a[0], 11) ^ gmul(a[1], 13) ^ gmul(a[2], 9)  ^ gmul(a[3], 14);
++            }
++        }
++        else
++            memcpy(s, ns, 16);
++    }
++    memcpy(out, s, 16);
++}
++
++static void cbc_encrypt(const BYTE rk[176], const BYTE iv[16], BYTE *buf, UINT len)
++{
++    BYTE prev[16], block[16];
++    UINT i, j;
++
++    memcpy(prev, iv, 16);
++    for (i = 0; i < len; i += 16)
++    {
++        for (j = 0; j < 16; j++) block[j] = buf[i + j] ^ prev[j];
++        aes_enc_block(rk, block, buf + i);
++        memcpy(prev, buf + i, 16);
++    }
++}
++
++static void cbc_decrypt(const BYTE rk[176], const BYTE iv[16], BYTE *buf, UINT len)
++{
++    BYTE prev[16], ct[16], pt[16];
++    UINT i, j;
++
++    memcpy(prev, iv, 16);
++    for (i = 0; i < len; i += 16)
++    {
++        memcpy(ct, buf + i, 16);
++        aes_dec_block(rk, ct, pt);
++        for (j = 0; j < 16; j++) buf[i + j] = pt[j] ^ prev[j];
++        memcpy(prev, ct, 16);
++    }
++}
++
++static HRESULT sha256_digest(const BYTE *data, UINT len, BYTE out[32])
++{
++    NTSTATUS st = BCryptHash(BCRYPT_SHA256_ALG_HANDLE, NULL, 0, (BYTE *)data, len, out, 32);
++    return st ? HRESULT_FROM_NT(st) : S_OK;
++}
++
++static HRESULT hmac_sha256_digest(const BYTE *key, UINT key_len, const BYTE *data, UINT len, BYTE out[32])
++{
++    BCRYPT_ALG_HANDLE alg = NULL;
++    NTSTATUS st;
++
++    st = BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, NULL, BCRYPT_ALG_HANDLE_HMAC_FLAG);
++    if (!st)
++    {
++        st = BCryptHash(alg, (BYTE *)key, key_len, (BYTE *)data, len, out, 32);
++        BCryptCloseAlgorithmProvider(alg, 0);
++    }
++    return st ? HRESULT_FROM_NT(st) : S_OK;
++}
++
++/* =========================================================================
++ * Helpers: GUID formatting, registry, base64, FILETIME
++ * ========================================================================= */
++
++static void guid_to_lower_str(const GUID *g, WCHAR out[37])
++{
++    WCHAR tmp[39];
++    int i;
++    StringFromGUID2(g, tmp, ARRAY_SIZE(tmp));
++    for (i = 0; i < 36; i++) out[i] = towlower(tmp[i + 1]);
++    out[36] = 0;
++}
++
++static void guid_to_braced_str(const GUID *g, WCHAR out[39])
++{
++    int i;
++    StringFromGUID2(g, out, 39);
++    for (i = 0; out[i]; i++) out[i] = towlower(out[i]);
++}
++
++static BOOL parse_guid_any(const WCHAR *s, GUID *out)
++{
++    WCHAR buf[39];
++    size_t len;
++
++    if (!s) return FALSE;
++    len = wcslen(s);
++    if (len == 38 && s[0] == '{' && s[37] == '}')
++        return SUCCEEDED(CLSIDFromString(s, out));
++    if (len == 36)
++    {
++        buf[0] = '{';
++        memcpy(buf + 1, s, 36 * sizeof(WCHAR));
++        buf[37] = '}';
++        buf[38] = 0;
++        return SUCCEEDED(CLSIDFromString(buf, out));
++    }
++    return FALSE;
++}
++
++static UINT64 current_filetime(void)
++{
++    FILETIME ft;
++    GetSystemTimeAsFileTime(&ft);
++    return ((UINT64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
++}
++
++static UINT32 read_le32(const BYTE *p)
++{
++    return (UINT32)p[0] | ((UINT32)p[1] << 8) | ((UINT32)p[2] << 16) | ((UINT32)p[3] << 24);
++}
++
++static UINT64 read_le64(const BYTE *p)
++{
++    return (UINT64)read_le32(p) | ((UINT64)read_le32(p + 4) << 32);
++}
++
++static void write_le32(BYTE *p, UINT32 v)
++{
++    p[0] = (BYTE)v; p[1] = (BYTE)(v >> 8); p[2] = (BYTE)(v >> 16); p[3] = (BYTE)(v >> 24);
++}
++
++static void write_le64(BYTE *p, UINT64 v)
++{
++    write_le32(p, (UINT32)v);
++    write_le32(p + 4, (UINT32)(v >> 32));
++}
++
++static int b64_val(WCHAR c)
++{
++    if (c >= 'A' && c <= 'Z') return c - 'A';
++    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
++    if (c >= '0' && c <= '9') return c - '0' + 52;
++    if (c == '+') return 62;
++    if (c == '/') return 63;
++    return -1;
++}
++
++static BYTE *base64_decode_w(const WCHAR *src, UINT *out_len)
++{
++    size_t max_len = (wcslen(src) / 4 + 1) * 3;
++    BYTE *dst;
++    UINT acc = 0, bits = 0, n = 0;
++
++    if (!(dst = LocalAlloc(LMEM_FIXED, max_len ? max_len : 1))) return NULL;
++    for (; *src; src++)
++    {
++        int v;
++        if (*src == '=') break;
++        v = b64_val(*src);
++        if (v < 0) continue;
++        acc = (acc << 6) | (UINT)v;
++        bits += 6;
++        if (bits >= 8)
++        {
++            bits -= 8;
++            dst[n++] = (BYTE)((acc >> bits) & 0xff);
++        }
++    }
++    *out_len = n;
++    return dst;
++}
++
++static HRESULT return_sz(const WCHAR *str, SLDATATYPE *type, UINT *size, BYTE **out)
++{
++    UINT bytes = (UINT)((wcslen(str) + 1) * sizeof(WCHAR));
++    BYTE *buf = LocalAlloc(LMEM_FIXED, bytes);
++    if (!buf) return E_OUTOFMEMORY;
++    memcpy(buf, str, bytes);
++    if (type) *type = SL_DATA_SZ;
++    *size = bytes;
++    *out = buf;
++    return S_OK;
++}
++
++static HRESULT return_dword(DWORD val, SLDATATYPE *type, UINT *size, BYTE **out)
++{
++    DWORD *buf = LocalAlloc(LMEM_FIXED, sizeof(DWORD));
++    if (!buf) return E_OUTOFMEMORY;
++    *buf = val;
++    if (type) *type = SL_DATA_DWORD;
++    *size = sizeof(DWORD);
++    *out = (BYTE *)buf;
++    return S_OK;
++}
++
++static HRESULT return_binary(const BYTE *data, UINT len, SLDATATYPE *type, UINT *size, BYTE **out)
++{
++    BYTE *buf = LocalAlloc(LMEM_FIXED, len ? len : 1);
++    if (!buf) return E_OUTOFMEMORY;
++    if (len) memcpy(buf, data, len);
++    if (type) *type = SL_DATA_BINARY;
++    *size = len;
++    *out = buf;
++    return S_OK;
++}
++
++static BOOL reg_get_sz(HKEY root, const WCHAR *subkey, const WCHAR *name, WCHAR *buf, DWORD chars)
++{
++    DWORD bytes = chars * sizeof(WCHAR);
++    return !RegGetValueW(root, subkey, name, RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, NULL, buf, &bytes);
++}
++
++static BOOL reg_get_dword_or_sz(HKEY root, const WCHAR *subkey, const WCHAR *name, DWORD *val)
++{
++    WCHAR tmp[32];
++    DWORD bytes = sizeof(DWORD);
++    if (!RegGetValueW(root, subkey, name, RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, NULL, val, &bytes))
++        return TRUE;
++    if (reg_get_sz(root, subkey, name, tmp, ARRAY_SIZE(tmp)) && tmp[0])
++    {
++        *val = wcstoul(tmp, NULL, 10);
++        return TRUE;
++    }
++    return FALSE;
++}
++
++static BOOL reg_get_qword(HKEY root, const WCHAR *subkey, const WCHAR *name, UINT64 *val)
++{
++    DWORD bytes = sizeof(UINT64);
++    return !RegGetValueW(root, subkey, name, RRF_RT_REG_QWORD | RRF_SUBKEY_WOW6464KEY, NULL, val, &bytes);
++}
++
++static HRESULT reg_set_sz(HKEY key, const WCHAR *name, const WCHAR *val)
++{
++    LONG err = RegSetValueExW(key, name, 0, REG_SZ, (const BYTE *)val, (DWORD)((wcslen(val) + 1) * sizeof(WCHAR)));
++    return HRESULT_FROM_WIN32(err);
++}
++
++static HRESULT reg_set_dword(HKEY key, const WCHAR *name, DWORD val)
++{
++    LONG err = RegSetValueExW(key, name, 0, REG_DWORD, (const BYTE *)&val, sizeof(val));
++    return HRESULT_FROM_WIN32(err);
++}
++
++static HRESULT reg_set_qword(HKEY key, const WCHAR *name, UINT64 val)
++{
++    LONG err = RegSetValueExW(key, name, 0, REG_QWORD, (const BYTE *)&val, sizeof(val));
++    return HRESULT_FROM_WIN32(err);
++}
++
++static void sku_subkey(const WCHAR *base, const SLID *sku, WCHAR out[128])
++{
++    WCHAR g[39];
++    guid_to_braced_str(sku, g);
++    swprintf(out, 128, L"%s\\%s", base, g);
++}
++
++static BOOL is_sku_activated(const SLID *sku, UINT64 *expires_out, UINT64 *activated_out,
++                             SLID *app_out, DWORD *total_days_out)
++{
++    WCHAR path[128], key_path[128], act_pkey[40], cur_pkey[40], app_str[40];
++    DWORD status = 0, total_days = 0;
++    UINT64 expires = 0, activated = 0, now;
++
++    sku_subkey(SPPC_ACTIVATION_KEY, sku, path);
++    if (!reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, path, L"Status", &status) || status != 1)
++        return FALSE;
++    if (!reg_get_qword(HKEY_LOCAL_MACHINE, path, L"ExpiresAt", &expires))
++        return FALSE;
++    now = current_filetime();
++    if (now >= expires)
++        return FALSE;
++
++    /* Activation must match the currently installed product key for this SKU. */
++    sku_subkey(SPPC_KEYS_KEY, sku, key_path);
++    if (!reg_get_sz(HKEY_LOCAL_MACHINE, path, L"PKeyId", act_pkey, ARRAY_SIZE(act_pkey)) ||
++        !reg_get_sz(HKEY_LOCAL_MACHINE, key_path, L"PKeyId", cur_pkey, ARRAY_SIZE(cur_pkey)) ||
++        wcsicmp(act_pkey, cur_pkey))
++        return FALSE;
++
++    if (expires_out) *expires_out = expires;
++    if (activated_out)
++    {
++        reg_get_qword(HKEY_LOCAL_MACHINE, path, L"ActivatedAt", &activated);
++        *activated_out = activated;
++    }
++    if (app_out)
++    {
++        if (!reg_get_sz(HKEY_LOCAL_MACHINE, path, L"AppId", app_str, ARRAY_SIZE(app_str)) ||
++            !parse_guid_any(app_str, app_out))
++            memset(app_out, 0, sizeof(*app_out));
++    }
++    if (total_days_out)
++    {
++        reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, path, L"TotalGraceDays", &total_days);
++        *total_days_out = total_days;
++    }
++    return TRUE;
++}
++
++static BOOL get_or_create_cmid(GUID *cmid)
++{
++    WCHAR str[40];
++    HKEY key;
++    BYTE rand_bytes[16];
++
++    if (reg_get_sz(HKEY_LOCAL_MACHINE, SPPC_CONFIG_KEY, L"ClientMachineID", str, ARRAY_SIZE(str)) &&
++        parse_guid_any(str, cmid))
++        return TRUE;
++
++    if (BCryptGenRandom(NULL, rand_bytes, sizeof(rand_bytes), BCRYPT_USE_SYSTEM_PREFERRED_RNG))
++        return FALSE;
++    memcpy(cmid, rand_bytes, 16);
++    cmid->Data3 = (cmid->Data3 & 0x0fff) | 0x4000;
++    cmid->Data4[0] = (cmid->Data4[0] & 0x3f) | 0x80;
++    guid_to_lower_str(cmid, str);
++    if (!RegCreateKeyExW(HKEY_LOCAL_MACHINE, SPPC_CONFIG_KEY, 0, NULL, 0,
++                         KEY_SET_VALUE | KEY_WOW64_64KEY, NULL, &key, NULL))
++    {
++        reg_set_sz(key, L"ClientMachineID", str);
++        RegCloseKey(key);
++    }
++    return TRUE;
++}
++
++static BOOL blob_contains_ascii(const BYTE *data, UINT size, const char *needle)
++{
++    size_t nlen = strlen(needle);
++    UINT i;
++    if (nlen == 0 || size < nlen) return FALSE;
++    for (i = 0; i + nlen <= size; i++)
++        if (data[i] == (BYTE)needle[0] && !memcmp(data + i, needle, nlen))
++            return TRUE;
++    return FALSE;
++}
++
++/* =========================================================================
++ * License Store scanning helpers (pkeyconfig, SKU metadata, vl:policy, PPD)
++ * ========================================================================= */
++
++struct sku_entry
++{
++    SLID sku_id;
++    SLID app_id;
++    BOOL has_vl_policy;
++    UINT32 required_count;
++    UINT32 validity_minutes;
++    GUID kms_id;
++    WCHAR name[128];
++    WCHAR description[128];
++};
++
++static BOOL find_sku_info_in_license(const BYTE *data, UINT size, const SLID *target_sku,
++                                     struct sku_entry *info, BOOL require_vl_policy)
++{
++    IXmlReader *reader;
++    IStream *stream;
++    XmlNodeType type;
++    const WCHAR *local, *val;
++    UINT depth;
++    BOOL matched_sku = FALSE, got_app = FALSE, got_vl = FALSE, got_name = FALSE, got_desc = FALSE;
++    SLID cur_sku = {0}, cur_app = {0};
++    UINT32 req_cnt = 0, val_min = 0;
++    GUID kms_id = {0};
++    WCHAR name[128] = {0}, desc[128] = {0};
++
++    if (!(stream = SHCreateMemStream(data, size))) return FALSE;
++    if (FAILED(CreateXmlReader(&IID_IXmlReader, (void **)&reader, NULL)))
++    {
++        IStream_Release(stream);
++        return FALSE;
++    }
++    if (SUCCEEDED(IXmlReader_SetInput(reader, (IUnknown *)stream)))
++    {
++        while (IXmlReader_Read(reader, &type) == S_OK)
++        {
++            if (IXmlReader_GetDepth(reader, &depth) != S_OK) break;
++            if (type == XmlNodeType_EndElement && depth <= 1 &&
++                IXmlReader_GetLocalName(reader, &local, NULL) == S_OK && !wcscmp(local, L"license"))
++            {
++                if (matched_sku && (!require_vl_policy || got_vl)) break;
++                matched_sku = got_app = got_vl = got_name = got_desc = FALSE;
++                continue;
++            }
++            if (type != XmlNodeType_Element ||
++                IXmlReader_GetLocalName(reader, &local, NULL) != S_OK ||
++                wcscmp(local, L"infoStr"))
++                continue;
++            if (IXmlReader_MoveToAttributeByName(reader, L"name", NULL) != S_OK ||
++                IXmlReader_GetValue(reader, &val, NULL) != S_OK)
++                continue;
++            {
++                int kind = 0;
++                if (!wcscmp(val, L"productSkuId")) kind = 1;
++                else if (!wcscmp(val, L"applicationId")) kind = 2;
++                else if (!wcscmp(val, L"vl:policy")) kind = 3;
++                else if (!wcscmp(val, L"productName")) kind = 4;
++                else if (!wcscmp(val, L"productDescription")) kind = 5;
++                IXmlReader_MoveToElement(reader);
++                if (!kind || IXmlReader_IsEmptyElement(reader)) continue;
++                if (IXmlReader_Read(reader, &type) != S_OK || type != XmlNodeType_Text ||
++                    IXmlReader_GetValue(reader, &val, NULL) != S_OK)
++                    continue;
++                if (kind == 1)
++                {
++                    if (parse_guid_any(val, &cur_sku))
++                        matched_sku = target_sku ? IsEqualGUID(&cur_sku, target_sku) : TRUE;
++                }
++                else if (kind == 2 && parse_guid_any(val, &cur_app))
++                    got_app = TRUE;
++                else if (kind == 3)
++                {
++                    UINT blen = 0;
++                    BYTE *b = base64_decode_w(val, &blen);
++                    if (b && blen >= 28)
++                    {
++                        req_cnt = read_le32(b);
++                        val_min = read_le32(b + 4);
++                        memcpy(&kms_id, b + 12, 16);
++                        got_vl = TRUE;
++                    }
++                    LocalFree(b);
++                }
++                else if (kind == 4)
++                {
++                    wcsncpy(name, val, ARRAY_SIZE(name) - 1);
++                    name[ARRAY_SIZE(name) - 1] = 0;
++                    got_name = TRUE;
++                }
++                else if (kind == 5)
++                {
++                    wcsncpy(desc, val, ARRAY_SIZE(desc) - 1);
++                    desc[ARRAY_SIZE(desc) - 1] = 0;
++                    got_desc = TRUE;
++                }
++            }
++        }
++    }
++    IXmlReader_Release(reader);
++    IStream_Release(stream);
++
++    if (!matched_sku || (require_vl_policy && !got_vl)) return FALSE;
++    if (info)
++    {
++        info->sku_id = cur_sku;
++        if (got_app) info->app_id = cur_app;
++        if (got_vl)
++        {
++            info->has_vl_policy = TRUE;
++            info->required_count = req_cnt;
++            info->validity_minutes = val_min;
++            info->kms_id = kms_id;
++        }
++        if (got_name) wcscpy(info->name, name);
++        if (got_desc) wcscpy(info->description, desc);
++    }
++    return TRUE;
++}
++
++static BOOL lookup_sku_in_store(const SLID *sku, struct sku_entry *info, BOOL require_vl_policy)
++{
++    HKEY key;
++    DWORD index, len, type, size;
++    WCHAR name[39];
++    BOOL found = FALSE;
++
++    memset(info, 0, sizeof(*info));
++    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_LICENSES_KEY, 0,
++                      KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key))
++        return FALSE;
++
++    for (index = 0; !found; index++)
++    {
++        BYTE *buf;
++        len = ARRAY_SIZE(name);
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, NULL, &size) != ERROR_SUCCESS)
++            break;
++        if (type != REG_BINARY || !size) continue;
++        /* Skip huge pkeyconfig blobs when searching SKU licenses */
++        if (size > 200000) continue;
++        if (!(buf = LocalAlloc(LMEM_FIXED, size))) continue;
++        len = ARRAY_SIZE(name);
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, buf, &size) == ERROR_SUCCESS)
++        {
++            if (require_vl_policy && !blob_contains_ascii(buf, size, "vl:policy"))
++            {
++                LocalFree(buf);
++                continue;
++            }
++            if (find_sku_info_in_license(buf, size, sku, info, require_vl_policy))
++                found = TRUE;
++        }
++        LocalFree(buf);
++    }
++    RegCloseKey(key);
++    return found;
++}
++
++static HRESULT list_skus_for_app(const SLID *app, SLID **out_ids, UINT *out_count)
++{
++    HKEY key;
++    DWORD index, len, type, size;
++    WCHAR name[39];
++    SLID *ids = NULL;
++    UINT count = 0, cap = 0;
++
++    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_LICENSES_KEY, 0,
++                      KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key))
++        return SL_E_VALUE_NOT_FOUND;
++
++    for (index = 0; ; index++)
++    {
++        BYTE *buf;
++        struct sku_entry info;
++        UINT i;
++        len = ARRAY_SIZE(name);
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, NULL, &size) != ERROR_SUCCESS)
++            break;
++        if (type != REG_BINARY || !size || size > 200000) continue;
++        if (!(buf = LocalAlloc(LMEM_FIXED, size))) continue;
++        len = ARRAY_SIZE(name);
++        memset(&info, 0, sizeof(info));
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, buf, &size) == ERROR_SUCCESS &&
++            find_sku_info_in_license(buf, size, NULL, &info, FALSE) &&
++            (!app || IsEqualGUID(&info.app_id, app)))
++        {
++            for (i = 0; i < count; i++)
++                if (IsEqualGUID(&ids[i], &info.sku_id)) break;
++            if (i == count)
++            {
++                if (count == cap)
++                {
++                    UINT ncap = cap ? cap * 2 : 8;
++                    SLID *nids = LocalAlloc(LMEM_FIXED, ncap * sizeof(*nids));
++                    if (!nids) { LocalFree(buf); LocalFree(ids); RegCloseKey(key); return E_OUTOFMEMORY; }
++                    if (count) memcpy(nids, ids, count * sizeof(*nids));
++                    LocalFree(ids);
++                    ids = nids;
++                    cap = ncap;
++                }
++                ids[count++] = info.sku_id;
++            }
++        }
++        LocalFree(buf);
++    }
++    RegCloseKey(key);
++    if (!count)
++    {
++        LocalFree(ids);
++        return SL_E_VALUE_NOT_FOUND;
++    }
++    *out_ids = ids;
++    *out_count = count;
++    return S_OK;
++}
++
++/* =========================================================================
++ * Product Key (PID4 / Win8+ 'N' format) decode & pkeyconfig validation
++ * ========================================================================= */
++
++struct pkey_match
++{
++    SLID sku_id;
++    DWORD group_id;
++    DWORD serial;
++    WCHAR edition_id[64];
++    WCHAR description[128];
++    WCHAR key_type[64];
++    WCHAR partial_key[6];
++    WCHAR normalized_key[30];
++};
++
++static BOOL decode_product_key(const WCHAR *input, struct pkey_match *out)
++{
++    static const char alphabet[] = "BCDFGHJKMPQRTVWXY2346789";
++    WCHAR clean[26];
++    int i, j, n_idx = -1, len = 0;
++    BYTE digits[25];
++    BYTE bytes[16] = {0};
++    UINT64 lo, hi;
++
++    if (!input) return FALSE;
++    for (i = 0; input[i]; i++)
++    {
++        WCHAR c = towupper(input[i]);
++        if (c == '-') continue;
++        if (len >= 25) return FALSE;
++        clean[len++] = c;
++    }
++    clean[len] = 0;
++    if (len != 25) return FALSE;
++
++    for (i = 0; i < 25; i++)
++    {
++        if (clean[i] == 'N')
++        {
++            if (n_idx != -1) return FALSE;
++            n_idx = i;
++        }
++        else if (!strchr(alphabet, (char)clean[i]))
++            return FALSE;
++    }
++
++    if (n_idx != -1)
++    {
++        digits[0] = (BYTE)n_idx;
++        j = 1;
++        for (i = 0; i < 25; i++)
++        {
++            if (i == n_idx) continue;
++            digits[j++] = (BYTE)(strchr(alphabet, (char)clean[i]) - alphabet);
++        }
++    }
++    else
++    {
++        for (i = 0; i < 25; i++)
++            digits[i] = (BYTE)(strchr(alphabet, (char)clean[i]) - alphabet);
++    }
++
++    /* Base-24 digits[0..24] (MSB first) -> little-endian bytes[0..15] */
++    for (i = 0; i < 25; i++)
++    {
++        UINT carry = digits[i];
++        for (j = 0; j < 16; j++)
++        {
++            UINT cur = (UINT)bytes[j] * 24 + carry;
++            bytes[j] = (BYTE)(cur & 0xff);
++            carry = cur >> 8;
++        }
++    }
++
++    lo = read_le64(bytes);
++    hi = read_le64(bytes + 8);
++    (void)hi;
++    out->group_id = (DWORD)(lo & 0xFFFFF);
++    out->serial = (DWORD)((lo >> 20) & 0x3FFFFFFF);
++    memcpy(out->partial_key, clean + 20, 5 * sizeof(WCHAR));
++    out->partial_key[5] = 0;
++    swprintf(out->normalized_key, ARRAY_SIZE(out->normalized_key),
++             L"%.5s-%.5s-%.5s-%.5s-%.5s",
++             clean, clean + 5, clean + 10, clean + 15, clean + 20);
++    return TRUE;
++}
++
++struct pkc_cfg
++{
++    SLID act_config_id;
++    DWORD ref_group_id;
++    WCHAR edition_id[64];
++    WCHAR description[128];
++    WCHAR key_type[64];
++};
++
++static BOOL match_pkeyconfig_xml(const BYTE *xml, UINT xml_len, struct pkey_match *pm)
++{
++    IXmlReader *reader;
++    IStream *stream;
++    XmlNodeType type;
++    const WCHAR *local, *val;
++    struct pkc_cfg *cfgs = NULL;
++    UINT cfg_count = 0, cfg_cap = 0, i;
++    BOOL in_cfg = FALSE, in_kr = FALSE, found = FALSE;
++    struct pkc_cfg cur_cfg;
++    SLID kr_sku = {0};
++    BOOL kr_valid = FALSE, kr_has_start = FALSE, kr_has_end = FALSE;
++    UINT64 kr_start = 0, kr_end = 0;
++    int field = 0;
++
++    if (!(stream = SHCreateMemStream(xml, xml_len))) return FALSE;
++    if (FAILED(CreateXmlReader(&IID_IXmlReader, (void **)&reader, NULL)))
++    {
++        IStream_Release(stream);
++        return FALSE;
++    }
++    if (SUCCEEDED(IXmlReader_SetInput(reader, (IUnknown *)stream)))
++    {
++        while (IXmlReader_Read(reader, &type) == S_OK && !found)
++        {
++            if (type == XmlNodeType_Element && IXmlReader_GetLocalName(reader, &local, NULL) == S_OK)
++            {
++                if (!wcscmp(local, L"Configuration"))
++                {
++                    in_cfg = TRUE;
++                    memset(&cur_cfg, 0, sizeof(cur_cfg));
++                }
++                else if (!wcscmp(local, L"KeyRange"))
++                {
++                    in_kr = TRUE;
++                    memset(&kr_sku, 0, sizeof(kr_sku));
++                    kr_valid = kr_has_start = kr_has_end = FALSE;
++                    kr_start = kr_end = 0;
++                }
++                else if (in_cfg)
++                {
++                    if (!wcscmp(local, L"ActConfigId")) field = 1;
++                    else if (!wcscmp(local, L"RefGroupId")) field = 2;
++                    else if (!wcscmp(local, L"EditionId")) field = 3;
++                    else if (!wcscmp(local, L"ProductDescription")) field = 4;
++                    else if (!wcscmp(local, L"ProductKeyType")) field = 5;
++                    else field = 0;
++                }
++                else if (in_kr)
++                {
++                    if (!wcscmp(local, L"RefActConfigId")) field = 10;
++                    else if (!wcscmp(local, L"IsValid")) field = 11;
++                    else if (!wcscmp(local, L"Start")) field = 12;
++                    else if (!wcscmp(local, L"End")) field = 13;
++                    else field = 0;
++                }
++            }
++            else if (type == XmlNodeType_Text && field &&
++                     IXmlReader_GetValue(reader, &val, NULL) == S_OK)
++            {
++                switch (field)
++                {
++                case 1: parse_guid_any(val, &cur_cfg.act_config_id); break;
++                case 2: cur_cfg.ref_group_id = wcstoul(val, NULL, 10); break;
++                case 3: wcsncpy(cur_cfg.edition_id, val, ARRAY_SIZE(cur_cfg.edition_id) - 1); break;
++                case 4: wcsncpy(cur_cfg.description, val, ARRAY_SIZE(cur_cfg.description) - 1); break;
++                case 5: wcsncpy(cur_cfg.key_type, val, ARRAY_SIZE(cur_cfg.key_type) - 1); break;
++                case 10: parse_guid_any(val, &kr_sku); break;
++                case 11: kr_valid = !wcsicmp(val, L"true"); break;
++                case 12: kr_start = _wcstoui64(val, NULL, 10); kr_has_start = TRUE; break;
++                case 13: kr_end = _wcstoui64(val, NULL, 10); kr_has_end = TRUE; break;
++                }
++                field = 0;
++            }
++            else if (type == XmlNodeType_EndElement &&
++                     IXmlReader_GetLocalName(reader, &local, NULL) == S_OK)
++            {
++                field = 0;
++                if (!wcscmp(local, L"Configuration") && in_cfg)
++                {
++                    in_cfg = FALSE;
++                    if (cur_cfg.ref_group_id == pm->group_id)
++                    {
++                        if (cfg_count == cfg_cap)
++                        {
++                            UINT ncap = cfg_cap ? cfg_cap * 2 : 4;
++                            struct pkc_cfg *nc = LocalAlloc(LMEM_FIXED, ncap * sizeof(*nc));
++                            if (nc)
++                            {
++                                if (cfg_count) memcpy(nc, cfgs, cfg_count * sizeof(*nc));
++                                LocalFree(cfgs);
++                                cfgs = nc;
++                                cfg_cap = ncap;
++                            }
++                        }
++                        if (cfg_count < cfg_cap) cfgs[cfg_count++] = cur_cfg;
++                    }
++                }
++                else if (!wcscmp(local, L"KeyRange") && in_kr)
++                {
++                    in_kr = FALSE;
++                    if (kr_valid && kr_has_start && kr_has_end &&
++                        pm->serial >= kr_start && pm->serial <= kr_end)
++                    {
++                        for (i = 0; i < cfg_count; i++)
++                        {
++                            if (IsEqualGUID(&cfgs[i].act_config_id, &kr_sku))
++                            {
++                                pm->sku_id = cfgs[i].act_config_id;
++                                wcscpy(pm->edition_id, cfgs[i].edition_id);
++                                wcscpy(pm->description, cfgs[i].description);
++                                wcscpy(pm->key_type, cfgs[i].key_type);
++                                found = TRUE;
++                                break;
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++    LocalFree(cfgs);
++    IXmlReader_Release(reader);
++    IStream_Release(stream);
++    return found;
++}
++
++static BOOL extract_pkeyconfig_data(const BYTE *xrm, UINT xrm_len, BYTE **xml_out, UINT *xml_len_out)
++{
++    IXmlReader *reader;
++    IStream *stream;
++    XmlNodeType type;
++    const WCHAR *local, *val;
++    BOOL matched = FALSE;
++
++    if (!blob_contains_ascii(xrm, xrm_len, "pkeyConfigData")) return FALSE;
++    if (!(stream = SHCreateMemStream(xrm, xrm_len))) return FALSE;
++    if (FAILED(CreateXmlReader(&IID_IXmlReader, (void **)&reader, NULL)))
++    {
++        IStream_Release(stream);
++        return FALSE;
++    }
++    if (SUCCEEDED(IXmlReader_SetInput(reader, (IUnknown *)stream)))
++    {
++        while (IXmlReader_Read(reader, &type) == S_OK && !matched)
++        {
++            if (type != XmlNodeType_Element ||
++                IXmlReader_GetLocalName(reader, &local, NULL) != S_OK ||
++                wcscmp(local, L"infoBin"))
++                continue;
++            if (IXmlReader_MoveToAttributeByName(reader, L"name", NULL) != S_OK ||
++                IXmlReader_GetValue(reader, &val, NULL) != S_OK ||
++                wcscmp(val, L"pkeyConfigData"))
++                continue;
++            IXmlReader_MoveToElement(reader);
++            if (IXmlReader_IsEmptyElement(reader)) continue;
++            if (IXmlReader_Read(reader, &type) == S_OK && type == XmlNodeType_Text &&
++                IXmlReader_GetValue(reader, &val, NULL) == S_OK)
++            {
++                *xml_out = base64_decode_w(val, xml_len_out);
++                matched = (*xml_out != NULL && *xml_len_out > 0);
++            }
++        }
++    }
++    IXmlReader_Release(reader);
++    IStream_Release(stream);
++    return matched;
++}
++
++static HRESULT validate_key_against_store(const WCHAR *pkey_str, struct pkey_match *pm, SLID *pkey_id)
++{
++    HKEY key;
++    DWORD index, len, type, size;
++    WCHAR name[39];
++    BOOL found = FALSE;
++    struct sku_entry sku_info;
++    BYTE hash[32];
++    BYTE id_input[80];
++    UINT id_len;
++    HRESULT hr;
++
++    memset(pm, 0, sizeof(*pm));
++    if (!decode_product_key(pkey_str, pm))
++        return SL_E_INVALID_PRODUCT_KEY;
++
++    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_LICENSES_KEY, 0,
++                      KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key))
++        return SL_E_INVALID_PRODUCT_KEY;
++
++    for (index = 0; !found; index++)
++    {
++        BYTE *buf, *inner = NULL;
++        UINT inner_len = 0;
++        len = ARRAY_SIZE(name);
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, NULL, &size) != ERROR_SUCCESS)
++            break;
++        if (type != REG_BINARY || size < 100000) continue;
++        if (!(buf = LocalAlloc(LMEM_FIXED, size))) continue;
++        len = ARRAY_SIZE(name);
++        if (RegEnumValueW(key, index, name, &len, NULL, &type, buf, &size) == ERROR_SUCCESS &&
++            extract_pkeyconfig_data(buf, size, &inner, &inner_len))
++        {
++            found = match_pkeyconfig_xml(inner, inner_len, pm);
++            LocalFree(inner);
++        }
++        LocalFree(buf);
++    }
++    RegCloseKey(key);
++
++    if (!found) return SL_E_INVALID_PRODUCT_KEY;
++    if (!lookup_sku_in_store(&pm->sku_id, &sku_info, FALSE))
++        return SL_E_PRODUCT_SKU_NOT_INSTALLED;
++
++    /* Deterministic PKeyId = first 16 bytes of SHA-256(normalized_key || sku_id) */
++    memcpy(id_input, pm->normalized_key, 29 * sizeof(WCHAR));
++    id_len = 29 * sizeof(WCHAR);
++    memcpy(id_input + id_len, &pm->sku_id, sizeof(SLID));
++    id_len += sizeof(SLID);
++    hr = sha256_digest(id_input, id_len, hash);
++    if (FAILED(hr)) return hr;
++    memcpy(pkey_id, hash, sizeof(SLID));
++    return S_OK;
++}
++
++static BOOL find_sku_by_pkey_id(const SLID *pkey_id, SLID *sku_out)
++{
++    HKEY key;
++    DWORD index, len;
++    WCHAR name[40], target[40], stored[40], sub[128];
++    BOOL found = FALSE;
++
++    guid_to_braced_str(pkey_id, target);
++    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_KEYS_KEY, 0,
++                      KEY_ENUMERATE_SUB_KEYS | KEY_WOW64_64KEY, &key))
++        return FALSE;
++    for (index = 0; !found; index++)
++    {
++        len = ARRAY_SIZE(name);
++        if (RegEnumKeyExW(key, index, name, &len, NULL, NULL, NULL, NULL) != ERROR_SUCCESS)
++            break;
++        swprintf(sub, ARRAY_SIZE(sub), L"%s\\%s", SPPC_KEYS_KEY, name);
++        if (reg_get_sz(HKEY_LOCAL_MACHINE, sub, L"PKeyId", stored, ARRAY_SIZE(stored)) &&
++            !wcsicmp(stored, target) && parse_guid_any(name, sku_out))
++            found = TRUE;
++    }
++    RegCloseKey(key);
++    return found;
++}
++
++/* =========================================================================
++ * Product Key APIs
++ * ========================================================================= */
++
++HRESULT WINAPI SLGetPKeyId(HSLC handle, LPCWSTR alg, LPCWSTR pkey_str,
++                           UINT specific_len, const BYTE *specific_data, SLID *pkey_id)
++{
++    struct pkey_match pm;
++    (void)specific_len; (void)specific_data;
++
++    TRACE("(%p,%s,%p)\n", handle, debugstr_w(alg), pkey_str);
++    if (!sppc_valid_context(handle) || !pkey_str || !pkey_id)
++        return E_INVALIDARG;
++    if (alg && wcsicmp(alg, SL_PKEY_ALGORITHM_MSFT))
++        return SL_E_INVALID_PRODUCT_KEY;
++    return validate_key_against_store(pkey_str, &pm, pkey_id);
++}
++
++HRESULT WINAPI SLInstallProofOfPurchase(HSLC handle, LPCWSTR alg, LPCWSTR pkey_str,
++                                        UINT specific_len, const BYTE *specific_data, SLID *pkey_id)
++{
++    struct pkey_match pm;
++    SLID id;
++    WCHAR path[128], id_str[40], pid2[64];
++    HKEY key;
++    LONG err;
++    HRESULT hr;
++    (void)specific_len; (void)specific_data;
++
++    TRACE("(%p,%s,%p)\n", handle, debugstr_w(alg), pkey_str);
++    if (!sppc_valid_context(handle) || !pkey_str || !pkey_id)
++        return E_INVALIDARG;
++    if (alg && wcsicmp(alg, SL_PKEY_ALGORITHM_MSFT))
++        return SL_E_INVALID_PRODUCT_KEY;
++
++    hr = validate_key_against_store(pkey_str, &pm, &id);
++    if (FAILED(hr)) return hr;
++
++    guid_to_braced_str(&id, id_str);
++    swprintf(pid2, ARRAY_SIZE(pid2), L"00000-%05lu-%05lu-AA%03lu",
++             (unsigned long)pm.group_id,
++             (unsigned long)(pm.serial / 10000),
++             (unsigned long)(pm.serial % 1000));
++
++    sku_subkey(SPPC_KEYS_KEY, &pm.sku_id, path);
++    err = RegCreateKeyExW(HKEY_LOCAL_MACHINE, path, 0, NULL, 0,
++                          KEY_SET_VALUE | KEY_WOW64_64KEY, NULL, &key, NULL);
++    if (err) return HRESULT_FROM_WIN32(err);
++
++    reg_set_sz(key, L"PKeyId", id_str);
++    reg_set_sz(key, L"PartialProductKey", pm.partial_key);
++    reg_set_sz(key, L"ProductKeyType", pm.key_type);
++    reg_set_sz(key, L"ProductDescription", pm.description);
++    reg_set_sz(key, L"EditionId", pm.edition_id);
++    reg_set_sz(key, L"ProductKeyID2", pid2);
++    reg_set_dword(key, L"GroupId", pm.group_id);
++    reg_set_dword(key, L"Serial", pm.serial);
++    RegCloseKey(key);
++
++    /* Installing a key clears any prior activation state for this SKU. */
++    sku_subkey(SPPC_ACTIVATION_KEY, &pm.sku_id, path);
++    RegDeleteKeyExW(HKEY_LOCAL_MACHINE, path, KEY_WOW64_64KEY, 0);
++
++    *pkey_id = id;
++    return S_OK;
++}
++
++HRESULT WINAPI SLUninstallProofOfPurchase(HSLC handle, const SLID *pkey_id)
++{
++    SLID sku;
++    WCHAR path[128];
++
++    TRACE("(%p,%s)\n", handle, wine_dbgstr_guid(pkey_id));
++    if (!sppc_valid_context(handle) || !pkey_id)
++        return E_INVALIDARG;
++    if (!find_sku_by_pkey_id(pkey_id, &sku))
++        return SL_E_PKEY_NOT_INSTALLED;
++
++    sku_subkey(SPPC_ACTIVATION_KEY, &sku, path);
++    RegDeleteKeyExW(HKEY_LOCAL_MACHINE, path, KEY_WOW64_64KEY, 0);
++    sku_subkey(SPPC_KEYS_KEY, &sku, path);
++    RegDeleteKeyExW(HKEY_LOCAL_MACHINE, path, KEY_WOW64_64KEY, 0);
++    return S_OK;
++}
++
++HRESULT WINAPI SLGetInstalledProductKeyIds(HSLC handle, const SLID *sku, UINT *count, SLID **ids)
++{
++    WCHAR path[128], pkey_str[40];
++    SLID id;
++
++    TRACE("(%p,%s)\n", handle, wine_dbgstr_guid(sku));
++    if (!sppc_valid_context(handle) || !sku || !count || !ids)
++        return E_INVALIDARG;
++    *count = 0;
++    *ids = NULL;
++    sku_subkey(SPPC_KEYS_KEY, sku, path);
++    if (!reg_get_sz(HKEY_LOCAL_MACHINE, path, L"PKeyId", pkey_str, ARRAY_SIZE(pkey_str)) ||
++        !parse_guid_any(pkey_str, &id))
++        return SL_E_PKEY_NOT_INSTALLED;
++    *ids = LocalAlloc(LMEM_FIXED, sizeof(SLID));
++    if (!*ids) return E_OUTOFMEMORY;
++    **ids = id;
++    *count = 1;
++    return S_OK;
++}
++
++HRESULT WINAPI SLGetPKeyInformation(HSLC handle, const SLID *pkey_id, LPCWSTR name,
++                                    SLDATATYPE *type, UINT *size, BYTE **data)
++{
++    SLID sku;
++    WCHAR path[128], val[128];
++
++    TRACE("(%p,%s,%s)\n", handle, wine_dbgstr_guid(pkey_id), debugstr_w(name));
++    if (!sppc_valid_context(handle) || !pkey_id || !name || !size || !data)
++        return E_INVALIDARG;
++    if (!find_sku_by_pkey_id(pkey_id, &sku))
++        return SL_E_PKEY_NOT_INSTALLED;
++    sku_subkey(SPPC_KEYS_KEY, &sku, path);
++
++    if (!wcsicmp(name, L"PartialProductKey") || !wcsicmp(name, L"ProductKeyID2") ||
++        !wcsicmp(name, L"ProductKeyType") || !wcsicmp(name, L"ProductDescription") ||
++        !wcsicmp(name, L"EditionId") || !wcsicmp(name, L"Channel"))
++    {
++        const WCHAR *rname = !wcsicmp(name, L"Channel") ? L"ProductKeyType" : name;
++        if (reg_get_sz(HKEY_LOCAL_MACHINE, path, rname, val, ARRAY_SIZE(val)))
++            return return_sz(val, type, size, data);
++    }
++    else if (!wcsicmp(name, L"DigitalPID2") || !wcsicmp(name, L"ProductKeyID"))
++    {
++        if (reg_get_sz(HKEY_LOCAL_MACHINE, path, L"ProductKeyID2", val, ARRAY_SIZE(val)))
++            return return_sz(val, type, size, data);
++    }
++    else if (!wcsicmp(name, L"ProductSkuId"))
++    {
++        guid_to_lower_str(&sku, val);
++        return return_sz(val, type, size, data);
++    }
++    return SL_E_VALUE_NOT_FOUND;
++}
++
++/* =========================================================================
++ * KMS v6 DCE-RPC Activation Client
++ * ========================================================================= */
++
++static BOOL recv_exact(SOCKET s, BYTE *buf, int len)
++{
++    int got = 0;
++    while (got < len)
++    {
++        int r = recv(s, (char *)buf + got, len - got, 0);
++        if (r <= 0) return FALSE;
++        got += r;
++    }
++    return TRUE;
++}
++
++static BOOL get_kms_endpoint(const SLID *sku, WCHAR host[256], DWORD *port)
++{
++    WCHAR path[128];
++    DWORD p = 0;
++
++    sku_subkey(SPPC_KMS_KEY, sku, path);
++    if (!reg_get_sz(HKEY_LOCAL_MACHINE, path, L"KeyManagementServiceName", host, 256) || !host[0])
++    {
++        if (!reg_get_sz(HKEY_LOCAL_MACHINE, SPPC_KMS_KEY, L"KeyManagementServiceName", host, 256) || !host[0])
++        {
++            if (!reg_get_sz(HKEY_LOCAL_MACHINE, OSPP_KEY, L"KeyManagementServiceName", host, 256) || !host[0])
++                return FALSE;
++        }
++    }
++    if (!reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, path, L"KeyManagementServicePort", &p) || !p)
++    {
++        if (!reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, SPPC_KMS_KEY, L"KeyManagementServicePort", &p) || !p)
++        {
++            if (!reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, OSPP_KEY, L"KeyManagementServicePort", &p) || !p)
++                p = 1688;
++        }
++    }
++    *port = p;
++    return TRUE;
++}
++
++static HRESULT kms_rpc_exchange(const WCHAR *host, DWORD port, const BYTE req_blob[260],
++                                BYTE **resp_blob, UINT *resp_len)
++{
++    static const BYTE kms_uuid[16] =
++    {
++        0x75,0x21,0xc8,0x51,0x4e,0x84,0x50,0x47,0xb0,0xd8,0xec,0x25,0x55,0x55,0xbc,0x06
++    };
++    static const BYTE ndr32_uuid[16] =
++    {
++        0x04,0x5d,0x88,0x8a,0xeb,0x1c,0xc9,0x11,0x9f,0xe8,0x08,0x00,0x2b,0x10,0x48,0x60
++    };
++    WSADATA wsa;
++    ADDRINFOW hints, *res = NULL, *ai;
++    WCHAR port_str[16];
++    SOCKET sock = INVALID_SOCKET;
++    BYTE bind_pdu[72], hdr[16], req_pdu[24 + 8 + 260];
++    BYTE *body = NULL;
++    UINT frag_len, rsize, pad;
++    DWORD timeout_ms = 10000;
++    HRESULT hr = SL_E_CHPA_NO_KMS_SERVER;
++
++    *resp_blob = NULL;
++    *resp_len = 0;
++    if (WSAStartup(MAKEWORD(2, 2), &wsa))
++        return SL_E_CHPA_NO_KMS_SERVER;
++
++    memset(&hints, 0, sizeof(hints));
++    hints.ai_family = AF_UNSPEC;
++    hints.ai_socktype = SOCK_STREAM;
++    hints.ai_protocol = IPPROTO_TCP;
++    swprintf(port_str, ARRAY_SIZE(port_str), L"%lu", (unsigned long)port);
++    if (GetAddrInfoW(host, port_str, &hints, &res))
++    {
++        WARN("GetAddrInfoW(%s:%s) failed: %d\n", debugstr_w(host), debugstr_w(port_str), WSAGetLastError());
++        WSACleanup();
++        return SL_E_CHPA_NO_KMS_SERVER;
++    }
++
++    for (ai = res; ai; ai = ai->ai_next)
++    {
++        sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
++        if (sock == INVALID_SOCKET) continue;
++        setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout_ms, sizeof(timeout_ms));
++        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout_ms, sizeof(timeout_ms));
++        if (!connect(sock, ai->ai_addr, (int)ai->ai_addrlen)) break;
++        WARN("connect failed: %d\n", WSAGetLastError());
++        closesocket(sock);
++        sock = INVALID_SOCKET;
++    }
++    FreeAddrInfoW(res);
++    if (sock == INVALID_SOCKET)
++    {
++        WARN("no connectable address for %s:%s\n", debugstr_w(host), debugstr_w(port_str));
++        WSACleanup();
++        return SL_E_CHPA_NO_KMS_SERVER;
++    }
++
++    /* DCE-RPC 5.0 Bind (72 bytes) */
++    memset(bind_pdu, 0, sizeof(bind_pdu));
++    bind_pdu[0] = 5; bind_pdu[1] = 0; bind_pdu[2] = 11; bind_pdu[3] = 3;
++    bind_pdu[4] = 0x10;
++    bind_pdu[8] = 72;
++    bind_pdu[12] = 1; /* call_id = 1 */
++    bind_pdu[16] = 0xd0; bind_pdu[17] = 0x16; /* max xmit 5840 */
++    bind_pdu[18] = 0xd0; bind_pdu[19] = 0x16; /* max recv 5840 */
++    bind_pdu[24] = 1; /* num_ctx_items */
++    bind_pdu[30] = 1; /* num_trans_items */
++    memcpy(bind_pdu + 32, kms_uuid, 16);
++    bind_pdu[48] = 1; /* if version 1.0 */
++    memcpy(bind_pdu + 52, ndr32_uuid, 16);
++    bind_pdu[68] = 2; /* NDR32 version 2.0 */
++
++    if (send(sock, (const char *)bind_pdu, sizeof(bind_pdu), 0) != sizeof(bind_pdu))
++        { WARN("send bind failed: %d\n", WSAGetLastError()); goto done; }
++    if (!recv_exact(sock, hdr, 16) || hdr[2] != 12)
++        { WARN("recv bind ack failed (type=%u, err=%d)\n", hdr[2], WSAGetLastError()); goto done; }
++    frag_len = hdr[8] | ((UINT)hdr[9] << 8);
++    if (frag_len < 16 || frag_len > 4096) { WARN("bad bind ack frag_len=%u\n", frag_len); goto done; }
++    if (!(body = LocalAlloc(LMEM_FIXED, frag_len - 16))) { hr = E_OUTOFMEMORY; goto done; }
++    if (!recv_exact(sock, body, (int)(frag_len - 16))) { WARN("recv bind body failed\n"); goto done; }
++    LocalFree(body); body = NULL;
++
++    /* DCE-RPC 5.0 Request (opnum 0: RequestActivation) */
++    memset(req_pdu, 0, sizeof(req_pdu));
++    req_pdu[0] = 5; req_pdu[1] = 0; req_pdu[2] = 0; req_pdu[3] = 3;
++    req_pdu[4] = 0x10;
++    write_le32(req_pdu + 8, sizeof(req_pdu) & 0xffff);
++    write_le32(req_pdu + 12, 2); /* call_id = 2 */
++    write_le32(req_pdu + 16, 8 + 260); /* alloc_hint */
++    write_le32(req_pdu + 24, 260); /* requestSize */
++    write_le32(req_pdu + 28, 260); /* max_count */
++    memcpy(req_pdu + 32, req_blob, 260);
++
++    if (send(sock, (const char *)req_pdu, sizeof(req_pdu), 0) != sizeof(req_pdu))
++        { WARN("send req failed: %d\n", WSAGetLastError()); goto done; }
++    if (!recv_exact(sock, hdr, 16) || hdr[2] != 2)
++        { WARN("recv req resp failed (type=%u, err=%d)\n", hdr[2], WSAGetLastError()); goto done; }
++    frag_len = hdr[8] | ((UINT)hdr[9] << 8);
++    if (frag_len < 24 + 12 || frag_len > 16384) goto done;
++    if (!(body = LocalAlloc(LMEM_FIXED, frag_len - 16))) { hr = E_OUTOFMEMORY; goto done; }
++    if (!recv_exact(sock, body, (int)(frag_len - 16))) goto done;
++
++    /* body[0..7] is alloc_hint/ctx/cancel/reserved; stub starts at body + 8 */
++    rsize = read_le32(body + 8);
++    if (!rsize)
++    {
++        hr = (HRESULT)read_le32(body + 16);
++        if (SUCCEEDED(hr)) hr = SL_E_CHPA_NO_KMS_SERVER;
++        goto done;
++    }
++    pad = (4 - (rsize % 4)) % 4;
++    if (8 + 12 + rsize + pad + 4 > frag_len - 16)
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++    hr = (HRESULT)read_le32(body + 8 + 12 + rsize + pad);
++    if (SUCCEEDED(hr))
++    {
++        if (!(*resp_blob = LocalAlloc(LMEM_FIXED, rsize))) { hr = E_OUTOFMEMORY; goto done; }
++        memcpy(*resp_blob, body + 20, rsize);
++        *resp_len = rsize;
++    }
++
++done:
++    LocalFree(body);
++    closesocket(sock);
++    WSACleanup();
++    return hr;
++}
++
++HRESULT WINAPI SLActivateProduct(HSLC handle, const SLID *sku, UINT app_data_len, const void *app_data,
++                                 const SL_ACTIVATION_INFO_HEADER *act_info, LPCWSTR proxy, WORD proxy_port)
++{
++    static const UINT64 TIME_C1 = 0x00000022816889BDULL;
++    static const UINT64 TIME_C2 = 0x000000208CBAB5EDULL;
++    static const UINT64 TIME_C3 = 0x3156CD5AC628477AULL;
++    WCHAR key_path[128], pkey_str[40], kms_host[256], hostname[64];
++    DWORD kms_port = 1688, hlen = ARRAY_SIZE(hostname);
++    struct sku_entry info;
++    GUID cmid;
++    UINT64 now;
++    BYTE rk[176], req_plain[240], req_iv[16], req_blob[260];
++    BYTE *resp_blob = NULL, *dec = NULL;
++    UINT resp_len = 0, dec_len, unpad_len, pid_size, off, hmac_off;
++    BYTE pad_byte, dec_req_iv[16], rnd_key[16], expected_hash[32], zero_iv[16] = {0};
++    BOOL hmac_ok = FALSE;
++    int tol;
++    HRESULT hr;
++    UINT32 r_ver, rb_ver, cur_cnt, act_int, ren_int;
++    UINT64 r_ft, expires;
++    WCHAR epid[65], act_path[128], app_str[40];
++    HKEY key;
++    LONG err;
++    (void)app_data_len; (void)app_data; (void)act_info; (void)proxy; (void)proxy_port;
++
++    TRACE("(%p,%s)\n", handle, wine_dbgstr_guid(sku));
++    if (!sppc_valid_context(handle) || !sku) return E_INVALIDARG;
++
++    sku_subkey(SPPC_KEYS_KEY, sku, key_path);
++    if (!reg_get_sz(HKEY_LOCAL_MACHINE, key_path, L"PKeyId", pkey_str, ARRAY_SIZE(pkey_str)))
++        return SL_E_PKEY_NOT_INSTALLED;
++
++    if (!lookup_sku_in_store(sku, &info, TRUE) || !info.required_count || !info.validity_minutes)
++        return SL_E_NOT_SUPPORTED;
++
++    if (!get_kms_endpoint(sku, kms_host, &kms_port))
++        return SL_E_CHPA_NO_KMS_SERVER;
++
++    if (!get_or_create_cmid(&cmid))
++        return E_FAIL;
++
++    now = current_filetime();
++    memset(hostname, 0, sizeof(hostname));
++    if (!GetComputerNameW(hostname, &hlen)) wcscpy(hostname, L"WINE-LAB");
++
++    /* Build 236-byte KMS_REQUEST + 4-byte PKCS#7 pad */
++    memset(req_plain, 0, sizeof(req_plain));
++    write_le32(req_plain + 0, 0x00060000);   /* Version 6.0 */
++    write_le32(req_plain + 4, 0);            /* IsClientVM */
++    write_le32(req_plain + 8, 2);            /* OOB_GRACE */
++    write_le32(req_plain + 12, 43200);       /* GraceTime */
++    memcpy(req_plain + 16, &info.app_id, 16);
++    memcpy(req_plain + 32, sku, 16);
++    memcpy(req_plain + 48, &info.kms_id, 16);
++    memcpy(req_plain + 64, &cmid, 16);
++    write_le32(req_plain + 80, info.required_count);
++    write_le64(req_plain + 84, now);
++    /* req_plain + 92..107: CMID_prev = 0 */
++    memcpy(req_plain + 108, hostname, 63 * sizeof(WCHAR));
++    memset(req_plain + 236, 4, 4);
++
++    if (BCryptGenRandom(NULL, req_iv, sizeof(req_iv), BCRYPT_USE_SYSTEM_PREFERRED_RNG))
++        return E_FAIL;
++
++    kms_v6_expand_key(rk);
++    write_le32(req_blob, 0x00060000);
++    memcpy(req_blob + 4, req_iv, 16);
++    memcpy(req_blob + 20, req_plain, 240);
++    cbc_encrypt(rk, req_iv, req_blob + 20, 240);
++
++    TRACE("KMS v6 request -> %s:%lu for sku %s\n", debugstr_w(kms_host), (unsigned long)kms_port, wine_dbgstr_guid(sku));
++    hr = kms_rpc_exchange(kms_host, kms_port, req_blob, &resp_blob, &resp_len);
++    if (FAILED(hr))
++    {
++        TRACE("KMS v6 RPC failed: %#lx\n", (long)hr);
++        return hr;
++    }
++
++    if (resp_len < 4 + 16 + 16 || ((resp_len - 4) % 16) != 0)
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++    r_ver = read_le32(resp_blob);
++    if (r_ver != 0x00060000)
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++
++    dec_len = resp_len - 4;
++    if (!(dec = LocalAlloc(LMEM_FIXED, dec_len))) { hr = E_OUTOFMEMORY; goto done; }
++    memcpy(dec, resp_blob + 4, dec_len);
++    cbc_decrypt(rk, zero_iv, dec, dec_len);
++
++    pad_byte = dec[dec_len - 1];
++    if (!pad_byte || pad_byte > 16 || pad_byte >= dec_len)
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++    for (off = dec_len - pad_byte; off < dec_len; off++)
++    {
++        if (dec[off] != pad_byte) { hr = E_FAIL; goto done; }
++    }
++    unpad_len = dec_len - pad_byte;
++    if (unpad_len < 16 + 8) { hr = E_FAIL; goto done; }
++
++    rb_ver = read_le32(dec + 16);
++    pid_size = read_le32(dec + 20);
++    if (rb_ver != 0x00060000 || pid_size < 2 || pid_size > 128 || (pid_size & 1))
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++    off = 24 + pid_size;
++    if (off + 16 + 8 + 12 + 16 + 32 + 8 + 16 + 16 != unpad_len)
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++
++    memset(epid, 0, sizeof(epid));
++    memcpy(epid, dec + 24, pid_size);
++    if (epid[(pid_size / 2) - 1] != 0 || !epid[0])
++    {
++        hr = E_FAIL;
++        goto done;
++    }
++
++    if (memcmp(dec + off, &cmid, 16) != 0) { hr = E_FAIL; goto done; }
++    off += 16;
++    r_ft = read_le64(dec + off); off += 8;
++    if (r_ft != now) { hr = E_FAIL; goto done; }
++
++    cur_cnt = read_le32(dec + off); off += 4;
++    act_int = read_le32(dec + off); off += 4;
++    ren_int = read_le32(dec + off); off += 4;
++
++    /* Verify SHA-256(DecryptECB(req_iv) ^ RandomXoredIVs) == Hash */
++    aes_dec_block(rk, req_iv, dec_req_iv);
++    for (tol = 0; tol < 16; tol++) rnd_key[tol] = dec_req_iv[tol] ^ dec[off + tol];
++    off += 16;
++    hr = sha256_digest(rnd_key, 16, expected_hash);
++    if (FAILED(hr) || memcmp(expected_hash, dec + off, 32) != 0) { hr = E_FAIL; goto done; }
++    off += 32;
++    /* HwId (8 bytes) */
++    off += 8;
++    /* XoredIVs must equal DecryptECB(req_iv) */
++    if (memcmp(dec + off, dec_req_iv, 16) != 0) { hr = E_FAIL; goto done; }
++    off += 16;
++    hmac_off = off;
++
++    /* Verify KMS v6 HMAC-SHA256 tag for timeSlot tolerance in {-1, 0, +1} */
++    for (tol = -1; tol <= 1; tol++)
++    {
++        UINT64 slot = ((r_ft / TIME_C1) * TIME_C2 + TIME_C3) + (UINT64)((INT64)tol * (INT64)TIME_C1);
++        BYTE slot_bytes[8], key_hash[32], tag[32];
++        write_le64(slot_bytes, slot);
++        if (FAILED(sha256_digest(slot_bytes, 8, key_hash))) break;
++        if (FAILED(hmac_sha256_digest(key_hash + 16, 16, dec, hmac_off, tag))) break;
++        if (!memcmp(tag + 16, dec + hmac_off, 16))
++        {
++            hmac_ok = TRUE;
++            break;
++        }
++    }
++    if (!hmac_ok)
++    {
++        WARN("KMS v6 HMAC verification failed\n");
++        hr = E_FAIL;
++        goto done;
++    }
++
++    if (cur_cnt < info.required_count)
++    {
++        WARN("KMS count %lu < required %lu\n", (unsigned long)cur_cnt, (unsigned long)info.required_count);
++        hr = SL_E_KMS_COUNT_INSUFFICIENT;
++        goto done;
++    }
++
++    expires = now + (UINT64)info.validity_minutes * 60ULL * 10000000ULL;
++    guid_to_braced_str(&info.app_id, app_str);
++    sku_subkey(SPPC_ACTIVATION_KEY, sku, act_path);
++    err = RegCreateKeyExW(HKEY_LOCAL_MACHINE, act_path, 0, NULL, 0,
++                          KEY_SET_VALUE | KEY_WOW64_64KEY, NULL, &key, NULL);
++    if (err) { hr = HRESULT_FROM_WIN32(err); goto done; }
++
++    reg_set_dword(key, L"Status", 1);
++    reg_set_qword(key, L"ActivatedAt", now);
++    reg_set_qword(key, L"ExpiresAt", expires);
++    reg_set_dword(key, L"TotalGraceDays", info.validity_minutes / 1440);
++    reg_set_sz(key, L"KmsEpid", epid);
++    reg_set_sz(key, L"KmsHost", kms_host);
++    reg_set_dword(key, L"KmsPort", kms_port);
++    reg_set_dword(key, L"CurrentClientCount", cur_cnt);
++    reg_set_dword(key, L"VLActivationInterval", act_int);
++    reg_set_dword(key, L"VLRenewalInterval", ren_int);
++    reg_set_sz(key, L"AppId", app_str);
++    reg_set_sz(key, L"PKeyId", pkey_str);
++    RegCloseKey(key);
++    TRACE("KMS v6 activated %s count=%lu epid=%s\n", wine_dbgstr_guid(sku), (unsigned long)cur_cnt, debugstr_w(epid));
++    hr = S_OK;
++
++done:
++    LocalFree(dec);
++    LocalFree(resp_blob);
++    return hr;
++}
++
++/* =========================================================================
++ * Rights Consumption, Status, and PPD Policy Evaluation
++ * ========================================================================= */
++
++static BOOL find_activated_sku(const SLID *app, const SLID *product, SLID *sku_out,
++                               UINT64 *expires_out, DWORD *total_days_out)
++{
++    HKEY key;
++    DWORD index, len;
++    WCHAR name[40];
++    BOOL found = FALSE;
++
++    if (product)
++    {
++        SLID sku_app;
++        if (is_sku_activated(product, expires_out, NULL, &sku_app, total_days_out) &&
++            (!app || IsEqualGUID(app, &sku_app)))
++        {
++            if (sku_out) *sku_out = *product;
++            return TRUE;
++        }
++        return FALSE;
++    }
++
++    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_ACTIVATION_KEY, 0,
++                      KEY_ENUMERATE_SUB_KEYS | KEY_WOW64_64KEY, &key))
++        return FALSE;
++    for (index = 0; !found; index++)
++    {
++        SLID sku, sku_app;
++        len = ARRAY_SIZE(name);
++        if (RegEnumKeyExW(key, index, name, &len, NULL, NULL, NULL, NULL) != ERROR_SUCCESS)
++            break;
++        if (!parse_guid_any(name, &sku)) continue;
++        if (is_sku_activated(&sku, expires_out, NULL, &sku_app, total_days_out) &&
++            (!app || IsEqualGUID(app, &sku_app)))
++        {
++            if (sku_out) *sku_out = sku;
++            found = TRUE;
++        }
++    }
++    RegCloseKey(key);
++    return found;
++}
++
++struct policy_context;
++static struct policy_context *load_ppd_for_sku(const SLID *sku);
++static void set_handle_policies(HSLC handle, struct policy_context *ctx);
++static UINT get_policy_count(const struct policy_context *ctx);
++static void free_policy_context(struct policy_context *ctx);
++
++HRESULT WINAPI SLConsumeRight(HSLC handle, const SLID *app, const SLID *product,
++                              LPCWSTR right, PVOID reserved)
++{
++    SLID sku;
++    TRACE("(%p,%s,%s,%s,%p)\n", handle, wine_dbgstr_guid(app),
++          wine_dbgstr_guid(product), debugstr_w(right), reserved);
++
++    if (!handle || !app || reserved)
++        return E_INVALIDARG;
++    if (find_activated_sku(app, product, &sku, NULL, NULL))
++    {
++        struct policy_context *ctx = load_ppd_for_sku(&sku);
++        set_handle_policies(handle, ctx);
++        TRACE("SLConsumeRight granted via activated SKU %s (%u policies)\n",
++              wine_dbgstr_guid(&sku), ctx ? get_policy_count(ctx) : 0);
++        return S_OK;
++    }
++    return SL_E_RIGHT_NOT_GRANTED;
++}
++
++HRESULT WINAPI SLGetLicensingStatusInformation(HSLC handle, const SLID *app, const SLID *product,
++                                               LPCWSTR name, UINT *count, SL_LICENSING_STATUS **status)
++{
++    SLID *skus = NULL;
++    UINT sku_count = 0, i;
++    SL_LICENSING_STATUS *arr;
++    UINT64 now;
++    (void)name;
++
++    TRACE("(%p,%s,%s,%s)\n", handle, wine_dbgstr_guid(app), wine_dbgstr_guid(product), debugstr_w(name));
++    if (!handle || !count || !status)
++        return E_INVALIDARG;
++    *count = 0;
++    *status = NULL;
++
++    if (product)
++    {
++        skus = LocalAlloc(LMEM_FIXED, sizeof(SLID));
++        if (!skus) return E_OUTOFMEMORY;
++        *skus = *product;
++        sku_count = 1;
++    }
++    else
++    {
++        if (FAILED(list_skus_for_app(app, &skus, &sku_count)) || !sku_count)
++            return SL_E_RIGHT_NOT_CONSUMED;
++    }
++
++    arr = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sku_count * sizeof(*arr));
++    if (!arr) { LocalFree(skus); return E_OUTOFMEMORY; }
++    now = current_filetime();
++
++    for (i = 0; i < sku_count; i++)
++    {
++        UINT64 expires = 0;
++        DWORD total_days = 0;
++        WCHAR kpath[128], pkey[40];
++        arr[i].SkuId = skus[i];
++        if (is_sku_activated(&skus[i], &expires, NULL, NULL, &total_days))
++        {
++            arr[i].eStatus = SL_LICENSING_STATUS_LICENSED;
++            arr[i].dwGraceTime = (DWORD)((expires > now) ? (expires - now) / (60ULL * 10000000ULL) : 0);
++            arr[i].dwTotalGraceDays = total_days;
++            arr[i].hrReason = S_OK;
++            arr[i].qwValidityExpiration = expires;
++        }
++        else
++        {
++            sku_subkey(SPPC_KEYS_KEY, &skus[i], kpath);
++            arr[i].eStatus = SL_LICENSING_STATUS_UNLICENSED;
++            arr[i].hrReason = reg_get_sz(HKEY_LOCAL_MACHINE, kpath, L"PKeyId", pkey, ARRAY_SIZE(pkey))
++                              ? SL_E_RIGHT_NOT_CONSUMED : SL_E_PKEY_NOT_INSTALLED;
++        }
++    }
++    LocalFree(skus);
++    *count = sku_count;
++    *status = arr;
++    return S_OK;
++}
++
++/* Policy context store */
++struct policy_item
++{
++    WCHAR *name;
++    SLDATATYPE type;
++    UINT size;
++    BYTE *data;
++};
++
++struct policy_context
++{
++    struct list entry;
++    UINT count, cap;
++    struct policy_item *items;
++};
++
++static SRWLOCK policy_lock = SRWLOCK_INIT;
++static struct list policy_list = LIST_INIT(policy_list);
++
++struct consumed_entry
++{
++    struct list entry;
++    HSLC handle;
++    struct policy_context *ctx;
++};
++
++static SRWLOCK consumed_lock = SRWLOCK_INIT;
++static struct list consumed_list = LIST_INIT(consumed_list);
++
++static struct policy_context *load_ppd_for_sku(const SLID *sku);
++
++static UINT get_policy_count(const struct policy_context *ctx)
++{
++    return ctx ? ctx->count : 0;
++}
++
++static void set_handle_policies(HSLC handle, struct policy_context *ctx)
++{
++    struct consumed_entry *e, *next;
++    struct policy_context *old = NULL;
++
++    AcquireSRWLockExclusive(&consumed_lock);
++    LIST_FOR_EACH_ENTRY_SAFE(e, next, &consumed_list, struct consumed_entry, entry)
++    {
++        if (e->handle == handle)
++        {
++            old = e->ctx;
++            e->ctx = ctx;
++            ReleaseSRWLockExclusive(&consumed_lock);
++            if (old) free_policy_context(old);
++            return;
++        }
++    }
++    if (ctx && (e = malloc(sizeof(*e))))
++    {
++        e->handle = handle;
++        e->ctx = ctx;
++        list_add_tail(&consumed_list, &e->entry);
++    }
++    else if (ctx)
++    {
++        old = ctx;
++    }
++    ReleaseSRWLockExclusive(&consumed_lock);
++    if (old) free_policy_context(old);
++}
++
++void sppc_release_handle_policies(HSLC handle)
++{
++    struct consumed_entry *e;
++    struct policy_context *old = NULL;
++
++    AcquireSRWLockExclusive(&consumed_lock);
++    LIST_FOR_EACH_ENTRY(e, &consumed_list, struct consumed_entry, entry)
++    {
++        if (e->handle == handle)
++        {
++            list_remove(&e->entry);
++            old = e->ctx;
++            free(e);
++            break;
++        }
++    }
++    ReleaseSRWLockExclusive(&consumed_lock);
++    if (old) free_policy_context(old);
++}
++
++static HRESULT query_policy_from_ctx(const struct policy_context *ctx, LPCWSTR name,
++                                     SLDATATYPE *type, UINT *size, BYTE **value)
++{
++    UINT i;
++    if (!wcscmp(name, L"*"))
++    {
++        size_t chars = 1; /* trailing extra NUL */
++        WCHAR *buf, *p;
++        for (i = 0; i < ctx->count; i++)
++            chars += wcslen(ctx->items[i].name) + 1;
++        if (!(buf = LocalAlloc(LMEM_FIXED, chars * sizeof(WCHAR))))
++            return E_OUTOFMEMORY;
++        p = buf;
++        for (i = 0; i < ctx->count; i++)
++        {
++            size_t len = wcslen(ctx->items[i].name) + 1;
++            memcpy(p, ctx->items[i].name, len * sizeof(WCHAR));
++            p += len;
++        }
++        *p = 0;
++        if (type) *type = SL_DATA_MULTI_SZ;
++        *size = (UINT)(chars * sizeof(WCHAR));
++        *value = (BYTE *)buf;
++        return S_OK;
++    }
++    for (i = 0; i < ctx->count; i++)
++    {
++        if (!wcsicmp(ctx->items[i].name, name))
++        {
++            HRESULT hr = return_binary(ctx->items[i].data, ctx->items[i].size, type, size, value);
++            if (SUCCEEDED(hr) && type) *type = ctx->items[i].type;
++            return hr;
++        }
++    }
++    return SL_E_VALUE_NOT_FOUND;
++}
++
++static BOOL add_policy(struct policy_context *ctx, const WCHAR *name, SLDATATYPE type,
++                       const BYTE *data, UINT size)
++{
++    UINT i;
++    for (i = 0; i < ctx->count; i++)
++        if (!wcsicmp(ctx->items[i].name, name)) return TRUE; /* keep first */
++
++    if (ctx->count == ctx->cap)
++    {
++        UINT ncap = ctx->cap ? ctx->cap * 2 : 64;
++        struct policy_item *ni = LocalAlloc(LMEM_FIXED, ncap * sizeof(*ni));
++        if (!ni) return FALSE;
++        if (ctx->count) memcpy(ni, ctx->items, ctx->count * sizeof(*ni));
++        LocalFree(ctx->items);
++        ctx->items = ni;
++        ctx->cap = ncap;
++    }
++    i = ctx->count;
++    ctx->items[i].name = wcsdup(name);
++    ctx->items[i].data = LocalAlloc(LMEM_FIXED, size ? size : 1);
++    if (!ctx->items[i].name || !ctx->items[i].data)
++    {
++        free(ctx->items[i].name);
++        LocalFree(ctx->items[i].data);
++        return FALSE;
++    }
++    if (size) memcpy(ctx->items[i].data, data, size);
++    ctx->items[i].type = type;
++    ctx->items[i].size = size;
++    ctx->count++;
++    return TRUE;
++}
++
++static void free_policy_context(struct policy_context *ctx)
++{
++    UINT i;
++    for (i = 0; i < ctx->count; i++)
++    {
++        free(ctx->items[i].name);
++        LocalFree(ctx->items[i].data);
++    }
++    LocalFree(ctx->items);
++    free(ctx);
++}
++
++static BOOL parse_ppd_policies(const BYTE *data, UINT size, const SLID *target_sku, struct policy_context *ctx)
++{
++    IXmlReader *reader;
++    IStream *stream;
++    XmlNodeType type;
++    const WCHAR *local, *val;
++    BOOL matched_sku = FALSE;
++    UINT start_count = ctx->count;
++
++    if (!blob_contains_ascii(data, size, "policyInt") && !blob_contains_ascii(data, size, "policyStr"))
++        return FALSE;
++    if (!(stream = SHCreateMemStream(data, size))) return FALSE;
++    if (FAILED(CreateXmlReader(&IID_IXmlReader, (void **)&reader, NULL)))
++    {
++        IStream_Release(stream);
++        return FALSE;
++    }
++    if (SUCCEEDED(IXmlReader_SetInput(reader, (IUnknown *)stream)))
++    {
++        while (IXmlReader_Read(reader, &type) == S_OK)
++        {
++            if (type != XmlNodeType_Element ||
++                IXmlReader_GetLocalName(reader, &local, NULL) != S_OK)
++                continue;
++            if (!wcscmp(local, L"title"))
++            {
++                WCHAR sku_str[40];
++                guid_to_lower_str(target_sku, sku_str);
++                IXmlReader_MoveToElement(reader);
++                if (!IXmlReader_IsEmptyElement(reader) &&
++                    IXmlReader_Read(reader, &type) == S_OK && type == XmlNodeType_Text &&
++                    IXmlReader_GetValue(reader, &val, NULL) == S_OK)
++                {
++                    WCHAR title_l[256];
++                    size_t ti;
++                    for (ti = 0; val[ti] && ti < ARRAY_SIZE(title_l) - 1; ti++)
++                        title_l[ti] = towlower(val[ti]);
++                    title_l[ti] = 0;
++                    if (wcsstr(title_l, sku_str))
++                        matched_sku = TRUE;
++                }
++            }
++            else if (!wcscmp(local, L"infoStr"))
++            {
++                if (IXmlReader_MoveToAttributeByName(reader, L"name", NULL) == S_OK &&
++                    IXmlReader_GetValue(reader, &val, NULL) == S_OK &&
++                    !wcscmp(val, L"productSkuId"))
++                {
++                    SLID s;
++                    IXmlReader_MoveToElement(reader);
++                    if (!IXmlReader_IsEmptyElement(reader) &&
++                        IXmlReader_Read(reader, &type) == S_OK && type == XmlNodeType_Text &&
++                        IXmlReader_GetValue(reader, &val, NULL) == S_OK &&
++                        parse_guid_any(val, &s) && IsEqualGUID(&s, target_sku))
++                        matched_sku = TRUE;
++                }
++            }
++            else if (!wcscmp(local, L"policyInt") || !wcscmp(local, L"policyStr") || !wcscmp(local, L"policyBin"))
++            {
++                int kind = !wcscmp(local, L"policyInt") ? 1 : (!wcscmp(local, L"policyStr") ? 2 : 3);
++                WCHAR *pname = NULL;
++                if (IXmlReader_MoveToAttributeByName(reader, L"name", NULL) == S_OK &&
++                    IXmlReader_GetValue(reader, &val, NULL) == S_OK)
++                    pname = wcsdup(val);
++                IXmlReader_MoveToElement(reader);
++                if (pname && !IXmlReader_IsEmptyElement(reader) &&
++                    IXmlReader_Read(reader, &type) == S_OK && type == XmlNodeType_Text &&
++                    IXmlReader_GetValue(reader, &val, NULL) == S_OK)
++                {
++                    if (kind == 1)
++                    {
++                        DWORD dv = wcstoul(val, NULL, 10);
++                        add_policy(ctx, pname, SL_DATA_DWORD, (const BYTE *)&dv, sizeof(dv));
++                    }
++                    else if (kind == 2)
++                    {
++                        add_policy(ctx, pname, SL_DATA_SZ, (const BYTE *)val,
++                                   (UINT)((wcslen(val) + 1) * sizeof(WCHAR)));
++                    }
++                    else
++                    {
++                        UINT blen = 0;
++                        BYTE *b = base64_decode_w(val, &blen);
++                        if (b) add_policy(ctx, pname, SL_DATA_BINARY, b, blen);
++                        LocalFree(b);
++                    }
++                }
++                free(pname);
++            }
++        }
++    }
++    IXmlReader_Release(reader);
++    IStream_Release(stream);
++    if (!matched_sku)
++    {
++        while (ctx->count > start_count)
++        {
++            ctx->count--;
++            free(ctx->items[ctx->count].name);
++            LocalFree(ctx->items[ctx->count].data);
++        }
++        return FALSE;
++    }
++    return TRUE;
++}
++
++static struct policy_context *load_ppd_for_sku(const SLID *sku)
++{
++    struct policy_context *ctx;
++    HKEY key;
++    DWORD index, len, type, size;
++    WCHAR name[39];
++    BOOL loaded = FALSE;
++
++    if (!(ctx = calloc(1, sizeof(*ctx))))
++        return NULL;
++
++    if (!RegOpenKeyExW(HKEY_LOCAL_MACHINE, SPPC_LICENSES_KEY, 0,
++                       KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key))
++    {
++        for (index = 0; ; index++)
++        {
++            BYTE *buf;
++            len = ARRAY_SIZE(name);
++            if (RegEnumValueW(key, index, name, &len, NULL, &type, NULL, &size) != ERROR_SUCCESS)
++                break;
++            if (type == REG_BINARY && size && size <= 200000)
++            {
++                if (!(buf = LocalAlloc(LMEM_FIXED, size))) continue;
++                len = ARRAY_SIZE(name);
++                if (RegEnumValueW(key, index, name, &len, NULL, &type, buf, &size) == ERROR_SUCCESS &&
++                    blob_contains_ascii(buf, size, "office-"))
++                {
++                    if (parse_ppd_policies(buf, size, sku, ctx))
++                        loaded = TRUE;
++                }
++                LocalFree(buf);
++            }
++        }
++        RegCloseKey(key);
++    }
++
++    if (!loaded || !ctx->count)
++    {
++        free_policy_context(ctx);
++        return NULL;
++    }
++    return ctx;
++}
++
++HRESULT WINAPI SLLoadApplicationPolicies(const SLID *app, const SLID *product, DWORD flags, HSLP *context)
++{
++    SLID sku;
++    struct policy_context *ctx;
++    (void)flags;
++
++    TRACE("(%s,%s,%lx,%p)\n", wine_dbgstr_guid(app), wine_dbgstr_guid(product), flags, context);
++    if (!app || !context)
++        return E_INVALIDARG;
++    *context = NULL;
++
++    if (!find_activated_sku(app, product, &sku, NULL, NULL))
++        return SL_E_RIGHT_NOT_CONSUMED;
++
++    if (!(ctx = load_ppd_for_sku(&sku)))
++        return SL_E_RIGHT_NOT_CONSUMED;
++
++    AcquireSRWLockExclusive(&policy_lock);
++    list_add_tail(&policy_list, &ctx->entry);
++    ReleaseSRWLockExclusive(&policy_lock);
++    *context = ctx;
++    TRACE("Loaded %u policies for activated SKU %s\n", ctx->count, wine_dbgstr_guid(&sku));
++    return S_OK;
++}
++
++HRESULT WINAPI SLGetApplicationPolicy(HSLP context, LPCWSTR name, SLDATATYPE *type, UINT *size, BYTE **value)
++{
++    struct policy_context *ctx;
++    HRESULT hr = SL_E_VALUE_NOT_FOUND;
++
++    TRACE("(%p,%s)\n", context, debugstr_w(name));
++    if (!name || !size || !value)
++        return E_INVALIDARG;
++    *size = 0;
++    *value = NULL;
++    if (!context) return SL_E_VALUE_NOT_FOUND;
++
++    AcquireSRWLockShared(&policy_lock);
++    LIST_FOR_EACH_ENTRY(ctx, &policy_list, struct policy_context, entry)
++    {
++        if (ctx != (struct policy_context *)context) continue;
++        hr = query_policy_from_ctx(ctx, name, type, size, value);
++        break;
++    }
++    ReleaseSRWLockShared(&policy_lock);
++    TRACE("SLGetApplicationPolicy(%s) -> %#lx (size=%u)\n", debugstr_w(name), (long)hr, *size);
++    return hr;
++}
++
++HRESULT WINAPI SLUnloadApplicationPolicies(HSLP context, DWORD flags)
++{
++    struct policy_context *ctx, *found = NULL;
++    (void)flags;
++
++    TRACE("(%p,%lx)\n", context, flags);
++    if (!context) return S_OK;
++
++    AcquireSRWLockExclusive(&policy_lock);
++    LIST_FOR_EACH_ENTRY(ctx, &policy_list, struct policy_context, entry)
++    {
++        if (ctx == (struct policy_context *)context)
++        {
++            list_remove(&ctx->entry);
++            found = ctx;
++            break;
++        }
++    }
++    ReleaseSRWLockExclusive(&policy_lock);
++    if (!found) return E_INVALIDARG;
++    free_policy_context(found);
++    return S_OK;
++}
++
++HRESULT WINAPI SLGetProductSkuInformation(HSLC handle, const SLID *sku, LPCWSTR name,
++                                          SLDATATYPE *type, UINT *size, BYTE **data)
++{
++    struct sku_entry info;
++    WCHAR path[128], buf[256];
++    DWORD dv = 0;
++
++    TRACE("(%p,%s,%s)\n", handle, wine_dbgstr_guid(sku), debugstr_w(name));
++    if (!sppc_valid_context(handle) || !sku || !name || !size || !data)
++        return E_INVALIDARG;
++
++    if (!lookup_sku_in_store(sku, &info, FALSE))
++        return SL_E_PRODUCT_SKU_NOT_INSTALLED;
++
++    if (!wcsicmp(name, L"Name")) return return_sz(info.name, type, size, data);
++    if (!wcsicmp(name, L"Description")) return return_sz(info.description, type, size, data);
++    if (!wcsicmp(name, L"ApplicationId"))
++    {
++        guid_to_lower_str(&info.app_id, buf);
++        return return_sz(buf, type, size, data);
++    }
++    sku_subkey(SPPC_ACTIVATION_KEY, sku, path);
++    if (!wcsicmp(name, L"VLActivationInterval"))
++    {
++        reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, path, L"VLActivationInterval", &dv);
++        return return_dword(dv ? dv : 120, type, size, data);
++    }
++    if (!wcsicmp(name, L"VLRenewalInterval"))
++    {
++        reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, path, L"VLRenewalInterval", &dv);
++        return return_dword(dv ? dv : 10080, type, size, data);
++    }
++    if (!wcsicmp(name, L"KeyManagementServiceName") || !wcsicmp(name, L"KeyManagementServiceMachine"))
++    {
++        if (get_kms_endpoint(sku, buf, &dv))
++            return return_sz(buf, type, size, data);
++    }
++    if (!wcsicmp(name, L"KeyManagementServicePort"))
++    {
++        if (get_kms_endpoint(sku, buf, &dv))
++            return return_dword(dv, type, size, data);
++    }
++    return SL_E_VALUE_NOT_FOUND;
++}
++
++HRESULT WINAPI SLGetServiceInformation(HSLC handle, LPCWSTR name,
++                                       SLDATATYPE *type, UINT *size, BYTE **data)
++{
++    WCHAR buf[256];
++    GUID cmid;
++    DWORD dv = 0;
++
++    TRACE("(%p,%s)\n", handle, debugstr_w(name));
++    if (!sppc_valid_context(handle) || !name || !size || !data)
++        return E_INVALIDARG;
++
++    if (!wcsicmp(name, L"ClientMachineID"))
++    {
++        if (!get_or_create_cmid(&cmid)) return E_FAIL;
++        guid_to_lower_str(&cmid, buf);
++        return return_sz(buf, type, size, data);
++    }
++    if (!wcsicmp(name, L"KeyManagementServiceName") || !wcsicmp(name, L"KeyManagementServiceMachine"))
++    {
++        if (reg_get_sz(HKEY_LOCAL_MACHINE, SPPC_KMS_KEY, L"KeyManagementServiceName", buf, ARRAY_SIZE(buf)) ||
++            reg_get_sz(HKEY_LOCAL_MACHINE, OSPP_KEY, L"KeyManagementServiceName", buf, ARRAY_SIZE(buf)))
++            return return_sz(buf, type, size, data);
++    }
++    if (!wcsicmp(name, L"KeyManagementServicePort"))
++    {
++        if (reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, SPPC_KMS_KEY, L"KeyManagementServicePort", &dv) ||
++            reg_get_dword_or_sz(HKEY_LOCAL_MACHINE, OSPP_KEY, L"KeyManagementServicePort", &dv))
++            return return_dword(dv, type, size, data);
++    }
++    return SL_E_VALUE_NOT_FOUND;
++}
++
++HRESULT WINAPI SLGetPolicyInformation(HSLC handle, LPCWSTR name,
++                                      SLDATATYPE *type, UINT *size, BYTE **data)
++{
++    struct consumed_entry *e;
++    HRESULT hr = SL_E_RIGHT_NOT_CONSUMED;
++
++    TRACE("(%p,%s)\n", handle, debugstr_w(name));
++    if (!sppc_valid_context(handle) || !name || !size || !data)
++        return E_INVALIDARG;
++    *size = 0;
++    *data = NULL;
++
++    AcquireSRWLockShared(&consumed_lock);
++    LIST_FOR_EACH_ENTRY(e, &consumed_list, struct consumed_entry, entry)
++    {
++        if (e->handle == handle && e->ctx)
++        {
++            hr = query_policy_from_ctx(e->ctx, name, type, size, data);
++            break;
++        }
++    }
++    ReleaseSRWLockShared(&consumed_lock);
++    TRACE("SLGetPolicyInformation(%s) -> %#lx (size=%u)\n", debugstr_w(name), (long)hr, *size);
++    return hr;
++}
++
++HRESULT WINAPI SLGetPolicyInformationDWORD(HSLC handle, LPCWSTR name, DWORD *value)
++{
++    SLDATATYPE type = SL_DATA_NONE;
++    UINT size = 0;
++    BYTE *data = NULL;
++    HRESULT hr;
++
++    TRACE("(%p,%s,%p)\n", handle, debugstr_w(name), value);
++    if (!value) return E_INVALIDARG;
++    hr = SLGetPolicyInformation(handle, name, &type, &size, &data);
++    if (SUCCEEDED(hr))
++    {
++        if (type == SL_DATA_DWORD && size == sizeof(DWORD))
++            *value = *(const DWORD *)data;
++        else
++            hr = SL_E_DATATYPE_MISMATCHED;
++        LocalFree(data);
++    }
++    return hr;
++}
++
++HRESULT sppc_get_slid_list_ext(SLIDTYPE query_type, const SLID *query,
++                               SLIDTYPE return_type, UINT *count, SLID **ids)
++{
++    if (query_type == SL_ID_APPLICATION && return_type == SL_ID_PRODUCT_SKU)
++        return list_skus_for_app(query, ids, count);
++    if (query_type == SL_ID_PRODUCT_SKU && return_type == SL_ID_PKEY)
++    {
++        WCHAR path[128], pkey_str[40];
++        SLID id;
++        if (!query) return E_INVALIDARG;
++        sku_subkey(SPPC_KEYS_KEY, query, path);
++        if (!reg_get_sz(HKEY_LOCAL_MACHINE, path, L"PKeyId", pkey_str, ARRAY_SIZE(pkey_str)) ||
++            !parse_guid_any(pkey_str, &id))
++            return SL_E_VALUE_NOT_FOUND;
++        *ids = LocalAlloc(LMEM_FIXED, sizeof(SLID));
++        if (!*ids) return E_OUTOFMEMORY;
++        **ids = id;
++        *count = 1;
++        return S_OK;
++    }
++    return SL_E_NOT_SUPPORTED;
 +}

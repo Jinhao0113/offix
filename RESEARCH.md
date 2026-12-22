@@ -1,8 +1,8 @@
 # 在 Linux 上运行 Office 2024 的可行性与实测
 
-2026-12-22 · Ubuntu 26.04.1 x86-64 · 本机离线实验
+2026-12-23 · Ubuntu 26.04.1 x86-64 · 本机实验（阶段 1–3 离线，阶段 4 含授权校园网 KMS 实测）
 
-**阶段 3 已恢复 Excel 网格、公式结果及 PowerPoint 缩略图显示。** 在 Wine 12.0-rc3 + MSXML 6 SP2 上补齐 `sppc.dll` 许可文件存储及诚实 stub（不伪造许可授权）、新增 `efswrt.dll` WinRT stub、处理 `CoRegisterActivationFilter` 与禁用硬件加速后，Home 2024（`Home2024Retail`）和 LTSC 2024（`ProPlus2024Volume`）均已通过离线安装（`odt_shell_exit=0`、`Main: returned: 0`），且 Word、Excel、PowerPoint 六个组合全部可稳定启动、完成隐私向导并零崩溃打开中文 `.docx` / `.xlsx` / `.pptx`。当前仍处于未激活/只读状态，LTSC 的 `OSPP.VBS /dstatus` 因 Wine WMI 缺少 `SoftwareLicensingProduct` 无法查询密钥。
+**阶段 4 已在 Wine 下打通 LTSC WMI 与真实 KMS v6 激活，并定位了编辑态的加密认证边界。** 在阶段 3 恢复 Excel 网格、公式结果及 PowerPoint 缩略图的基础上，阶段 4 补齐了 `wbemprox` `SoftwareLicensing*`、`wbemdisp` `DISPATCH_METHOD`、`cscript` `IServiceProvider` 以及 `sppc.dll` 的真实 `pkeyconfig-office.xrm-ms` 密钥校验与 KMS v6 握手，使 `OSPP.VBS /dstatus` 对中科大 Office KMS（`222.195.70.164:1688`）返回 `---LICENSED---`（180 天，`count=10`）。但 Office 2024 LTSC 本体（`WINWORD`、`EXCEL`、`POWERPNT`）仍处于只读状态：反汇编证实 `Mso30win32client.dll!SppBridge::EnsureOpenStore` 无条件调用 `AuthenticateStorage`，向 `SLSetAuthenticationData` 发送使用微软硬编码 RSA-2048 公钥加密的 288 字节质询。诚实的 Wine `sppc.dll` 不持有微软 `sppsvc.exe` 私钥，必须返回 `SL_E_NOT_SUPPORTED`（`0xC004F016`），因此在不篡改 Office 二进制的前提下无法在 Wine 下解锁 LTSC 编辑态。
 
 ## 1. 本机测试结果
 
@@ -17,6 +17,7 @@
 | **Wine 12.0-rc3，MSXML 6 SP2 + 补丁 `sppc`/`slc`** | **0（安装完成）** | **0（安装完成）** | `odt_shell_exit=0`，`Main: returned: 0`，`ProductReleaseIds` 与版本匹配 Windows，重启后可查回 18/30 个许可 |
 | **上一组 + `efswrt` + `CoRegisterActivationFilter` + 软件渲染** | **三应用打开中文文档无崩溃** | **三应用打开中文文档无崩溃** | 未激活/只读态；Word/PPT 正常渲染中文内容，Excel 网格与部分重绘区域存在黑块 |
 | **再设置 `RenderTechnology=1`** | **三个应用通过文档回归** | **三个应用通过文档回归** | Excel 单元格和公式栏、PPT 缩略图可见，Word 重绘仍有缺陷 |
+| **阶段 4：KMS v6 激活对照** | 未测 | **Win10 与 Wine `OSPP.VBS` 均 `---LICENSED---`；Wine 应用本体仍只读** | `222.195.70.164:1688` 返回 `count=10`（180 天）；Wine `Mso30win32client.dll` 卡在 `SLSetAuthenticationData` RSA-2048 认证（`0xC004F016`） |
 
 表中安装数字取自 Click-to-Run 的 `Main: returned`。外层 ODT 的 shell 退出状态单独保留。详见[汇总](evidence/wine.txt)、[Home 对照日志](evidence/windows-home.txt)、[LTSC 对照日志](evidence/windows-ltsc.txt)及[阶段 1/2 归档证据](evidence/phase2/)。每个格子代表一次独立实验，未估算成功率。
 
@@ -58,6 +59,42 @@
 
 [回归记录](evidence/phase3/results.txt) 覆盖两版的空启动和文档模式。脚本在私有显示器上按窗口标题和尺寸处理向导，使用 Alt+F4 退出并核对退出码。文档模式用经过人工检查的 Home 截图作为两版共同参考，对指定区域进行二值化，差异像素超过参考前景像素数的 6% 即失败。此项只覆盖固定样例、字体和分辨率下的可见内容。更换环境后需重新检查参考区域。
 
+### 阶段 4：LTSC WMI 兼容、KMS v6 激活与编辑态加密边界
+
+#### Windows 10 对照机 KMS 验证
+在基于 `vm/ltsc.qcow2` 的隔离覆写盘上启用网络并运行 `OSPP.VBS`（原始记录见 [windows-ltsc-kms.txt](evidence/phase4/windows-ltsc-kms.txt)）：
+- **`kms.ustc.edu.cn`（`222.195.70.156:1688`）**：TCP 可达，但返回 `0xC004F074`，事件日志 12288 错误为 `0xC004F042`（`SL_E_VL_KEY_MANAGEMENT_SERVICE_ID_MISMATCH`）。该地址仅托管 Windows KMS，无 Office 2024 CSVLK。
+- **`222.195.70.164:1688`**（仓库 `UstcKms.bat` 中配置的中科大 Office KMS）：成功激活 SKU `8d368fc1-9470-4be2-8d66-90e836cbb051`（GVLK `XJ2XN-FW8RK-P4HMP-DKDBV-GCVGB`）。事件日志 12289 记录 `0x00000000, 0x00000000, 1, 0, 10, 120, 10080`（`count=10 >= 5`），`/dstatus` 输出 `LICENSE STATUS: ---LICENSED---`、`REMAINING GRACE: 180 days (259200 minute(s) before expiring)`。
+
+#### Wine 补齐 WMI、脚本宿主与真实 KMS v6 客户端
+- **`wbemprox.dll`**（[patches/wine-wmi.patch](patches/wine-wmi.patch)）：在 `builtin.c` 中修复 `SoftwareLicensingProduct` 去重（优先保留含 `"channel"` 的描述），补齐 `ClientMachineID` 与 `KeyManagementServiceHostCaching`（`-1` 即 `VARIANT_TRUE`）；在 `sl.c` 实现 `SoftwareLicensingService`（`InstallProductKey`、`RefreshLicenseStatus`、`DisableKeyManagementServiceHostCaching`、`Set/ClearKeyManagementServiceMachine/Port`）与 `SoftwareLicensingProduct`（`Set/ClearKeyManagementServiceMachine/Port`、`Activate`、`UninstallProductKey`）方法，链接 `sppc`。
+- **`wbemdisp.dll`**（[patches/wine-wbemdisp.patch](patches/wine-wbemdisp.patch)）：在 `locator.c` 的 `object_Invoke` 中补齐 `DISPATCH_METHOD` 分发（逆序 `DISPPARAMS` 映射至 `PARAM_IN`），在投影查询 `__PATH` 为 `VT_NULL` 时回退到 `__CLASS.ID='...'`，并将失败 `HRESULT` 直接透传至 VBScript `Err.Number`。
+- **`cscript.exe` / `wscript.exe`**（[patches/wine-wscript.patch](patches/wine-wscript.patch)）：保留 `IServiceProvider` 修复以兼容 MSXML / `slerror.xml`。
+- **`sppc.dll` / `slc.dll`**（[patches/wine-sppc.patch](patches/wine-sppc.patch)，主要在 `kms.c`）：
+  - **密钥校验**：实现 Base-24 PID4/Win8+ `'N'` 密钥解码，对照已安装 `pkeyconfig-office.xrm-ms`（`RefGroupId` + `KeyRange` `Start..End` + `IsValid`）校验并持久化至 `HKLM\Software\Wine\Sppc\Keys\{SkuId}`，未完成 KMS 握手前保持未授权。
+  - **DCE-RPC 5.0 + KMS v6**：从 `-ul.xrm-ms` 的 `vl:policy` 读取 `applicationId`、最小计数（5）、有效期（259200 分钟）与 `kms_id`；实现带 3 字节轮密钥异或（`rk[4*16]^=0x73`、`rk[6*16]^=0x09`、`rk[8*16]^=0xE4`）的 AES-128-CBC 加解密与 `BCrypt` SHA-256 / HMAC-SHA256 校验（版本、CMID、时间戳、`count>=5`、`XoredIVs`、`timeSlot` 容差 `{-1,0,+1}`），校验通过后才写入 `HKLM\Software\Wine\Sppc\Activation\{SkuId}`。
+  - **策略与状态查询**：按 `<title>` 匹配已激活 SKU 从 `-ppd.xrm-ms` 加载全部 81 条策略，实现 `SLLoadApplicationPolicies`、`SLGetApplicationPolicy`（含 `L"*"` `SL_DATA_MULTI_SZ`）、`SLConsumeRight`、`SLGetPolicyInformation`（含 `L"*"`）、`SLGetPolicyInformationDWORD`、`SLGetLicensingStatusInformation`、`SLGetProductSkuInformation`、`SLGetServiceInformation`。
+
+#### Wine `OSPP.VBS` 端到端实测
+在隔离前缀上完成离线负面测试与在线激活（原始记录见 [wine-ltsc-ospp.txt](evidence/phase4/wine-ltsc-ospp.txt)）：
+- 离线负例：安装前 `/dstatus` 输出 `<No installed product keys detected>`；无效密钥返回 `0xC004F050`；有效 GVLK 安装成功；离线 `/act` 返回 `0xC004F074` 并保持 `---UNLICENSED---`。
+- 在线 KMS v6（`222.195.70.164:1688`）：输出 `<Product activation successful>`（`count=10`），`/dstatus` 显示 `LICENSE STATUS: ---LICENSED---`、`REMAINING GRACE: 179 days (259199 minute(s) before expiring)`、`KMS host caching: Enabled`。
+- 网络备注：`bwrap` 沙箱内 `GetAddrInfoW("kms.ustc.edu.cn")` 返回 `11002`（`WSATRY_AGAIN`），直接使用 IP 字面量 `222.195.70.164` 即可正常完成 KMS v6 通信。
+
+#### 编辑态实测与加密边界（`SLSetAuthenticationData`）
+在已完成真实 KMS v6 激活的隔离前缀上运行 `./lab/test-ltsc-edit`，结果见 [wine-ltsc-edit-save.txt](evidence/phase4/wine-ltsc-edit-save.txt) 及截图 [Word](evidence/phase4/wine-ltsc-kms-WINWORD.png) / [Excel](evidence/phase4/wine-ltsc-kms-EXCEL.png) / [PowerPoint](evidence/phase4/wine-ltsc-kms-POWERPNT.png)：三个应用均因“未经授权产品 / 编辑已被禁用”导致 `PASS=False`。
+
+跟踪与反汇编（完整摘录见 [wine-ltsc-auth-gate.txt](evidence/phase4/wine-ltsc-auth-gate.txt)）证实了唯一且不可诚实绕过的根因：
+1. 尽管 `WINWORD` / `EXCEL` / `POWERPNT` 日志显示 `SLLoadApplicationPolicies`（81 条策略）、约 48 次 `SLGetApplicationPolicy("office-*")`、`SLConsumeRight`（`S_OK`）、`SLGetPolicyInformation(L"*")`（6240 字节）和 `SLGetLicensingStatusInformation` 全部成功，后台线程仍调用了 `SLSetAuthenticationData(0x1, 288, ...)` 并收到 `SL_E_NOT_SUPPORTED`（`0xC004F016`）。
+2. Office 2024 LTSC 安装目录中不存在旧版 `osppc.dll` / `osppsvc.exe`，完全依赖 Windows `sppc.dll` / `sppsvc.exe`。
+3. `Mso30win32client.dll!SppBridge::EnsureOpenStore`（`0x1800d8e15..0x1800d8e92`）无条件调用 `vtable[0x130]`（`0x18010c3e0` = `AuthenticateStorage`），记录 `"SppBridge::EnsureOpenStore - AuthenticateStorage returned"` 后直接返回该 `HRESULT`（`0x1800d8ce2`）。
+4. `AuthenticateStorage`（`0x18010c410..0x18010c580`）使用 `PROV_RSA_AES` 生成随机会话密钥（`CALG_AES_256`），导入硬编码于 `0x180d8f3a0` 的 276 字节微软 RSA-2048 `PUBLICKEYBLOB`（`magic=RSA1`, `bitlen=2048`, `pubexp=65537`），导出 288 字节 `SIMPLEBLOB` 并交给 `SLSetAuthenticationData` 进行双向认证。诚实的 Wine 实现不持有微软 `sppsvc.exe` 私钥，亦不应通过补丁或 hook Office 二进制（如 Ohook 类方式）绕过防篡改检查。
+
+#### 阶段 4 回归验证
+- `./lab/build-wine && ./lab/make-patch`：零警告构建，全部 5 个补丁通过 `patch -p1 --dry-run`。
+- `./lab/check-sppc`：`probe matches Windows` 与 `probe32 matches Windows`。
+- `./lab/run-apps {home,ltsc} {apps,docs}`：全部通过（注：`home apps` 首次运行在 `WINWORD` 启动期间遇到一次瞬时 `xwininfo` `BadWindow` 竞态，单独重跑通过）。
+
 ## 3. 可借鉴的项目
 
 以下是各项目公布的结果。本机仅复用了部分配置，未对完整第三方发行版做横评。
@@ -74,10 +111,11 @@
 
 - 两台 Windows 10 对照虚拟机（index 3，19045.2728）与 ODT 16.0.17830.20162 均保持离线纯净快照。配置见 [LTSC](lab/odt/ltsc.xml) 与 [Home](lab/odt/home.xml)。
 - 介质和依赖校验值分别见 [media.sha256](lab/media.sha256) 与 [dependencies.sha256](lab/dependencies.sha256)。
-- 当前测试全部在 `bwrap` 隔离网络、`Xvfb` 与 `llvmpipe` 软件渲染下完成，未测试联网激活、真实 GPU、Wayland、中文输入法或剪贴板。
+- 当前阶段 1–3 在 `bwrap` 隔离网络、`Xvfb` 与 `llvmpipe` 软件渲染下完成；阶段 4 仅在校园网授权范围测试了 LTSC 的 KMS v6 激活，未测试真实 GPU、Wayland、中文输入法或剪贴板。
 
 下一阶段优先级：
-1. **重绘缺陷定位**：对比真实 GPU 下的窗口重绘，优先复现 Word 按 Escape 后页面外围变黑和 PowerPoint 窗口边缘黑条。
-2. **源码化补丁**：获取完整 Wine 12.0-rc3 源码后，将 `combase.dll` 的 `CoRegisterActivationFilter` 与 `services.exe`/`secur32` 启动时序整理为正式源码补丁。
-3. **激活与许可路径**：独立验证 Home 账号登录窗口依赖（WebView/mshtml/mscoree）与 LTSC 的 WMI `SoftwareLicensingProduct` / `SoftwareLicensingService` 缺口。
-4. **文档保真度**：在可用编辑态下对比 Windows 与 Wine 的打开、修改、另存、重新打开、导出 PDF（重点核对分页、字体、Excel 公式 `=B2*C2` / `=SUM(D2:D3)` 与 PPT 布局）。
+1. **Home 2024 在线账号 / vNext 许可路径**：阶段 4 已证实 LTSC 2024 的本地 SPP 激活受制于 `SLSetAuthenticationData` RSA-2048 双向认证；下一步可独立验证 Home 2024 账号登录与云端签发 vNext 令牌路径（WebView/mshtml/mscoree 依赖），确认其是否可绕开本地 `sppsvc.exe` 私钥限制进入编辑态。
+2. **Windows VM + RDP/RemoteApp 集成**：若需近期在不篡改 Office 二进制的前提下获得完整可编辑、高保真的 Office 2024 LTSC，建议基于已验证激活的 Windows 10 对照机接入 WinApps/WinBoat 风格的 RDP/RemoteApp 桌面集成。
+3. **重绘缺陷定位**：对比真实 GPU 下的窗口重绘，优先复现 Word 按 Escape 后页面外围变黑和 PowerPoint 窗口边缘黑条。
+4. **源码化补丁**：获取完整 Wine 12.0-rc3 源码后，将 `combase.dll` 的 `CoRegisterActivationFilter` 与 `services.exe`/`secur32` 启动时序整理为正式源码补丁。
+5. **沙箱 DNS 解析排查**：排查 `bwrap` 内 `GetAddrInfoW("kms.ustc.edu.cn")` 返回 `11002`（`WSATRY_AGAIN`）的原因（目前使用 IP 字面量绕过）。

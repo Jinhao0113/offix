@@ -1,0 +1,187 @@
+check3 
+
+SERVICE_NAME: sppsvc 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 1  STOPPED 
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+WMI ready
+29b4d918-8b78-447b-aa14-8b3b1b3742ae Office 24, Office24ProPlus2024VL_MAK_AE3 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+84e442c0-87a0-49b5-bcd1-b161b0b35e4b Office 24, Office24ProPlus2024VL_MAK_AE2 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+8d368fc1-9470-4be2-8d66-90e836cbb051 Office 24, Office24ProPlus2024VL_KMS_Client_AE edition / Office 24, VOLUME_KMSCLIENT channel status=0 reason=C004F014 hasKey=False
+8fdb1f1e-663f-4f2e-8fdb-7c35aee7d5ea Office 24, Office24ProPlus2024PreviewVL_MAK_AE edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+d77244dc-2b82-4f0a-b8ae-1fca00b7f3e2 Office 24, Office24ProPlus2024VL_MAK_AE1 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+fceda083-1203-402a-8ec4-3d7ed9f3648c Office 24, Office24ProPlus2024PreviewVL_KMS_Client_AE edition / Office 24, VOLUME_KMSCLIENT channel status=0 reason=C004F014 hasKey=False
+SLS=10.0.19041.2728
+office-status 
+---Processing--------------------------
+---------------------------------------
+<No installed product keys detected>
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+testdone 
+===target=== 
+---Processing--------------------------
+---------------------------------------
+Successfully applied setting.
+---------------------------------------
+---Exiting-----------------------------
+===gvlk=== 
+---Processing--------------------------
+---------------------------------------
+<Product key installation successful>
+---------------------------------------
+---Exiting-----------------------------
+===activation=== 
+---Processing--------------------------
+---------------------------------------
+Installed product key detected - attempting to activate the following product:
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+Last 5 characters of installed product key: GCVGB
+ERROR CODE: 0xC004F074
+ERROR DESCRIPTION: The Software Licensing Service reported that the product could not be activated. No Key Management Service (KMS) could be contacted. Please see the Application Event Log for additional information.
+To view the activation event history run: cscript ospp.vbs /dhistorykms
+NOTICE: A KB article has been detected for activation failure: 0xC004F074
+FOR MORE INFORMATION PLEASE VISIT: https://support.microsoft.com/kb/2870357#Error0xC004F074
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+WMI ready
+29b4d918-8b78-447b-aa14-8b3b1b3742ae Office 24, Office24ProPlus2024VL_MAK_AE3 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+84e442c0-87a0-49b5-bcd1-b161b0b35e4b Office 24, Office24ProPlus2024VL_MAK_AE2 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+8d368fc1-9470-4be2-8d66-90e836cbb051 Office 24, Office24ProPlus2024VL_KMS_Client_AE edition / Office 24, VOLUME_KMSCLIENT channel status=2 reason=4004F00C hasKey=True
+8fdb1f1e-663f-4f2e-8fdb-7c35aee7d5ea Office 24, Office24ProPlus2024PreviewVL_MAK_AE edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+d77244dc-2b82-4f0a-b8ae-1fca00b7f3e2 Office 24, Office24ProPlus2024VL_MAK_AE1 edition / Office 24, RETAIL(MAK) channel status=0 reason=C004F014 hasKey=False
+fceda083-1203-402a-8ec4-3d7ed9f3648c Office 24, Office24ProPlus2024PreviewVL_KMS_Client_AE edition / Office 24, VOLUME_KMSCLIENT channel status=0 reason=C004F014 hasKey=False
+SLS=10.0.19041.2728
+===done=== 
+===diag=== 
+
+Windows IP 配置
+
+
+以太网适配器 以太网:
+
+   连接特定的 DNS 后缀 . . . . . . . : 
+   本地站点的 IPv6 地址. . . . . . . : fec0::b185:98fe:631f:53ac%1
+   本地链接 IPv6 地址. . . . . . . . : fe80::bf4c:c6ad:2a6b:9c42%6
+   IPv4 地址 . . . . . . . . . . . . : 10.0.2.15
+   子网掩码  . . . . . . . . . . . . : 255.255.255.0
+   默认网关. . . . . . . . . . . . . : fe80::2%6
+                                       10.0.2.2
+2026/12/22 周二 
+23:36
+===ospp-old-ip=== 
+---Processing--------------------------
+---------------------------------------
+Searching for KMS activation events on machine: OFFICE-LAB
+Event ID: 12288
+
+Coordinated Universal Time Written: 2026/12/22 15:35:57
+ERROR/HOST: 客户端已向密钥管理服务计算机发送了激活请求。信息
+ERROR DESCRIPTION: Run the following: cscript ospp.vbs /ddescr:46ca-be46-
+---------------------------------------
+Coordinated Universal Time Written: 2026/12/22 15:35:57
+ERROR/HOST: 客户端已向密钥管理服务计算机发送了激活请求。信息
+ERROR DESCRIPTION: Run the following: cscript ospp.vbs /ddescr:46ca-be46-
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+===dstatus=== 
+---Processing--------------------------
+---------------------------------------
+PRODUCT ID: 00502-40000-00000-AA722
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+BETA EXPIRATION: 1601/1/1
+LICENSE STATUS:  ---OOB_GRACE--- 
+ERROR CODE: 0x4004F00C
+ERROR DESCRIPTION: The Software Licensing Service reported that the application is running within the valid grace period.
+REMAINING GRACE: 29 days  (43199 minute(s) before expiring)
+Last 5 characters of installed product key: GCVGB
+Activation Type Configuration: ALL
+	DNS auto-discovery: KMS name not available
+	KMS machine registry override defined: kms.ustc.edu.cn:1688
+	Activation Interval: 120 minutes
+	Renewal Interval: 10080 minutes
+	KMS host caching: Enabled
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+===tcp-kms=== 
+
+
+ComputerName     : kms.ustc.edu.cn
+RemoteAddress    : 222.195.70.156
+RemotePort       : 1688
+InterfaceAlias   : 以太网
+SourceAddress    : 10.0.2.15
+TcpTestSucceeded : True
+
+
+
+===tcp-old=== 
+
+
+ComputerName     : 222.195.70.164
+RemoteAddress    : 222.195.70.164
+RemotePort       : 1688
+InterfaceAlias   : 以太网
+SourceAddress    : 10.0.2.15
+TcpTestSucceeded : True
+
+
+
+===diagdone=== 
+===events-kms-ustc=== 
+2026-12-22T23:35:57.2772855+08:00 ID=12288 客户端已向密钥管理服务计算机发送了激活请求。  信息:  0xC004F042, 0x00000000, kms.ustc.edu.cn:1688, 37274f4c-d3c4-46ca-be46-9b7daf766cf4, 2026/12/22 15:35, 1, 2, 43200, 8d368fc1-9470-4be2-8d66-90e836cbb051, 5
+2026-12-22T23:35:57.2304067+08:00 ID=12288 客户端已向密钥管理服务计算机发送了激活请求。  信息:  0xC004F042, 0x00000000, kms.ustc.edu.cn:1688, 37274f4c-d3c4-46ca-be46-9b7daf766cf4, 2026/12/22 15:35, 1, 2, 43200, 8d368fc1-9470-4be2-8d66-90e836cbb051, 5
+===try-164=== 
+---Processing--------------------------
+---------------------------------------
+Successfully applied setting.
+---------------------------------------
+---Exiting-----------------------------
+---Processing--------------------------
+---------------------------------------
+Installed product key detected - attempting to activate the following product:
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+Last 5 characters of installed product key: GCVGB
+<Product activation successful>
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+===events-after-164=== 
+2026-12-22T23:37:40.4188535+08:00 ID=12289 客户端已处理了来自密钥管理服务计算机的激活响应。  信息:  0x00000000, 0x00000000, 1, 0, 10, 120, 10080, 2026/12/22 15:37
+2026-12-22T23:37:40.2870065+08:00 ID=12288 客户端已向密钥管理服务计算机发送了激活请求。  信息:  0x00000000, 0x00000000, 222.195.70.164:1688, 37274f4c-d3c4-46ca-be46-9b7daf766cf4, 2026/12/22 15:37, 1, 2, 43199, 8d368fc1-9470-4be2-8d66-90e836cbb051, 5
+2026-12-22T23:35:57.2772855+08:00 ID=12288 客户端已向密钥管理服务计算机发送了激活请求。  信息:  0xC004F042, 0x00000000, kms.ustc.edu.cn:1688, 37274f4c-d3c4-46ca-be46-9b7daf766cf4, 2026/12/22 15:35, 1, 2, 43200, 8d368fc1-9470-4be2-8d66-90e836cbb051, 5
+2026-12-22T23:35:57.2304067+08:00 ID=12288 客户端已向密钥管理服务计算机发送了激活请求。  信息:  0xC004F042, 0x00000000, kms.ustc.edu.cn:1688, 37274f4c-d3c4-46ca-be46-9b7daf766cf4, 2026/12/22 15:35, 1, 2, 43200, 8d368fc1-9470-4be2-8d66-90e836cbb051, 5
+===dstatus-after-164=== 
+---Processing--------------------------
+---------------------------------------
+PRODUCT ID: 00502-40000-00000-AA722
+SKU ID: 8d368fc1-9470-4be2-8d66-90e836cbb051
+LICENSE NAME: Office 24, Office24ProPlus2024VL_KMS_Client_AE edition
+LICENSE DESCRIPTION: Office 24, VOLUME_KMSCLIENT channel
+BETA EXPIRATION: 1601/1/1
+LICENSE STATUS:  ---LICENSED--- 
+REMAINING GRACE: 180 days  (259200 minute(s) before expiring)
+Last 5 characters of installed product key: GCVGB
+Activation Type Configuration: ALL
+	DNS auto-discovery: KMS name not available
+	KMS machine registry override defined: 222.195.70.164:1688
+	Activation Interval: 120 minutes
+	Renewal Interval: 10080 minutes
+	KMS host caching: Enabled
+---------------------------------------
+---------------------------------------
+---Exiting-----------------------------
+===diag2done=== 

@@ -1,0 +1,291 @@
+# Office 2024 LTSC on Wine: SLSetAuthenticationData / AuthenticateStorage Cryptographic Gate
+
+## 1. Absence of legacy osppc.dll / osppsvc.exe in Office 2024 LTSC
+
+Program Files/Microsoft Office/Office16/OSPP.HTM
+Program Files/Microsoft Office/Office16/OSPP.VBS
+Program Files/Microsoft Office/Office16/OSPPREARM.EXE
+windows/system32/sppc.dll
+windows/syswow64/sppc.dll
+
+(No osppc.dll or osppsvc.exe present; Office 2024 uses Windows sppc.dll / sppsvc.exe.)
+
+
+## 2. WINWORD slc: trace excerpt (genuinely KMS-v6-activated prefix .local/ltsc-kms.ut9FIR)
+
+0424:trace:slc:SLGetWindowsInformationDWORD (L"Microsoft-Windows-Container-License-Mode")
+0424:trace:slc:SLLoadApplicationPolicies ({0ff1ce15-a989-479d-af46-f275c6370663},(null),0,000000A259ADAC78)
+0424:trace:slc:SLLoadApplicationPolicies Loaded 81 policies for activated SKU {8d368fc1-9470-4be2-8d66-90e836cbb051}
+0424:trace:slc:SLGetApplicationPolicy (000000A259AFF3D0,L"office-DC5CCACD-A7AC-4FD3-9F70-9454B5DE5161")
+0424:trace:slc:SLGetApplicationPolicy SLGetApplicationPolicy(L"office-DC5CCACD-A7AC-4FD3-9F70-9454B5DE5161") -> 0 (size=4)
+0424:trace:slc:SLGetApplicationPolicy (000000A259AFF3D0,L"office-AppPrivilege.ProEE-DRM")
+0424:trace:slc:SLGetApplicationPolicy SLGetApplicationPolicy(L"office-AppPrivilege.ProEE-DRM") -> 0 (size=4)
+0424:trace:slc:SLGetApplicationPolicy (000000A259AFF3D0,L"office-AppPrivilege.ProXML")
+0424:trace:slc:SLGetApplicationPolicy SLGetApplicationPolicy(L"office-AppPrivilege.ProXML") -> 0 (size=4)
+0424:trace:slc:SLGetApplicationPolicy (000000A259AFF3D0,L"office-AppPrivilege.VisioDataFeature")
+0424:trace:slc:SLGetApplicationPolicy SLGetApplicationPolicy(L"office-AppPrivilege.VisioDataFeature") -> 0xc004f012 (size=0)
+0424:trace:slc:SLGetApplicationPolicy (000000A259AFF3D0,L"office-AppPrivilege.ProEE-Classify")
+... (89 lines omitted) ...
+0474:fixme:slc:SLSetAuthenticationData (0000000000000001,288,000000A25992F8D0) stub
+0424:trace:slc:SLConsumeRight (0000000000000001,{0ff1ce15-a989-479d-af46-f275c6370663},(null),(null),0000000000000000)
+0424:trace:slc:SLConsumeRight SLConsumeRight granted via activated SKU {8d368fc1-9470-4be2-8d66-90e836cbb051} (81 policies)
+0424:trace:slc:SLGetPolicyInformation (0000000000000001,L"*")
+0424:trace:slc:SLGetPolicyInformation SLGetPolicyInformation(L"*") -> 0 (size=6240)
+0424:trace:slc:SLLoadApplicationPolicies ({0ff1ce15-a989-479d-af46-f275c6370663},(null),0,000000A24A00E228)
+0424:trace:slc:SLLoadApplicationPolicies Loaded 81 policies for activated SKU {8d368fc1-9470-4be2-8d66-90e836cbb051}
+0424:trace:slc:SLGetApplicationPolicy (000000A266036490,L"*")
+0424:trace:slc:SLGetApplicationPolicy SLGetApplicationPolicy(L"*") -> 0 (size=6240)
+0424:trace:slc:SLUnloadApplicationPolicies (000000A266036490,0)
+0424:trace:slc:SLGetLicensingStatusInformation (0000000000000001,(null),(null),(null))
+0424:trace:slc:SLUnloadApplicationPolicies (000000A259AFF3D0,0)
+
+
+## 3. Disassembly: Mso30win32client.dll!SppBridge::EnsureOpenStore (0x1800d8ce0..0x1800d8ea0)
+
+
+.local/ltsc-devel-patched.uxsyGx/prefix/drive_c/Program Files/Microsoft Office/root/vfs/ProgramFilesCommonX64/Microsoft Shared/OFFICE16/Mso30win32client.dll：     文件格式 pei-x86-64
+
+
+Disassembly of section .text:
+
+00000001800d8ce0 <.text+0xd7ce0>:
+   1800d8ce0:	74 6e                	je     0x1800d8d50
+   1800d8ce2:	8b c3                	mov    %ebx,%eax
+   1800d8ce4:	48 8b 4d 27          	mov    0x27(%rbp),%rcx
+   1800d8ce8:	48 33 cc             	xor    %rsp,%rcx
+   1800d8ceb:	e8 40 e2 04 00       	call   0x180126f30
+   1800d8cf0:	4c 8d 9c 24 a0 00 00 	lea    0xa0(%rsp),%r11
+   1800d8cf7:	00 
+   1800d8cf8:	49 8b 5b 38          	mov    0x38(%r11),%rbx
+   1800d8cfc:	49 8b 73 40          	mov    0x40(%r11),%rsi
+   1800d8d00:	49 8b 7b 48          	mov    0x48(%r11),%rdi
+   1800d8d04:	49 8b e3             	mov    %r11,%rsp
+   1800d8d07:	41 5f                	pop    %r15
+   1800d8d09:	41 5e                	pop    %r14
+   1800d8d0b:	41 5d                	pop    %r13
+   1800d8d0d:	41 5c                	pop    %r12
+   1800d8d0f:	5d                   	pop    %rbp
+   1800d8d10:	c3                   	ret
+   1800d8d11:	48 8d 05 28 cc 89 00 	lea    0x89cc28(%rip),%rax        # 0x180975940
+   1800d8d18:	0f 57 c0             	xorps  %xmm0,%xmm0
+   1800d8d1b:	48 89 45 cf          	mov    %rax,-0x31(%rbp)
+   1800d8d1f:	44 8b cb             	mov    %ebx,%r9d
+   1800d8d22:	48 8d 45 cf          	lea    -0x31(%rbp),%rax
+   1800d8d26:	44 8b c6             	mov    %esi,%r8d
+   1800d8d29:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+   1800d8d2e:	41 8b d4             	mov    %r12d,%edx
+   1800d8d31:	48 8d 05 58 ef 89 00 	lea    0x89ef58(%rip),%rax        # 0x180977c90
+   1800d8d38:	41 8b ce             	mov    %r14d,%ecx
+   1800d8d3b:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   1800d8d40:	f3 0f 7f 45 d7       	movdqu %xmm0,-0x29(%rbp)
+   1800d8d45:	ff 15 f5 a8 86 00    	call   *0x86a8f5(%rip)        # 0x180943640
+   1800d8d4b:	e9 71 ff ff ff       	jmp    0x1800d8cc1
+   1800d8d50:	48 8b 07             	mov    (%rdi),%rax
+   1800d8d53:	48 8b d6             	mov    %rsi,%rdx
+   1800d8d56:	48 8b cf             	mov    %rdi,%rcx
+   1800d8d59:	48 8b 00             	mov    (%rax),%rax
+   1800d8d5c:	ff 15 f6 39 8e 00    	call   *0x8e39f6(%rip)        # 0x1809bc758
+   1800d8d62:	4c 8d 35 8f ed 86 00 	lea    0x86ed8f(%rip),%r14        # 0x180947af8
+   1800d8d69:	41 bd 04 00 00 00    	mov    $0x4,%r13d
+   1800d8d6f:	8b d8                	mov    %eax,%ebx
+   1800d8d71:	48 8d 05 c8 2a 8d 00 	lea    0x8d2ac8(%rip),%rax        # 0x1809ab840
+   1800d8d78:	85 db                	test   %ebx,%ebx
+   1800d8d7a:	0f 88 a0 01 00 00    	js     0x1800d8f20
+   1800d8d80:	48 89 45 e7          	mov    %rax,-0x19(%rbp)
+   1800d8d84:	0f 57 c0             	xorps  %xmm0,%xmm0
+   1800d8d87:	48 8d 05 a2 f1 89 00 	lea    0x89f1a2(%rip),%rax        # 0x180977f30
+   1800d8d8e:	4c 89 75 ef          	mov    %r14,-0x11(%rbp)
+   1800d8d92:	48 89 45 c7          	mov    %rax,-0x39(%rbp)
+   1800d8d96:	41 b8 32 00 00 00    	mov    $0x32,%r8d
+   1800d8d9c:	48 8d 45 e7          	lea    -0x19(%rbp),%rax
+   1800d8da0:	89 5d f7             	mov    %ebx,-0x9(%rbp)
+   1800d8da3:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+   1800d8da8:	41 8b d4             	mov    %r12d,%edx
+   1800d8dab:	48 8d 45 c7          	lea    -0x39(%rbp),%rax
+   1800d8daf:	4c 89 7d 0f          	mov    %r15,0xf(%rbp)
+   1800d8db3:	0f 11 45 ff          	movups %xmm0,-0x1(%rbp)
+   1800d8db7:	b9 63 32 5e 01       	mov    $0x15e3263,%ecx
+   1800d8dbc:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   1800d8dc1:	48 c7 45 17 07 00 00 	movq   $0x7,0x17(%rbp)
+   1800d8dc8:	00 
+   1800d8dc9:	66 44 89 7d ff       	mov    %r15w,-0x1(%rbp)
+   1800d8dce:	66 44 89 6d 1f       	mov    %r13w,0x1f(%rbp)
+   1800d8dd3:	e8 18 f5 f6 ff       	call   0x1800482f0
+   1800d8dd8:	48 8d 4d e7          	lea    -0x19(%rbp),%rcx
+   1800d8ddc:	e8 c3 39 fa ff       	call   0x18007c7a4
+   1800d8de1:	e8 1a 14 00 00       	call   0x1800da200
+   1800d8de6:	84 c0                	test   %al,%al
+   1800d8de8:	0f 84 ce 01 00 00    	je     0x1800d8fbc
+   1800d8dee:	81 fb 75 f0 04 c0    	cmp    $0xc004f075,%ebx
+   1800d8df4:	0f 84 c2 01 00 00    	je     0x1800d8fbc
+   1800d8dfa:	85 db                	test   %ebx,%ebx
+   1800d8dfc:	0f 88 fd 01 00 00    	js     0x1800d8fff
+   1800d8e02:	4c 8d 35 37 2a 8d 00 	lea    0x8d2a37(%rip),%r14        # 0x1809ab840
+   1800d8e09:	48 8b 16             	mov    (%rsi),%rdx
+   1800d8e0c:	48 85 d2             	test   %rdx,%rdx
+   1800d8e0f:	0f 84 cd fe ff ff    	je     0x1800d8ce2
+   1800d8e15:	48 8b 07             	mov    (%rdi),%rax
+   1800d8e18:	48 8b cf             	mov    %rdi,%rcx
+   1800d8e1b:	48 8b 80 30 01 00 00 	mov    0x130(%rax),%rax
+   1800d8e22:	ff 15 30 39 8e 00    	call   *0x8e3930(%rip)        # 0x1809bc758
+   1800d8e28:	0f 57 c0             	xorps  %xmm0,%xmm0
+   1800d8e2b:	4c 89 7d 0f          	mov    %r15,0xf(%rbp)
+   1800d8e2f:	8b d8                	mov    %eax,%ebx
+   1800d8e31:	48 c7 45 17 07 00 00 	movq   $0x7,0x17(%rbp)
+   1800d8e38:	00 
+   1800d8e39:	48 8d 05 b8 ec 86 00 	lea    0x86ecb8(%rip),%rax        # 0x180947af8
+   1800d8e40:	89 5d f7             	mov    %ebx,-0x9(%rbp)
+   1800d8e43:	48 89 45 ef          	mov    %rax,-0x11(%rbp)
+   1800d8e47:	41 b8 32 00 00 00    	mov    $0x32,%r8d
+   1800d8e4d:	48 8d 05 a4 f9 89 00 	lea    0x89f9a4(%rip),%rax        # 0x1809787f8
+   1800d8e54:	66 44 89 6d 1f       	mov    %r13w,0x1f(%rbp)
+   1800d8e59:	48 89 45 c7          	mov    %rax,-0x39(%rbp)
+   1800d8e5d:	41 8b d4             	mov    %r12d,%edx
+   1800d8e60:	48 8d 45 e7          	lea    -0x19(%rbp),%rax
+   1800d8e64:	4c 89 75 e7          	mov    %r14,-0x19(%rbp)
+   1800d8e68:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+   1800d8e6d:	b9 82 32 5e 01       	mov    $0x15e3282,%ecx
+   1800d8e72:	48 8d 45 c7          	lea    -0x39(%rbp),%rax
+   1800d8e76:	0f 11 45 ff          	movups %xmm0,-0x1(%rbp)
+   1800d8e7a:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   1800d8e7f:	66 44 89 7d ff       	mov    %r15w,-0x1(%rbp)
+   1800d8e84:	e8 67 f4 f6 ff       	call   0x1800482f0
+   1800d8e89:	48 8d 4d e7          	lea    -0x19(%rbp),%rcx
+   1800d8e8d:	e8 12 39 fa ff       	call   0x18007c7a4
+   1800d8e92:	e9 4b fe ff ff       	jmp    0x1800d8ce2
+   1800d8e97:	48 8b 07             	mov    (%rdi),%rax
+   1800d8e9a:	48 8b d6             	mov    %rsi,%rdx
+   1800d8e9d:	48 8b cf             	mov    %rdi,%rcx
+
+
+## 4. Disassembly: Mso30win32client.dll!AuthenticateStorage (0x18010c3e0..0x18010c590)
+
+
+.local/ltsc-devel-patched.uxsyGx/prefix/drive_c/Program Files/Microsoft Office/root/vfs/ProgramFilesCommonX64/Microsoft Shared/OFFICE16/Mso30win32client.dll：     文件格式 pei-x86-64
+
+
+Disassembly of section .text:
+
+000000018010c3e0 <.text+0x10b3e0>:
+   18010c3e0:	48 83 ec 48          	sub    $0x48,%rsp
+   18010c3e4:	4c 8b ca             	mov    %rdx,%r9
+   18010c3e7:	4c 8b c1             	mov    %rcx,%r8
+   18010c3ea:	48 8d 51 08          	lea    0x8(%rcx),%rdx
+   18010c3ee:	48 8d 4c 24 30       	lea    0x30(%rsp),%rcx
+   18010c3f3:	e8 ec 92 f3 ff       	call   0x1800456e4
+   18010c3f8:	49 8d 48 50          	lea    0x50(%r8),%rcx
+   18010c3fc:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   18010c401:	49 8b d1             	mov    %r9,%rdx
+   18010c404:	e8 07 00 00 00       	call   0x18010c410
+   18010c409:	48 83 c4 48          	add    $0x48,%rsp
+   18010c40d:	c3                   	ret
+   18010c40e:	90                   	nop
+   18010c40f:	90                   	nop
+   18010c410:	48 8b c4             	mov    %rsp,%rax
+   18010c413:	48 89 58 08          	mov    %rbx,0x8(%rax)
+   18010c417:	4c 89 48 20          	mov    %r9,0x20(%rax)
+   18010c41b:	44 89 40 18          	mov    %r8d,0x18(%rax)
+   18010c41f:	55                   	push   %rbp
+   18010c420:	56                   	push   %rsi
+   18010c421:	57                   	push   %rdi
+   18010c422:	41 56                	push   %r14
+   18010c424:	41 57                	push   %r15
+   18010c426:	48 8b ec             	mov    %rsp,%rbp
+   18010c429:	48 83 ec 40          	sub    $0x40,%rsp
+   18010c42d:	4c 8b fa             	mov    %rdx,%r15
+   18010c430:	48 8b f1             	mov    %rcx,%rsi
+   18010c433:	48 83 65 f0 00       	andq   $0x0,-0x10(%rbp)
+   18010c438:	48 83 65 f8 00       	andq   $0x0,-0x8(%rbp)
+   18010c43d:	48 83 65 48 00       	andq   $0x0,0x48(%rbp)
+   18010c442:	33 ff                	xor    %edi,%edi
+   18010c444:	4c 8b 75 50          	mov    0x50(%rbp),%r14
+   18010c448:	49 39 3e             	cmp    %rdi,(%r14)
+   18010c44b:	0f 84 75 01 00 00    	je     0x18010c5c6
+   18010c451:	c7 40 b8 00 00 00 f0 	movl   $0xf0000000,-0x48(%rax)
+   18010c458:	44 8d 4f 18          	lea    0x18(%rdi),%r9d
+   18010c45c:	45 33 c0             	xor    %r8d,%r8d
+   18010c45f:	33 d2                	xor    %edx,%edx
+   18010c461:	48 8d 4d f0          	lea    -0x10(%rbp),%rcx
+   18010c465:	ff 15 6d 9d d4 00    	call   *0xd49d6d(%rip)        # 0x180e561d8
+   18010c46b:	85 c0                	test   %eax,%eax
+   18010c46d:	75 14                	jne    0x18010c483
+   18010c46f:	ff 15 9b 4b 83 00    	call   *0x834b9b(%rip)        # 0x180941010
+   18010c475:	8b c8                	mov    %eax,%ecx
+   18010c477:	e8 4c 72 36 00       	call   0x1804736c8
+   18010c47c:	8b d8                	mov    %eax,%ebx
+   18010c47e:	e9 48 01 00 00       	jmp    0x18010c5cb
+   18010c483:	4c 8d 4d 48          	lea    0x48(%rbp),%r9
+   18010c487:	ba 10 66 00 00       	mov    $0x6610,%edx
+   18010c48c:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+   18010c492:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+   18010c496:	ff 15 14 9d d4 00    	call   *0xd49d14(%rip)        # 0x180e561b0
+   18010c49c:	85 c0                	test   %eax,%eax
+   18010c49e:	74 cf                	je     0x18010c46f
+   18010c4a0:	48 8d 45 f8          	lea    -0x8(%rbp),%rax
+   18010c4a4:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+   18010c4a9:	21 7c 24 20          	and    %edi,0x20(%rsp)
+   18010c4ad:	45 33 c9             	xor    %r9d,%r9d
+   18010c4b0:	41 b8 14 01 00 00    	mov    $0x114,%r8d
+   18010c4b6:	48 8d 15 e3 2e c8 00 	lea    0xc82ee3(%rip),%rdx        # 0x180d8f3a0
+   18010c4bd:	48 8b 4d f0          	mov    -0x10(%rbp),%rcx
+   18010c4c1:	ff 15 f9 9c d4 00    	call   *0xd49cf9(%rip)        # 0x180e561c0
+   18010c4c7:	85 c0                	test   %eax,%eax
+   18010c4c9:	74 a4                	je     0x18010c46f
+   18010c4cb:	21 7d 40             	and    %edi,0x40(%rbp)
+   18010c4ce:	48 8d 45 40          	lea    0x40(%rbp),%rax
+   18010c4d2:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+   18010c4d7:	48 21 7c 24 20       	and    %rdi,0x20(%rsp)
+   18010c4dc:	45 33 c9             	xor    %r9d,%r9d
+   18010c4df:	45 8d 41 01          	lea    0x1(%r9),%r8d
+   18010c4e3:	48 8b 55 f8          	mov    -0x8(%rbp),%rdx
+   18010c4e7:	48 8b 4d 48          	mov    0x48(%rbp),%rcx
+   18010c4eb:	ff 15 df 9c d4 00    	call   *0xd49cdf(%rip)        # 0x180e561d0
+   18010c4f1:	85 c0                	test   %eax,%eax
+   18010c4f3:	0f 84 76 ff ff ff    	je     0x18010c46f
+   18010c4f9:	8b 45 40             	mov    0x40(%rbp),%eax
+   18010c4fc:	8d 58 14             	lea    0x14(%rax),%ebx
+   18010c4ff:	3b d8                	cmp    %eax,%ebx
+   18010c501:	77 0a                	ja     0x18010c50d
+   18010c503:	bb 16 02 07 80       	mov    $0x80070216,%ebx
+   18010c508:	e9 be 00 00 00       	jmp    0x18010c5cb
+   18010c50d:	8b d3                	mov    %ebx,%edx
+   18010c50f:	33 c9                	xor    %ecx,%ecx
+   18010c511:	ff 15 41 50 83 00    	call   *0x835041(%rip)        # 0x180941558
+   18010c517:	48 8b f8             	mov    %rax,%rdi
+   18010c51a:	48 85 c0             	test   %rax,%rax
+   18010c51d:	75 0a                	jne    0x18010c529
+   18010c51f:	bb 0e 00 07 80       	mov    $0x8007000e,%ebx
+   18010c524:	e9 a2 00 00 00       	jmp    0x18010c5cb
+   18010c529:	89 18                	mov    %ebx,(%rax)
+   18010c52b:	c7 40 04 01 00 00 00 	movl   $0x1,0x4(%rax)
+   18010c532:	c7 40 08 00 00 01 00 	movl   $0x10000,0x8(%rax)
+   18010c539:	8b 45 40             	mov    0x40(%rbp),%eax
+   18010c53c:	89 47 0c             	mov    %eax,0xc(%rdi)
+   18010c53f:	48 8d 47 10          	lea    0x10(%rdi),%rax
+   18010c543:	48 8d 4d 40          	lea    0x40(%rbp),%rcx
+   18010c547:	48 89 4c 24 28       	mov    %rcx,0x28(%rsp)
+   18010c54c:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   18010c551:	45 33 c9             	xor    %r9d,%r9d
+   18010c554:	45 8d 41 01          	lea    0x1(%r9),%r8d
+   18010c558:	48 8b 55 f8          	mov    -0x8(%rbp),%rdx
+   18010c55c:	48 8b 4d 48          	mov    0x48(%rbp),%rcx
+   18010c560:	ff 15 6a 9c d4 00    	call   *0xd49c6a(%rip)        # 0x180e561d0
+   18010c566:	85 c0                	test   %eax,%eax
+   18010c568:	0f 84 01 ff ff ff    	je     0x18010c46f
+   18010c56e:	49 8b 06             	mov    (%r14),%rax
+   18010c571:	4c 8b c7             	mov    %rdi,%r8
+   18010c574:	8b d3                	mov    %ebx,%edx
+   18010c576:	49 8b cf             	mov    %r15,%rcx
+   18010c579:	48 8b 80 a8 00 00 00 	mov    0xa8(%rax),%rax
+   18010c580:	ff 15 d2 01 8b 00    	call   *0x8b01d2(%rip)        # 0x1809bc758
+   18010c586:	8b d8                	mov    %eax,%ebx
+   18010c588:	85 c0                	test   %eax,%eax
+   18010c58a:	78 3f                	js     0x18010c5cb
+   18010c58c:	48 8b 4e 08          	mov    0x8(%rsi),%rcx
+
+
+## 5. Embedded PUBLICKEYBLOB header at 0x180d8f3a0 (length 0x114 = 276 bytes)
+
+hex: 06 02 00 00 00 a4 00 00 52 53 41 31 00 08 00 00 01 00 01 00
+
+bType=6 (PUBLICKEYBLOB=6), bVersion=2, aiKeyAlg=0xa400 (CALG_RSA_KEYX=0xa400), magic=b'RSA1', bitlen=2048, pubexp=65537
