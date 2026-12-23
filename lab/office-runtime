@@ -1,0 +1,58 @@
+# Shared host-side helpers for run-apps and home2024. Run from the repository root.
+options=()
+post_options=()
+display=(xvfb-run -s "-screen 0 1280x1024x24" -e /work/xvfb.log)
+gpu_args=(--setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json --setenv LIBGL_ALWAYS_SOFTWARE 1)
+overrides='msxml6,vcruntime140,vcruntime140_1,msvcp140,riched20=n,b;mscoree,mshtml,winemenubuilder.exe='
+debug='err+all,+slc,+eventlog,fixme+efswrt'
+
+copy_installation() {
+  local src=$1 run=$2 dll pair arch sysdir
+  grep -q "^odt_shell_exit=0$" "$src/test.log" || { echo "installation incomplete: $src" >&2; exit 1; }
+  for dll in x86_64-windows/{slc,sppc,efswrt,wbemprox,wbemdisp,combase}.dll i386-windows/{slc,sppc,efswrt,wbemprox,wbemdisp}.dll x86_64-windows/cscript.exe; do
+    [[ -f ".local/build/$dll" ]] || { echo "missing .local/build/$dll — run ./lab/build-wine first" >&2; exit 1; }
+  done
+
+  cp -a --reflink=auto "$src/prefix" "$run/"
+  # Prevent auto-start during wineboot, before SamSs can be started explicitly.
+  sed -i '/^\[System\\\\ControlSet001\\\\Services\\\\ClickToRunSvc\]/,/^$/s/^"Start"=dword:00000002$/"Start"=dword:00000003/' "$run/prefix/system.reg"
+  if ! sed -n '/^\[System\\\\ControlSet001\\\\Services\\\\ClickToRunSvc\]/,/^$/p' "$run/prefix/system.reg" | grep -Fx '"Start"=dword:00000003' >/dev/null; then
+    echo "ClickToRunSvc was not configured for manual start" >&2
+    exit 1
+  fi
+  for pair in x86_64:system32 i386:syswow64; do
+    arch=${pair%:*}; sysdir=${pair#*:}
+    cp --remove-destination ".local/build/$arch-windows"/{slc,sppc,efswrt}.dll "$run/prefix/drive_c/windows/$sysdir/"
+  done
+  cp --remove-destination ".local/build/x86_64-windows/combase.dll" "$run/prefix/drive_c/windows/system32/"
+}
+
+copy_fixtures() {
+  local run=$1 doc
+  for doc in test.docx test.xlsx test.pptx; do
+    [[ -f "lab/fixtures/$doc" ]] || { echo "missing lab/fixtures/$doc" >&2; exit 1; }
+    cp "lab/fixtures/$doc" "$run/"
+  done
+}
+
+office_sandbox() {
+  local run=$1 dll
+  shift
+  local extra=(--ro-bind "$PWD/.local/build/x86_64-windows/cscript.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/cscript.exe")
+  for dll in {x86_64,i386}-windows/{slc,sppc,wbemprox,wbemdisp} x86_64-windows/combase; do
+    extra+=(--ro-bind "$PWD/.local/build/$dll.dll" "/tools/opt/wine-devel/lib/wine/$dll.dll")
+  done
+
+  bwrap --unshare-all --die-with-parent --new-session --clearenv \
+    --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin \
+    --ro-bind /etc /etc --ro-bind /sys/devices/system/cpu /sys/devices/system/cpu --proc /proc --dev /dev \
+    --tmpfs /tmp --tmpfs /dev/shm --dir /tmp/.X11-unix "${gpu_args[@]}" --dir /var --ro-bind "$PWD/.local/tools" /tools \
+    --ro-bind "$PWD/.local/build" /build --ro-bind "$PWD/lab" /lab \
+    --ro-bind "$PWD/evidence/phase3" /references \
+    "${extra[@]}" "${options[@]}" --bind "$run" /work "${post_options[@]}" --chdir /work --setenv PATH /tools/opt/wine-devel/bin:/tools/usr/bin:/usr/bin \
+    --setenv HOME /work --setenv USER lab --setenv LANG zh_CN.UTF-8 --setenv LC_ALL zh_CN.UTF-8 \
+    --setenv WINEPREFIX /work/prefix \
+    --setenv WINEDLLPATH /build/x86_64-windows:/build/i386-windows \
+    --setenv WINEDLLOVERRIDES "$overrides" --setenv WINEDEBUG "$debug" \
+    "${display[@]}" bash /lab/office-start "$@"
+}

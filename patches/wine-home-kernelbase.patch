@@ -1,0 +1,48 @@
+--- a/dlls/kernelbase/kernelbase.rc
++++ b/dlls/kernelbase/kernelbase.rc
+@@ -44,3 +44,11 @@
+     LGRPID_GEORGIAN "Georgian"
+     LGRPID_ARMENIAN "Armenian"
+ }
++
++#define WINE_FILEDESCRIPTION_STR "Wine kernelbase DLL"
++#define WINE_FILENAME_STR "kernelbase.dll"
++
++/* Match kernel32.dll Windows 10 Version 2009 file version for WebView2. */
++#define WINE_FILEVERSION 10,0,19045,5796
++
++#include "wine/wine_common_ver.rc"
+--- a/dlls/kernelbase/loader.c
++++ b/dlls/kernelbase/loader.c
+@@ -72,6 +72,15 @@ FARPROC WINAPI get_proc_address( HMODULE module, LPCSTR function )
+ 
+     if ((ULONG_PTR)function >> 16)
+     {
++        /* Wine does not implement QUEUE_USER_APC_FLAGS_SPECIAL_USER_APC (0x1);
++         * hiding QueueUserAPC2 avoids Office Help aborting with 0xe0000002. */
++        if (!strcmp( function, "QueueUserAPC2" )
++                && (module == GetModuleHandleW( L"kernelbase.dll" )
++                    || module == GetModuleHandleW( L"kernel32.dll" )))
++        {
++            SetLastError( ERROR_PROC_NOT_FOUND );
++            return NULL;
++        }
+         RtlInitAnsiString( &str, function );
+         if (!set_ntstatus( LdrGetProcedureAddress( module, &str, 0, (void**)&proc ))) return NULL;
+     }
+--- a/dlls/kernelbase/process.c
++++ b/dlls/kernelbase/process.c
+@@ -1758,6 +1758,13 @@ BOOL WINAPI DECLSPEC_HOTPATCH SetEnvironmentVariableW( LPCWSTR name, LPCWSTR val
+         return FALSE;
+     }
+ 
++    /* Wine's dcomp.dll stubs DCompositionCreateDevice2 with E_NOTIMPL.
++     * Ignore Office's request to force Window-to-Visual DirectComposition
++     * hosting so WebView2 falls back to standard windowed HWND hosting. */
++    if (value && !wcsicmp( name, L"COREWEBVIEW2_FORCED_HOSTING_MODE" )
++            && !wcsicmp( value, L"COREWEBVIEW2_HOSTING_MODE_WINDOW_TO_VISUAL" ))
++        return TRUE;
++
+     RtlInitUnicodeString( &us_name, name );
+     if (value)
+     {

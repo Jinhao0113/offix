@@ -1,0 +1,8 @@
+wine-12.0-rc3
+home-devel-patched.Rpl0ac
+odt_shell_exit=0
+ProductReleaseIds    REG_SZ    Home2024Retail
+Main: returned: 0
+WINWORD present
+EXCEL present
+POWERPNT present

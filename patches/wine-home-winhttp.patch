@@ -1,0 +1,477 @@
+--- a/dlls/winhttp/session.c
++++ b/dlls/winhttp/session.c
+@@ -383,6 +383,11 @@
+     }
+ 
+     default:
++        if (option >= 128 || option == WINHTTP_OPTION_AUTOLOGON_POLICY)
++        {
++            FIXME( "unimplemented option %lu (accepted)\n", option );
++            return TRUE;
++        }
+         FIXME( "unimplemented option %lu\n", option );
+         SetLastError( ERROR_WINHTTP_INVALID_OPTION );
+         return FALSE;
+@@ -1441,6 +1446,11 @@
+         return TRUE;
+     }
+     default:
++        if (option >= 128 || option == WINHTTP_OPTION_AUTOLOGON_POLICY)
++        {
++            FIXME( "unimplemented option %lu (accepted)\n", option );
++            return TRUE;
++        }
+         FIXME( "unimplemented option %lu\n", option );
+         SetLastError( ERROR_WINHTTP_INVALID_OPTION );
+         return FALSE;
+@@ -1706,6 +1716,11 @@
+     }
+     default:
+         if (hdr->vtbl->set_option) ret = hdr->vtbl->set_option( hdr, option, buffer, buflen );
++        else if (option >= 128 || option == WINHTTP_OPTION_AUTOLOGON_POLICY)
++        {
++            FIXME( "unimplemented option %lu (accepted)\n", option );
++            return TRUE;
++        }
+         else
+         {
+             FIXME( "unimplemented option %lu\n", option );
+--- a/dlls/winhttp/request.c
++++ b/dlls/winhttp/request.c
+@@ -2430,6 +2430,388 @@
+     return ERROR_SUCCESS;
+ }
+ 
++
++static BOOL winhttp_dump_target( const struct request *request )
++{
++    static int enabled = -1;
++    if (enabled < 0)
++    {
++        char buf[8];
++        DWORD len = GetEnvironmentVariableA( "HOME2024_WINHTTP_DUMP", buf, sizeof(buf) );
++        enabled = (len > 0 && buf[0] == '1') ? 1 : 0;
++    }
++    if (!enabled || !request || !request->connect || !request->connect->hostname) return FALSE;
++    return !wcsicmp( request->connect->hostname, L"d.docs.live.net" );
++}
++
++static const char *dump_find_mem( const char *hay, DWORD hlen, const char *needle, DWORD nlen )
++{
++    DWORD i;
++    if (!nlen || hlen < nlen) return NULL;
++    for (i = 0; i <= hlen - nlen; i++)
++    {
++        if (!memcmp( hay + i, needle, nlen )) return hay + i;
++    }
++    return NULL;
++}
++
++static const char *dump_find_memi( const char *hay, DWORD hlen, const char *needle, DWORD nlen )
++{
++    DWORD i;
++    if (!nlen || hlen < nlen) return NULL;
++    for (i = 0; i <= hlen - nlen; i++)
++    {
++        if (!_strnicmp( hay + i, needle, nlen )) return hay + i;
++    }
++    return NULL;
++}
++
++static void dump_line_chunked( const char *prefix, const char *data, DWORD len )
++{
++    DWORD off = 0;
++    if (!len)
++    {
++        MESSAGE( "[WINHTTP_DUMP] %s\n", prefix );
++        return;
++    }
++    while (off < len)
++    {
++        DWORD chunk = min( len - off, 350u );
++        MESSAGE( "[WINHTTP_DUMP] %s%.*s\n", prefix, (int)chunk, data + off );
++        off += chunk;
++    }
++}
++
++static BOOL dump_is_sensitive_header( const char *name, DWORD nlen )
++{
++    return (nlen == 13 && !_strnicmp( name, "Authorization", 13 )) ||
++           (nlen == 6 && !_strnicmp( name, "Cookie", 6 )) ||
++           (nlen == 19 && !_strnicmp( name, "Proxy-Authorization", 19 ));
++}
++
++static void dump_wire_request( const struct request *request, const char *wire_req, DWORD len )
++{
++    DWORD i, ctrl = 0, nonascii = 0, pos = 0;
++    BOOL ends_crlfcrlf = (len >= 4 && !memcmp( wire_req + len - 4, "\r\n\r\n", 4 ));
++    BOOL first_line = TRUE;
++
++    for (i = 0; i < len; i++)
++    {
++        unsigned char c = (unsigned char)wire_req[i];
++        if (c < 0x20 && c != '\r' && c != '\n') ctrl++;
++        else if (c >= 0x80) nonascii++;
++    }
++
++    MESSAGE( "[WINHTTP_DUMP] REQ host=d.docs.live.net len=%lu ctrl=%lu nonascii=%lu ends_crlfcrlf=%u conn=%p\n",
++             len, ctrl, nonascii, ends_crlfcrlf ? 1u : 0u, request->netconn );
++
++    while (pos < len)
++    {
++        DWORD end = pos, line_len;
++        while (end < len && wire_req[end] != '\r' && wire_req[end] != '\n') end++;
++        line_len = end - pos;
++
++        if (first_line)
++        {
++            const char *line = wire_req + pos;
++            const char *sp1 = memchr( line, ' ', line_len );
++            const char *sp2 = NULL;
++            first_line = FALSE;
++            if (sp1)
++            {
++                DWORD p = line_len;
++                while (p > (DWORD)(sp1 - line) && line[p - 1] != ' ') p--;
++                if (p > (DWORD)(sp1 - line) + 1) sp2 = line + p - 1;
++            }
++            if (sp1 && sp2 && sp2 > sp1)
++            {
++                DWORD vlen = (DWORD)(sp1 - line);
++                const char *path = sp1 + 1;
++                DWORD plen = (DWORD)(sp2 - path);
++                const char *ver = sp2 + 1;
++                DWORD verlen = (DWORD)((line + line_len) - ver);
++                BOOL has_pct25 = dump_find_mem( path, plen, "%25", 3 ) != NULL;
++                const char *vti = dump_find_memi( path, plen, "/_vti_bin/", 10 );
++                const char *suffix = "<REDACTED_PATH>";
++                DWORD slen = 15;
++                char safe_suffix[201];
++                if (vti)
++                {
++                    DWORD j, raw_slen = (DWORD)((path + plen) - vti);
++                    if (raw_slen > 200) raw_slen = 200;
++                    for (j = 0; j < raw_slen; j++)
++                    {
++                        unsigned char ch = (unsigned char)vti[j];
++                        safe_suffix[j] = (ch >= 0x20 && ch < 0x7f) ? (char)ch : '?';
++                    }
++                    safe_suffix[raw_slen] = 0;
++                    suffix = safe_suffix;
++                    slen = raw_slen;
++                }
++                MESSAGE( "[WINHTTP_DUMP]   LINE0 verb=%.*s path_len=%lu has_pct25=%u suffix=%.*s ver=%.*s\n",
++                         (int)min( vlen, 32u ), line, plen, has_pct25 ? 1u : 0u,
++                         (int)slen, suffix, (int)min( verlen, 32u ), ver );
++            }
++            else
++            {
++                MESSAGE( "[WINHTTP_DUMP]   LINE0 <UNPARSEABLE len=%lu>\n", line_len );
++            }
++        }
++        else if (line_len > 0)
++        {
++            const char *line = wire_req + pos;
++            const char *colon = memchr( line, ':', line_len );
++            if (colon && dump_is_sensitive_header( line, (DWORD)(colon - line) ))
++            {
++                DWORD nlen = (DWORD)(colon - line);
++                const char *val = colon + 1;
++                DWORD vlen = (DWORD)((line + line_len) - val);
++                DWORD hctrl = 0, hnonascii = 0, j, pfx_len = 0, tail_len = 0;
++                char pfx[28], tail[4];
++
++                while (vlen && *val == ' ') { val++; vlen--; }
++                for (j = 0; j < vlen; j++)
++                {
++                    unsigned char ch = (unsigned char)val[j];
++                    if (ch < 0x20) hctrl++;
++                    else if (ch >= 0x80) hnonascii++;
++                }
++
++                if (vlen >= 20 && !_strnicmp( val, "Passport1.4 from-PP=", 20 ))
++                {
++                    memcpy( pfx, "Passport1.4 from-PP=", 20 );
++                    pfx_len = 20;
++                }
++                else if (vlen >= 7 && !_strnicmp( val, "Bearer ", 7 ))
++                {
++                    memcpy( pfx, "Bearer ", 7 );
++                    pfx_len = 7;
++                }
++                else
++                {
++                    DWORD maxp = min( vlen, 16u );
++                    for (j = 0; j < maxp; j++)
++                    {
++                        char ch = val[j];
++                        if (ch == '\'' || ch == '"' || ch == '=' || ch == ';' || ch == ' ') break;
++                        pfx[pfx_len++] = ((unsigned char)ch >= 0x20 && (unsigned char)ch < 0x7f) ? ch : '?';
++                    }
++                    if (j < maxp && (val[j] == '=' || val[j] == ' '))
++                        pfx[pfx_len++] = val[j];
++                }
++                pfx[pfx_len] = 0;
++
++                if (vlen >= 1)
++                {
++                    DWORD start = (vlen >= 2) ? vlen - 2 : 0;
++                    for (j = start; j < vlen && tail_len < 2; j++)
++                    {
++                        unsigned char ch = (unsigned char)val[j];
++                        if (ch == '\'' || ch == '"' || ch == ';' || ch == '=') tail[tail_len++] = (char)ch;
++                        else if (ch < 0x20 || ch >= 0x7f) tail[tail_len++] = '?';
++                        else tail[tail_len++] = 'X';
++                    }
++                }
++                tail[tail_len] = 0;
++
++                MESSAGE( "[WINHTTP_DUMP]   HDR %.*s: <REDACTED len=%lu ctrl=%lu nonascii=%lu prefix=\"%s\" tail=\"%s\">\n",
++                         (int)nlen, line, vlen, hctrl, hnonascii, pfx, tail );
++            }
++            else
++            {
++                char *safe = malloc( line_len + 1 );
++                if (safe)
++                {
++                    DWORD j;
++                    for (j = 0; j < line_len; j++)
++                    {
++                        unsigned char ch = (unsigned char)line[j];
++                        safe[j] = (ch >= 0x20 && ch < 0x7f) ? (char)ch : ((ch < 0x20) ? '.' : '?');
++                    }
++                    safe[line_len] = 0;
++                    dump_line_chunked( "  HDR ", safe, line_len );
++                    free( safe );
++                }
++            }
++        }
++
++        pos = end;
++        if (pos < len && wire_req[pos] == '\r') pos++;
++        if (pos < len && wire_req[pos] == '\n') pos++;
++    }
++}
++
++static BOOL dump_is_delim( unsigned char c )
++{
++    return c == ' ' || c == '\t' || c == '\r' || c == '\n' ||
++           c == '"' || c == '\'' || c == '<' || c == '>';
++}
++
++static void dump_sanitized_payload( const char *tag, const void *buf, DWORD len, DWORD extra, DWORD ret )
++{
++    const unsigned char *bytes = buf;
++    DWORD i, nul = 0, nonascii = 0, cap, out_cap, out_len = 0;
++    char *out;
++
++    for (i = 0; i < len; i++)
++    {
++        if (bytes[i] == 0) nul++;
++        else if (bytes[i] >= 0x80) nonascii++;
++    }
++
++    MESSAGE( "[WINHTTP_DUMP] %s len=%lu extra=%lu ret=%lu nul=%lu nonascii=%lu\n",
++             tag, len, extra, ret, nul, nonascii );
++
++    if (!len) return;
++    cap = min( len, 4096u );
++    out_cap = cap * 4 + 64;
++    if (!(out = malloc( out_cap ))) return;
++
++    i = 0;
++    while (i < cap && out_len + 32 < out_cap)
++    {
++        if (cap - i >= 16 && !_strnicmp( (const char *)bytes + i, "d.docs.live.net/", 16 ))
++        {
++            const char *rep = "d.docs.live.net/<REDACTED>";
++            DWORD rlen = 26, j = i + 16;
++            memcpy( out + out_len, rep, rlen );
++            out_len += rlen;
++            while (j < cap && !dump_is_delim( bytes[j] ))
++            {
++                if (cap - j >= 10 && !_strnicmp( (const char *)bytes + j, "/_vti_bin/", 10 ))
++                    break;
++                j++;
++            }
++            i = j;
++            continue;
++        }
++        if (cap - i >= 8 && !_strnicmp( (const char *)bytes + i, "from-PP=", 8 ))
++        {
++            const char *rep = "from-PP=<REDACTED>";
++            DWORD rlen = 18, j = i + 8;
++            memcpy( out + out_len, rep, rlen );
++            out_len += rlen;
++            if (j < cap && (bytes[j] == '\'' || bytes[j] == '"'))
++            {
++                unsigned char q = bytes[j++];
++                while (j < cap && bytes[j] != q) j++;
++                if (j < cap) j++;
++            }
++            else
++            {
++                while (j < cap && !dump_is_delim( bytes[j] ) && bytes[j] != ';') j++;
++            }
++            i = j;
++            continue;
++        }
++        if (cap - i >= 7 && !_strnicmp( (const char *)bytes + i, "Bearer ", 7 ))
++        {
++            const char *rep = "Bearer <REDACTED>";
++            DWORD rlen = 17, j = i + 7;
++            memcpy( out + out_len, rep, rlen );
++            out_len += rlen;
++            while (j < cap && !dump_is_delim( bytes[j] ) && bytes[j] != ';') j++;
++            i = j;
++            continue;
++        }
++        if (!dump_is_delim( bytes[i] ))
++        {
++            DWORD j = i;
++            BOOL has_at = FALSE;
++            while (j < cap && !dump_is_delim( bytes[j] ))
++            {
++                if (bytes[j] == '@') has_at = TRUE;
++                j++;
++            }
++            if (has_at)
++            {
++                memcpy( out + out_len, "<EMAIL>", 7 );
++                out_len += 7;
++                i = j;
++                continue;
++            }
++        }
++
++        if (bytes[i] == '\r')
++        {
++            memcpy( out + out_len, "<CR>", 4 );
++            out_len += 4;
++        }
++        else if (bytes[i] == '\n' || bytes[i] == '\t')
++        {
++            out[out_len++] = (char)bytes[i];
++        }
++        else if (bytes[i] < 0x20)
++        {
++            out[out_len++] = '.';
++        }
++        else if (bytes[i] >= 0x80)
++        {
++            out[out_len++] = '?';
++        }
++        else
++        {
++            out[out_len++] = (char)bytes[i];
++        }
++        i++;
++    }
++    if (len > cap)
++        MESSAGE( "[WINHTTP_DUMP]   (truncated to %lu of %lu bytes)\n", cap, len );
++
++    i = 0;
++    while (i < out_len)
++    {
++        DWORD end = i;
++        while (end < out_len && out[end] != '\n') end++;
++        dump_line_chunked( "  | ", out + i, end - i );
++        i = (end < out_len) ? end + 1 : end;
++    }
++    free( out );
++}
++
++static void dump_reply_headers( const struct request *request, const WCHAR *status_code, const WCHAR *raw_headers )
++{
++    DWORD total = wcslen( raw_headers ), pos = 0;
++    MESSAGE( "[WINHTTP_DUMP] REPLY status=%s raw_len=%lu\n", debugstr_w( status_code ), total );
++
++    while (pos < total)
++    {
++        DWORD end = pos, line_len;
++        while (end < total && raw_headers[end] != '\r' && raw_headers[end] != '\n') end++;
++        line_len = end - pos;
++
++        if (line_len > 0)
++        {
++            const WCHAR *line = raw_headers + pos;
++            if (line_len >= 11 && !_wcsnicmp( line, L"Set-Cookie:", 11 ))
++            {
++                DWORD vlen = line_len - 11;
++                MESSAGE( "[WINHTTP_DUMP]   RHDR Set-Cookie: <REDACTED len=%lu>\n", vlen );
++            }
++            else
++            {
++                char *safe = malloc( line_len + 1 );
++                if (safe)
++                {
++                    DWORD j;
++                    for (j = 0; j < line_len; j++)
++                    {
++                        WCHAR ch = line[j];
++                        safe[j] = (ch >= 0x20 && ch < 0x7f) ? (char)ch : ((ch < 0x20) ? '.' : '?');
++                    }
++                    safe[line_len] = 0;
++                    dump_line_chunked( "  RHDR ", safe, line_len );
++                    free( safe );
++                }
++            }
++        }
++
++        pos = end;
++        if (pos < total && raw_headers[pos] == '\r') pos++;
++        if (pos < total && raw_headers[pos] == '\n') pos++;
++    }
++}
++
+ static DWORD send_request( struct request *request, const WCHAR *headers, DWORD headers_len, void *optional,
+                            DWORD optional_len, DWORD total_len, DWORD_PTR context, BOOL async )
+ {
+@@ -2526,6 +2908,7 @@
+         goto end;
+     }
+     TRACE("full request: %s\n", debugstr_a(wire_req));
++    if (winhttp_dump_target( request )) dump_wire_request( request, wire_req, len );
+ 
+     request->state = REQUEST_STATE_SENDING_REQUEST;
+     send_callback( &request->hdr, WINHTTP_CALLBACK_STATUS_SENDING_REQUEST, NULL, 0 );
+@@ -2536,7 +2919,9 @@
+ 
+     if (optional_len)
+     {
+-        if ((ret = netconn_send( request->netconn, optional, optional_len, &bytes_sent, NULL ))) goto end;
++        ret = netconn_send( request->netconn, optional, optional_len, &bytes_sent, NULL );
++        if (winhttp_dump_target( request )) dump_sanitized_payload( "SEND_OPT", optional, optional_len, bytes_sent, ret );
++        if (ret) goto end;
+         request->optional = optional;
+         request->optional_len = optional_len;
+         len += optional_len;
+@@ -3027,6 +3412,7 @@
+     }
+ 
+     TRACE("raw headers: %s\n", debugstr_w(raw_headers));
++    if (winhttp_dump_target( request )) dump_reply_headers( request, status_code, raw_headers );
+     return ret;
+ }
+ 
+@@ -3516,6 +3902,12 @@
+     }
+ 
+     TRACE( "%lu bytes read\n", bytes_read );
++    if (winhttp_dump_target( request ) && bytes_read)
++    {
++        DWORD status = 0, qsize = sizeof(status);
++        if (!query_headers( request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, NULL, &status, &qsize, NULL ) && status >= 400)
++            dump_sanitized_payload( "REPLY_ERR_BODY", buffer, min( bytes_read, 1024u ), status, ret );
++    }
+     if (end_of_data_stream( request )) finished_reading( request );
+     if (async)
+     {
+@@ -3632,6 +4024,7 @@
+     int num_bytes;
+ 
+     ret = netconn_send( request->netconn, buffer, to_write, &num_bytes, NULL );
++    if (winhttp_dump_target( request )) dump_sanitized_payload( "WRITE_DATA", buffer, to_write, num_bytes, ret );
+ 
+     if (async)
+     {

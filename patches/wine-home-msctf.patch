@@ -1,0 +1,328 @@
+diff -ruN ms_orig/dlls/msctf/context.c ms_work/dlls/msctf/context.c
+--- a/dlls/msctf/context.c	2026-12-23 17:12:54.313350490 +0800
++++ b/dlls/msctf/context.c	2026-12-23 21:50:38.770380232 +0800
+@@ -37,6 +37,9 @@
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(msctf);
+ 
++#define NtUserCallTwoParam_SetIMECompositionRect 6
++ULONG_PTR WINAPI NtUserCallTwoParam(ULONG_PTR arg1, ULONG_PTR arg2, ULONG code);
++
+ typedef struct tagContext {
+     ITfContext ITfContext_iface;
+     ITfSource ITfSource_iface;
+@@ -61,6 +64,15 @@
+     ITfDocumentMgr *manager;
+ 
+     ITextStoreACP2  *pITextStoreACP;
++    BOOL has_getwnd;
++    BOOL pending_ime_pos;
++    BOOL updating_ime_pos;
++    struct list ime_timer_entry;
++    UINT_PTR ime_timer_id;
++    HWND last_ime_hwnd;
++    LONG last_ime_x, last_ime_y;
++    BOOL has_last_ime_pos;
++    BOOL ime_timer_linked;
+     ITfContextOwnerCompositionSink *pITfContextOwnerCompositionSink;
+ 
+     ITfEditSession* currentEditSession;
+@@ -114,11 +126,15 @@
+     return CONTAINING_RECORD(iface, Context, ITextStoreACPServices_iface);
+ }
+ 
++static void cancel_ime_pos_timer(Context *This);
++
+ static void Context_Destructor(Context *This)
+ {
+     EditCookie *cookie;
+     TRACE("destroying %p\n", This);
+ 
++    cancel_ime_pos_timer(This);
++
+     if (This->pITextStoreACP)
+         ITextStoreACP2_Release(This->pITextStoreACP);
+ 
+@@ -826,18 +842,223 @@
+  * ITextStoreACPSink functions
+  *****************************************************/
+ 
++static INIT_ONCE ime_timer_cs_once = INIT_ONCE_STATIC_INIT;
++static CRITICAL_SECTION ime_timer_cs;
++static struct list ime_timer_list = LIST_INIT(ime_timer_list);
++
++static BOOL CALLBACK init_ime_timer_cs(PINIT_ONCE once, PVOID param, PVOID *ctx)
++{
++    (void)once;
++    (void)param;
++    (void)ctx;
++    InitializeCriticalSection(&ime_timer_cs);
++    return TRUE;
++}
++
++static void ensure_ime_timer_cs(void)
++{
++    InitOnceExecuteOnce(&ime_timer_cs_once, init_ime_timer_cs, NULL, NULL);
++}
++
++static void apply_ime_pos(Context *This, HWND hwnd, const RECT *comp)
++{
++    if (This->has_last_ime_pos && This->last_ime_hwnd == hwnd &&
++        This->last_ime_x == comp->left && This->last_ime_y == comp->top)
++        return;
++
++    This->last_ime_hwnd = hwnd;
++    This->last_ime_x = comp->left;
++    This->last_ime_y = comp->top;
++    This->has_last_ime_pos = TRUE;
++
++    TRACE("hwnd %p -> spot (%ld, %ld)\n", hwnd, comp->left, comp->top);
++    NtUserCallTwoParam((ULONG_PTR)hwnd, (ULONG_PTR)comp, NtUserCallTwoParam_SetIMECompositionRect);
++}
++
++static void update_ime_pos_from_caret(Context *This)
++{
++    GUITHREADINFO gti;
++
++    gti.cbSize = sizeof(gti);
++    if (!GetGUIThreadInfo(GetCurrentThreadId(), &gti))
++        return;
++    if (!gti.hwndCaret || !IsWindow(gti.hwndCaret))
++        return;
++    if (!gti.rcCaret.left && !gti.rcCaret.top && !gti.rcCaret.right && !gti.rcCaret.bottom)
++        return;
++
++    {
++        RECT comp;
++        LONG baseline = gti.rcCaret.bottom > gti.rcCaret.top ? gti.rcCaret.bottom : gti.rcCaret.top;
++        comp.left = gti.rcCaret.left;
++        comp.top = baseline;
++        comp.right = gti.rcCaret.right > gti.rcCaret.left ? gti.rcCaret.right : gti.rcCaret.left + 1;
++        comp.bottom = baseline + 1;
++        apply_ime_pos(This, gti.hwndCaret, &comp);
++    }
++}
++
++static BOOL update_ime_pos_locked(Context *This)
++{
++    TsViewCookie vcView = 0;
++    HWND hwnd = NULL;
++    TS_SELECTION_ACP sel;
++    ULONG fetched = 0;
++    RECT rc, comp;
++    BOOL clipped = FALSE;
++    HRESULT hr;
++
++    if (!This->pITextStoreACP)
++        return FALSE;
++
++    hr = ITextStoreACP2_GetActiveView(This->pITextStoreACP, &vcView);
++    if (FAILED(hr))
++        return FALSE;
++
++    if (This->has_getwnd)
++        ITextStoreACP_GetWnd((ITextStoreACP *)This->pITextStoreACP, vcView, &hwnd);
++    if (!hwnd || !IsWindow(hwnd))
++        hwnd = GetFocus();
++    if (!hwnd || !IsWindow(hwnd))
++        hwnd = GetForegroundWindow();
++    if (!hwnd || !IsWindow(hwnd))
++        return FALSE;
++
++    memset(&sel, 0, sizeof(sel));
++    hr = ITextStoreACP2_GetSelection(This->pITextStoreACP, TS_DEFAULT_SELECTION, 1, &sel, &fetched);
++    if (FAILED(hr) || !fetched)
++        return FALSE;
++
++    memset(&rc, 0, sizeof(rc));
++    hr = ITextStoreACP2_GetTextExt(This->pITextStoreACP, vcView, sel.acpStart, sel.acpEnd, &rc, &clipped);
++    if ((FAILED(hr) || (!rc.left && !rc.top && !rc.right && !rc.bottom)) && sel.acpStart > 0)
++    {
++        memset(&rc, 0, sizeof(rc));
++        hr = ITextStoreACP2_GetTextExt(This->pITextStoreACP, vcView, sel.acpStart - 1, sel.acpStart, &rc, &clipped);
++        if (SUCCEEDED(hr) && (rc.left || rc.top || rc.right || rc.bottom))
++            rc.left = rc.right;
++    }
++    if (FAILED(hr) || (!rc.left && !rc.top && !rc.right && !rc.bottom))
++        return FALSE;
++
++    MapWindowPoints(NULL, hwnd, (POINT *)&rc, 2);
++    comp.left = rc.left;
++    comp.top = rc.bottom > rc.top ? rc.bottom : rc.top;
++    comp.right = comp.left + 1;
++    comp.bottom = comp.top + 1;
++    TRACE("TSF hwnd %p acp %ld-%ld\n", hwnd, sel.acpStart, sel.acpEnd);
++    apply_ime_pos(This, hwnd, &comp);
++    return TRUE;
++}
++
++static void cancel_ime_pos_timer(Context *This)
++{
++    UINT_PTR id = 0;
++
++    ensure_ime_timer_cs();
++    EnterCriticalSection(&ime_timer_cs);
++    if (This->ime_timer_linked)
++    {
++        list_remove(&This->ime_timer_entry);
++        This->ime_timer_linked = FALSE;
++    }
++    id = This->ime_timer_id;
++    This->ime_timer_id = 0;
++    This->pending_ime_pos = FALSE;
++    LeaveCriticalSection(&ime_timer_cs);
++
++    if (id)
++        KillTimer(NULL, id);
++}
++
++static void CALLBACK ime_pos_timer_proc(HWND hwnd, UINT msg, UINT_PTR id, DWORD time)
++{
++    Context *target = NULL, *cursor;
++    (void)hwnd;
++    (void)msg;
++    (void)time;
++
++    ensure_ime_timer_cs();
++    EnterCriticalSection(&ime_timer_cs);
++    LIST_FOR_EACH_ENTRY(cursor, &ime_timer_list, Context, ime_timer_entry)
++    {
++        if (cursor->ime_timer_id == id)
++        {
++            target = cursor;
++            list_remove(&cursor->ime_timer_entry);
++            cursor->ime_timer_linked = FALSE;
++            cursor->ime_timer_id = 0;
++            ITfContext_AddRef(&target->ITfContext_iface);
++            break;
++        }
++    }
++    LeaveCriticalSection(&ime_timer_cs);
++
++    KillTimer(NULL, id);
++
++    if (!target)
++        return;
++
++    if (target->connected && !target->updating_ime_pos)
++    {
++        BOOL requested_lock = FALSE;
++
++        if (target->pITextStoreACP)
++        {
++            HRESULT hr, hrSession = E_FAIL;
++            target->pending_ime_pos = TRUE;
++            target->updating_ime_pos = TRUE;
++            hr = ITextStoreACP2_RequestLock(target->pITextStoreACP, TS_LF_READ, &hrSession);
++            target->updating_ime_pos = FALSE;
++            if (SUCCEEDED(hr) && (hrSession == S_OK || hrSession == TS_S_ASYNC))
++                requested_lock = TRUE;
++            else
++                target->pending_ime_pos = FALSE;
++        }
++
++        if (!requested_lock)
++            update_ime_pos_from_caret(target);
++    }
++
++    ITfContext_Release(&target->ITfContext_iface);
++}
++
++static void schedule_ime_pos_update(Context *This)
++{
++    UINT_PTR id;
++
++    if (This->updating_ime_pos || !This->connected)
++        return;
++
++    ensure_ime_timer_cs();
++    EnterCriticalSection(&ime_timer_cs);
++    id = SetTimer(NULL, This->ime_timer_id, 50, ime_pos_timer_proc);
++    if (id)
++    {
++        This->ime_timer_id = id;
++        if (!This->ime_timer_linked)
++        {
++            list_add_tail(&ime_timer_list, &This->ime_timer_entry);
++            This->ime_timer_linked = TRUE;
++        }
++    }
++    LeaveCriticalSection(&ime_timer_cs);
++}
++
+ static HRESULT WINAPI TextStoreACPSink_OnTextChange(ITextStoreACPSink *iface,
+         DWORD dwFlags, const TS_TEXTCHANGE *pChange)
+ {
+     Context *This = impl_from_ITextStoreACPSink(iface);
+-    FIXME("STUB:(%p)\n",This);
++    TRACE("(%p) flags %#lx\n", This, dwFlags);
++    schedule_ime_pos_update(This);
+     return S_OK;
+ }
+ 
+ static HRESULT WINAPI TextStoreACPSink_OnSelectionChange(ITextStoreACPSink *iface)
+ {
+     Context *This = impl_from_ITextStoreACPSink(iface);
+-    FIXME("STUB:(%p)\n",This);
++    TRACE("(%p)\n", This);
++    schedule_ime_pos_update(This);
+     return S_OK;
+ }
+ 
+@@ -845,7 +1066,8 @@
+     TsLayoutCode lcode, TsViewCookie vcView)
+ {
+     Context *This = impl_from_ITextStoreACPSink(iface);
+-    FIXME("STUB:(%p)\n",This);
++    TRACE("(%p) lcode %d vcView %lu\n", This, lcode, vcView);
++    schedule_ime_pos_update(This);
+     return S_OK;
+ }
+ 
+@@ -892,6 +1114,13 @@
+ 
+     if (!This->currentEditSession)
+     {
++        if (This->pending_ime_pos)
++        {
++            This->pending_ime_pos = FALSE;
++            if (!update_ime_pos_locked(This))
++                update_ime_pos_from_caret(This);
++            return S_OK;
++        }
+         FIXME("OnLockGranted called for something other than an EditSession\n");
+         return S_OK;
+     }
+@@ -934,6 +1163,13 @@
+     ITfEditSession_Release(This->currentEditSession);
+     This->currentEditSession = NULL;
+ 
++    if (This->pending_ime_pos)
++    {
++        This->pending_ime_pos = FALSE;
++        if (!update_ime_pos_locked(This))
++            update_ime_pos_from_caret(This);
++    }
++
+     /* Edit Cookie is only valid during the edit session */
+     cookie = remove_Cookie(ec);
+     free(cookie);
+@@ -1076,7 +1312,9 @@
+     if (punk)
+     {
+         IUnknown_QueryInterface(punk, &IID_ITextStoreACP, (void **)&This->pITextStoreACP);
+-        if (!This->pITextStoreACP)
++        if (This->pITextStoreACP)
++            This->has_getwnd = TRUE;
++        else
+         {
+             /* ITextStoreACP2 has the same definition as ITextStoreACP except for missing the last GetWnd() method
+              * which we don't use. */
+@@ -1121,6 +1359,7 @@
+ {
+     Context *This = impl_from_ITfContext(iface);
+ 
++    cancel_ime_pos_timer(This);
+     if (This->pITextStoreACP)
+         ITextStoreACP2_UnadviseSink(This->pITextStoreACP, (IUnknown*)&This->ITextStoreACPSink_iface);
+     This->connected = FALSE;

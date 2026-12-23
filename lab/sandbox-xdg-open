@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "[home2024] External URL not opened from sandbox: $*" >&2
+exit 0

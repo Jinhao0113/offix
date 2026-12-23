@@ -1,0 +1,411 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+source lab/office-runtime
+
+mode=${1:-word}
+case "$mode" in
+  setup|probe|word|excel|powerpoint|edit|winecfg|explorer) ;;
+  *) echo "usage: $0 [setup|probe|word|excel|powerpoint|edit|winecfg|explorer [path]]" >&2; exit 2 ;;
+esac
+extra_arg=${2:-}
+
+src="$PWD/.local/home-devel-patched.Rpl0ac"
+base="$PWD/.local/home2024-ready"
+run="$PWD/.local/home2024"
+home_build="$PWD/.local/build/home"
+exec 9>"$PWD/.local/home2024.lock"
+flock -n 9 || { echo 'Home 2024 is already in use' >&2; exit 1; }
+
+home_dlls=(officecompat wintrust kernel32 kernelbase windows.globalization windows.web wininet winhttp d2d1 dxgi virtdisk msctf xmllite comdlg32 dwmapi)
+mount_dlls=(wintrust kernel32 kernelbase windows.globalization windows.web wininet winhttp d2d1 dxgi virtdisk msctf xmllite comdlg32 dwmapi)
+
+for dll in "${home_dlls[@]}"; do
+  [[ -f "$home_build/$dll.dll" ]] || { echo "missing $home_build/$dll.dll — run ./lab/build-home-compat first" >&2; exit 1; }
+done
+for exe in winecfg.exe explorer.exe; do
+  [[ -f "$home_build/$exe" ]] || { echo "missing $home_build/$exe — run ./lab/build-home-compat first" >&2; exit 1; }
+done
+
+sync_home_dlls() {
+  local prefix=$1 dll
+  for dll in "${home_dlls[@]}"; do
+    cp --remove-destination "$home_build/$dll.dll" "$prefix/drive_c/windows/system32/$dll.dll"
+  done
+  cp --remove-destination "$home_build/winecfg.exe" "$prefix/drive_c/windows/system32/winecfg.exe"
+  cp --remove-destination "$home_build/explorer.exe" "$prefix/drive_c/windows/explorer.exe"
+  cp --remove-destination "$home_build/explorer.exe" "$prefix/drive_c/windows/system32/explorer.exe"
+}
+
+# The host resolver is usually a symlink into /run, which is absent from bwrap.
+options=(--share-net --ro-bind "$PWD/.local/home-deps/wine-gecko-2.47.4-x86_64" /gecko)
+for dll in "${mount_dlls[@]}"; do
+  options+=(--ro-bind "$home_build/$dll.dll" "/tools/opt/wine-devel/lib/wine/x86_64-windows/$dll.dll")
+done
+options+=(--ro-bind "$home_build/winecfg.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/winecfg.exe")
+options+=(--ro-bind "$home_build/explorer.exe" "/tools/opt/wine-devel/lib/wine/x86_64-windows/explorer.exe")
+if [[ -L /etc/resolv.conf ]]; then
+  options+=(--ro-bind /etc/resolv.conf "$(readlink -f /etc/resolv.conf)")
+fi
+if [[ -x /usr/bin/xdg-open ]]; then
+  options+=(--ro-bind "$PWD/lab/sandbox-xdg-open" /usr/bin/xdg-open)
+fi
+overrides=${overrides/,mshtml/}
+debug=${HOME2024_DEBUG:--all}
+if [[ -n ${HOME2024_WINHTTP_DUMP:-} ]]; then
+  options+=(--setenv HOME2024_WINHTTP_DUMP "$HOME2024_WINHTTP_DUMP")
+fi
+display+=(-n "$((1000 + RANDOM))")
+
+if [[ ! -d $base ]]; then
+  ./lab/home-deps
+  stage=$(mktemp -d "$PWD/.local/home-setup.XXXXXX")
+  echo "Preparing Home in $stage"
+  copy_installation "$src" "$stage"
+  sync_home_dlls "$stage/prefix"
+  (
+    options+=(--ro-bind "$PWD/.local/home-deps/webview.exe" /webview.exe)
+    office_sandbox "$stage" bash /lab/home-config
+  ) >"$stage/setup.log" 2>&1 || { tail -20 "$stage/setup.log" >&2; exit 1; }
+  mv -T "$stage" "$base"
+fi
+sync_home_dlls "$base/prefix"
+if [[ $mode == setup ]]; then
+  echo "Home 2024 ready: $base"
+  exit 0
+fi
+
+# Only the interactive profile can contain personal account data.
+if [[ $mode == probe ]]; then
+  temp=$(mktemp -d "$PWD/.local/home-probe.XXXXXX")
+  echo "$temp"
+  cp -a --reflink=auto "$base/prefix" "$temp/"
+  sync_home_dlls "$temp/prefix"
+  copy_fixtures "$temp"
+  debug='err+all,fixme+locale'
+  options+=(--setenv OFFICE_DPI 96)
+  office_sandbox "$temp" python3 -u /lab/check-home-login.py
+  exit 0
+fi
+
+if [[ $mode == edit ]]; then
+  [[ -d $run/prefix ]] || { echo 'Sign in with ./lab/home2024 word first' >&2; exit 1; }
+  sync_home_dlls "$run/prefix"
+  copy_fixtures "$run"
+  options+=(--setenv OFFICE_DPI 96 --setenv OFFICE_INTERACTIVE_GRAPHICS 1)
+  office_sandbox "$run" python3 -u /lab/check-edit-save.py
+  exit 0
+fi
+
+detect_host_dpi() {
+  local raw='' dpi
+  if [[ -n ${HOME2024_DPI:-} ]]; then
+    raw=$HOME2024_DPI
+  elif command -v xrdb >/dev/null 2>&1; then
+    raw=$(xrdb -query 2>/dev/null | awk '/^Xft\.dpi:/ {print $2; exit}' || true)
+  fi
+  if [[ -z $raw ]] && command -v gsettings >/dev/null 2>&1; then
+    local sf tf
+    sf=$(gsettings get org.gnome.desktop.interface scaling-factor 2>/dev/null | awk '{print $NF}' || echo 0)
+    tf=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null || echo 1.0)
+    if [[ ${sf:-0} =~ ^[0-9]+$ ]] && (( sf > 0 )); then
+      raw=$(awk -v s="$sf" -v t="${tf:-1}" 'BEGIN { printf "%.0f", 96 * s * t }')
+    fi
+  fi
+  dpi=$(awk -v r="${raw:-96}" 'BEGIN { if (r + 0 <= 0) r = 96; printf "%d", r + 0.5 }')
+  if (( dpi < 96 )); then dpi=96; fi
+  if (( dpi > 192 )) && [[ ${HOME2024_DPI_UNSAFE:-0} != 1 ]]; then
+    echo "Clamping Wine DPI from ${dpi} to 192 (set HOME2024_DPI_UNSAFE=1 to override)" >&2
+    dpi=192
+  fi
+  echo "$dpi"
+}
+
+case "$mode" in
+  word) app=WINWORD; args=() ;;
+  excel) app=EXCEL; args=() ;;
+  powerpoint) app=POWERPNT; args=() ;;
+  winecfg) app=winecfg; args=() ;;
+  explorer) app=explorer; args=(); [[ -n $extra_arg ]] && args+=("$extra_arg") ;;
+esac
+[[ ${DISPLAY:-} =~ ^:([0-9]+)(\.[0-9]+)?$ ]] || { echo 'A local X11 or XWayland display is required' >&2; exit 1; }
+socket=/tmp/.X11-unix/X${BASH_REMATCH[1]}
+dpi=$(detect_host_dpi)
+options+=(--ro-bind "$socket" "$socket" --setenv DISPLAY "$DISPLAY"
+  --setenv OFFICE_DPI "$dpi" --setenv OFFICE_UNDECORATED 1 --setenv OFFICE_INTERACTIVE_GRAPHICS 1)
+if [[ -d "$HOME/.local/share/fonts" ]]; then
+  post_options+=(--dir /work/.local --dir /work/.local/share --ro-bind "$HOME/.local/share/fonts" /work/.local/share/fonts)
+fi
+setup_gpu_binds() {
+  local pref=${HOME2024_GPU:-auto} selected_card='' selected_vendor='' selected_render='' card vendor render
+  if [[ $pref == amd || $pref == nvidia || $pref == all ]]; then
+    if [[ $pref == amd ]]; then
+      for card in /sys/class/drm/card[0-9]; do
+        [[ -d $card ]] || continue
+        vendor=$(cat "$card/device/vendor" 2>/dev/null || true)
+        if [[ $vendor == 0x1002 || $vendor == 0x8086 ]]; then
+          selected_card=$(basename "$card")
+          selected_vendor=$vendor
+          selected_render=$(ls "$card/device/drm" 2>/dev/null | grep -m1 '^renderD' || true)
+          break
+        fi
+      done
+    elif [[ $pref == nvidia ]]; then
+      selected_vendor=0x10de
+    else
+      selected_vendor=all
+    fi
+  else
+    for card in /sys/class/drm/card[0-9]; do
+      [[ -d $card ]] || continue
+      if grep -qs '^connected$' "$card"-*/status 2>/dev/null; then
+        selected_card=$(basename "$card")
+        selected_vendor=$(cat "$card/device/vendor" 2>/dev/null || true)
+        selected_render=$(ls "$card/device/drm" 2>/dev/null | grep -m1 '^renderD' || true)
+        break
+      fi
+    done
+    if [[ -z $selected_vendor ]]; then
+      for card in /sys/class/drm/card[0-9]; do
+        [[ -d $card ]] || continue
+        vendor=$(cat "$card/device/vendor" 2>/dev/null || true)
+        if [[ $vendor == 0x1002 || $vendor == 0x8086 ]]; then
+          selected_card=$(basename "$card")
+          selected_vendor=$vendor
+          selected_render=$(ls "$card/device/drm" 2>/dev/null | grep -m1 '^renderD' || true)
+          break
+        fi
+      done
+    fi
+    [[ -n $selected_vendor ]] || selected_vendor=all
+  fi
+
+  gpu_args=()
+  if [[ ( $selected_vendor == 0x1002 || $selected_vendor == 0x8086 ) && -n $selected_card ]]; then
+    options+=(--dir /dev/dri --dev-bind "/dev/dri/$selected_card" "/dev/dri/$selected_card")
+    if [[ -n $selected_render && -e "/dev/dri/$selected_render" ]]; then
+      options+=(--dev-bind "/dev/dri/$selected_render" "/dev/dri/$selected_render")
+    fi
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices; do
+      [[ -d $sysdir ]] && options+=(--ro-bind "$sysdir" "$sysdir")
+    done
+    options+=(--setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json)
+    if [[ $selected_vendor == 0x1002 && -f /usr/share/vulkan/icd.d/radeon_icd.json ]]; then
+      options+=(--setenv VK_ICD_FILENAMES /usr/share/vulkan/icd.d/radeon_icd.json)
+    fi
+  elif [[ $selected_vendor == 0x10de ]]; then
+    [[ -d /dev/dri ]] && options+=(--dev-bind /dev/dri /dev/dri)
+    for dev in /dev/nvidia*; do
+      [[ -e $dev ]] && options+=(--dev-bind "$dev" "$dev")
+    done
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module; do
+      [[ -d $sysdir ]] && options+=(--ro-bind "$sysdir" "$sysdir")
+    done
+    options+=(--setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/10_nvidia.json)
+  else
+    [[ -d /dev/dri ]] && options+=(--dev-bind /dev/dri /dev/dri)
+    for dev in /dev/nvidia*; do
+      [[ -e $dev ]] && options+=(--dev-bind "$dev" "$dev")
+    done
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module; do
+      [[ -d $sysdir ]] && options+=(--ro-bind "$sysdir" "$sysdir")
+    done
+  fi
+}
+
+if [[ ${HOME2024_SWRAST:-0} != 1 ]]; then
+  setup_gpu_binds
+fi
+if [[ -n ${HOME2024_RENDERER:-} ]]; then
+  options+=(--setenv OFFICE_WINED3D_RENDERER "$HOME2024_RENDERER")
+fi
+cursor_size=${XCURSOR_SIZE:-}
+cursor_theme=${XCURSOR_THEME:-}
+if command -v xrdb >/dev/null 2>&1; then
+  xrdb_out=$(xrdb -query 2>/dev/null || true)
+  [[ -n $cursor_size ]] || cursor_size=$(awk '/^Xcursor\.size:/ {print $2; exit}' <<<"$xrdb_out" || true)
+  [[ -n $cursor_theme ]] || cursor_theme=$(awk '/^Xcursor\.theme:/ {print $2; exit}' <<<"$xrdb_out" || true)
+fi
+[[ -n $cursor_size ]] && options+=(--setenv XCURSOR_SIZE "$cursor_size")
+[[ -n $cursor_theme ]] && options+=(--setenv XCURSOR_THEME "$cursor_theme")
+xmodifiers=${XMODIFIERS:-}
+if [[ -z $xmodifiers ]] && command -v xprop >/dev/null 2>&1; then
+  xim_server=$(xprop -root XIM_SERVERS 2>/dev/null | grep -oE '@server=[A-Za-z0-9_.-]+' | head -n1 || true)
+  if [[ -n $xim_server ]]; then
+    xmodifiers="@im=${xim_server#@server=}"
+  fi
+fi
+[[ -n $xmodifiers ]] && options+=(--setenv XMODIFIERS "$xmodifiers")
+for im_var in GTK_IM_MODULE QT_IM_MODULE QT_IM_MODULES; do
+  if [[ -n ${!im_var:-} ]]; then
+    options+=(--setenv "$im_var" "${!im_var}")
+  fi
+done
+options+=(--setenv OFFICE_INPUT_STYLE "${HOME2024_INPUT_STYLE:-overthespot}")
+auth=${XAUTHORITY:-$HOME/.Xauthority}
+if [[ -f $auth ]]; then
+  options+=(--ro-bind "$auth" /tmp/Xauthority --setenv XAUTHORITY /tmp/Xauthority)
+fi
+display=()
+if [[ ! -d $run ]]; then
+  stage=$(mktemp -d "$PWD/.local/home-profile.XXXXXX")
+  cp -a --reflink=auto "$base/prefix" "$stage/"
+  mv -T "$stage" "$run"
+fi
+sync_home_dlls "$run/prefix"
+
+# Bind-mount host $HOME read-write for interactive sessions so the Ubuntu native
+# file manager and Portal FileChooser can open/save any user file directly.
+# Keep --setenv HOME /work so Wine/fontconfig configs stay isolated in /work.
+bridge_dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/office-ui-bridge.XXXXXX")
+bridge_pid=''
+cleanup_bridge() {
+  if [[ -n $bridge_pid ]]; then
+    kill "$bridge_pid" 2>/dev/null || true
+    wait "$bridge_pid" 2>/dev/null || true
+  fi
+  rm -rf -- "$bridge_dir"
+}
+trap cleanup_bridge EXIT
+
+bridge_token=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
+printf '%s\n' "$bridge_token" > "$bridge_dir/token"
+chmod 600 "$bridge_dir/token"
+/usr/bin/python3 "$PWD/lab/host-ui-bridge.py" \
+  --sandbox-work "$run" \
+  --host-home "$HOME" \
+  --port-file "$bridge_dir/port" \
+  --token-file "$bridge_dir/token" \
+  >"$bridge_dir/bridge.log" 2>&1 &
+bridge_pid=$!
+
+bridge_port=''
+for _ in $(seq 1 50); do
+  if [[ -s "$bridge_dir/port" ]]; then
+    bridge_port=$(tr -d '[:space:]' < "$bridge_dir/port")
+    break
+  fi
+  if ! kill -0 "$bridge_pid" 2>/dev/null; then
+    echo "Warning: host-ui-bridge exited early; falling back to Wine built-in dialogs" >&2
+    cat "$bridge_dir/bridge.log" >&2 || true
+    bridge_pid=''
+    break
+  fi
+  sleep 0.1
+done
+
+options+=(--bind "$HOME" "$HOME")
+# Also bind sub-mounts inside $HOME, removable/data partitions under
+# /run/media/$USER, /media/$USER, /mnt/*, and external directory symlinks from
+# $HOME / user-dirs.dirs (e.g. $HOME/下载 -> /run/media/.../downloads/Ubuntu).
+while IFS= read -r -d '' mp; do
+  options+=(--bind "$mp" "$mp")
+done < <(python3 - "$HOME" "${USER:-$(id -un)}" <<'PY'
+import os, re, sys
+
+home = os.path.abspath(sys.argv[1])
+user = sys.argv[2]
+prefixes = (
+    home + "/",
+    f"/run/media/{user}/",
+    f"/media/{user}/",
+    "/mnt/",
+)
+skip_roots = {
+    "/", "/usr", "/etc", "/proc", "/sys", "/dev", "/var",
+    "/run", "/tmp", "/boot", "/lib", "/lib64", "/bin", "/sbin",
+}
+
+def unescape_mountinfo(raw: bytes) -> str:
+    data = re.sub(rb"\\([0-7]{3})", lambda m: bytes([int(m.group(1), 8)]), raw)
+    return os.fsdecode(data)
+
+mounts: set[str] = set()
+try:
+    with open("/proc/self/mountinfo", "rb") as f:
+        for line in f:
+            parts = line.split(b" ")
+            if len(parts) < 6:
+                continue
+            mp = os.path.normpath(unescape_mountinfo(parts[4]))
+            if mp in skip_roots:
+                continue
+            if any(mp.startswith(p) for p in prefixes):
+                try:
+                    # Touch autofs mountpoints so systemd resolves the real fs.
+                    if os.path.isdir(mp):
+                        mounts.add(mp)
+                except OSError:
+                    pass
+except OSError:
+    pass
+
+def covered_by(path: str, roots: set[str]) -> bool:
+    for r in roots:
+        if path == r or path.startswith(r + "/"):
+            return True
+    return False
+
+def consider_symlink_target(src: str) -> None:
+    if not os.path.islink(src):
+        return
+    try:
+        real = os.path.realpath(src)
+    except OSError:
+        return
+    if not real or real in skip_roots or real == home or real.startswith(home + "/"):
+        return
+    if not os.path.isdir(real) or covered_by(real, mounts):
+        return
+    mounts.add(real)
+
+try:
+    for name in os.listdir(home):
+        if name.startswith("."):
+            continue
+        consider_symlink_target(os.path.join(home, name))
+except OSError:
+    pass
+
+xdg_file = os.path.join(home, ".config", "user-dirs.dirs")
+if os.path.isfile(xdg_file):
+    try:
+        with open(xdg_file, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                _, val = line.split("=", 1)
+                val = val.strip().strip('"').replace("$HOME", home)
+                if val.startswith("/"):
+                    consider_symlink_target(val)
+    except OSError:
+        pass
+
+for mp in sorted(mounts, key=lambda p: (p.count("/"), len(p), p)):
+    sys.stdout.buffer.write(os.fsencode(mp) + b"\0")
+PY
+)
+if [[ -n $bridge_port ]]; then
+  options+=(--setenv OFFICE_HOST_UI_ADDR "127.0.0.1:$bridge_port" --setenv OFFICE_HOST_UI_TOKEN "$bridge_token")
+fi
+if [[ -n ${HOME2024_FILE_DIALOG_MODE:-} ]]; then
+  options+=(--setenv OFFICE_FILE_DIALOG_MODE "$HOME2024_FILE_DIALOG_MODE")
+fi
+if [[ -n ${HOME2024_EXPLORER_MODE:-} ]]; then
+  options+=(--setenv OFFICE_EXPLORER_MODE "$HOME2024_EXPLORER_MODE")
+fi
+if [[ -n ${HOME2024_KEEP_BORDER:-} ]]; then
+  options+=(--setenv OFFICE_KEEP_BORDER "$HOME2024_KEEP_BORDER")
+fi
+
+if [[ $mode == winecfg ]]; then
+  office_sandbox "$run" wine winecfg.exe
+  exit 0
+fi
+if [[ $mode == explorer ]]; then
+  office_sandbox "$run" wine explorer.exe "${args[@]}"
+  exit 0
+fi
+office_sandbox "$run" wine "C:\Program Files\Microsoft Office\root\Office16\\$app.EXE" "${args[@]}"

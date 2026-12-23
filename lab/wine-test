@@ -8,11 +8,18 @@ mode=${3:-builtin}
 case "$mode" in builtin|msxml6|c2r|patched|probe) ;; *) exit 2 ;; esac
 case "$sku" in
   home) media=home ;;
+  home-current)
+    [[ $channel == devel && $mode == patched ]] || { echo "use home-current devel patched" >&2; exit 2; }
+    media=home-current
+    ;;
   ltsc) media=media ;;
   *) exit 2 ;;
 esac
 case "$channel" in stable|devel) ;; *) exit 2 ;; esac
 extra=()
+if [[ $sku == home-current ]]; then
+  extra+=(--ro-bind "$PWD/.local/build/home-wintrust.dll" /tools/opt/wine-devel/lib/wine/x86_64-windows/wintrust.dll)
+fi
 debug=err+all,warn+seh
 if [[ "$mode" == patched || "$mode" == probe ]]; then
   [[ $channel == devel ]] || { echo "Build targets Wine devel" >&2; exit 2; }
@@ -63,6 +70,9 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
    wine cmd /c dir "D:\\"
    if [[ "$MODE" == c2r ]]; then
      wine sc create ClickToRunSvc binPath= "\"C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe\" /service" start= auto type= own error= normal
+   fi
+   if [[ "$WINEDLLOVERRIDES" == *msxml6* ]] && grep -q "Home2024Retail" "E:\\test.xml" && grep -q "20625" "E:\\test.xml"; then
+     wine reg add "HKCU\\Software\\Wine\\AppDefaults\\OfficeClickToRun.exe\\DllOverrides" /v appxdeploymentclient /t REG_SZ /d "" /f
    fi
    timeout -k 5 360 wine "E:\\setup.exe" /configure "E:\\test.xml"
    code=$?

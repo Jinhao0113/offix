@@ -1,0 +1,164 @@
+diff -ruN orig/programs/explorer/explorer.c work/programs/explorer/explorer.c
+--- a/programs/explorer/explorer.c	2026-12-23 20:46:47.296152944 +0800
++++ b/programs/explorer/explorer.c	2026-12-23 20:49:33.023492656 +0800
+@@ -27,7 +27,12 @@
+ #include "resource.h"
+ 
+ #include <initguid.h>
++#include <winsock2.h>
++#include <ws2tcpip.h>
+ #include <windows.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ #include <shellapi.h>
+ #include <shobjidl.h>
+ #include <shlobj.h>
+@@ -44,8 +49,8 @@
+ static int nav_toolbar_height;
+ static int pathbox_height;
+ 
+-#define DEFAULT_WIDTH 640
+-#define DEFAULT_HEIGHT 480
++#define DEFAULT_WIDTH 960
++#define DEFAULT_HEIGHT 640
+ static int default_width;
+ static int default_height;
+ 
+@@ -911,6 +916,127 @@
+     }
+ }
+ 
++static void append_json_escaped(char *dst, size_t dst_cap, const char *src)
++{
++    size_t pos = strlen(dst);
++    const unsigned char *p = (const unsigned char *)(src ? src : "");
++
++    if (pos + 2 >= dst_cap) return;
++    dst[pos++] = '"';
++    while (*p && pos + 8 < dst_cap)
++    {
++        unsigned char c = *p++;
++        if (c == '"' || c == '\\') { dst[pos++] = '\\'; dst[pos++] = (char)c; }
++        else if (c == '\b') { dst[pos++] = '\\'; dst[pos++] = 'b'; }
++        else if (c == '\f') { dst[pos++] = '\\'; dst[pos++] = 'f'; }
++        else if (c == '\n') { dst[pos++] = '\\'; dst[pos++] = 'n'; }
++        else if (c == '\r') { dst[pos++] = '\\'; dst[pos++] = 'r'; }
++        else if (c == '\t') { dst[pos++] = '\\'; dst[pos++] = 't'; }
++        else if (c < 0x20) { pos += (size_t)snprintf(dst + pos, dst_cap - pos, "\\u%04x", c); }
++        else { dst[pos++] = (char)c; }
++    }
++    if (pos + 1 < dst_cap) dst[pos++] = '"';
++    dst[pos] = '\0';
++}
++
++static BOOL try_open_host_file_manager(const parameters_struct *params)
++{
++    char addr[128], token[256], mode_env[64];
++    char *colon;
++    long port;
++    WCHAR reg_mode[64];
++    DWORD n, reg_bytes = sizeof(reg_mode), reg_type = 0;
++    char *unix_root = NULL, *unix_sel = NULL;
++    char req[4096], resp[1024];
++    size_t req_len, sent = 0;
++    int rlen = 0;
++    WSADATA wsa;
++    SOCKET s;
++    struct sockaddr_in sin;
++    BOOL ok = FALSE;
++
++    n = GetEnvironmentVariableA("OFFICE_HOST_UI_ADDR", addr, sizeof(addr));
++    if (!n || n >= sizeof(addr)) return FALSE;
++    n = GetEnvironmentVariableA("OFFICE_HOST_UI_TOKEN", token, sizeof(token));
++    if (!n || n >= sizeof(token)) return FALSE;
++
++    n = GetEnvironmentVariableA("OFFICE_EXPLORER_MODE", mode_env, sizeof(mode_env));
++    if (n > 0 && n < sizeof(mode_env) &&
++        (!_stricmp(mode_env, "wine") || !_stricmp(mode_env, "classic") || !_stricmp(mode_env, "builtin")))
++        return FALSE;
++
++    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Wine\\FileDialog", L"Mode",
++                     RRF_RT_REG_SZ, &reg_type, reg_mode, &reg_bytes) == ERROR_SUCCESS &&
++        (!wcsicmp(reg_mode, L"wine") || !wcsicmp(reg_mode, L"classic") || !wcsicmp(reg_mode, L"builtin")))
++        return FALSE;
++
++    colon = strrchr(addr, ':');
++    if (!colon || colon == addr) return FALSE;
++    *colon = '\0';
++    port = strtol(colon + 1, NULL, 10);
++    if (port <= 0 || port > 65535) return FALSE;
++
++    if (params->root[0]) unix_root = wine_get_unix_file_name(params->root);
++    if (params->selection[0]) unix_sel = wine_get_unix_file_name(params->selection);
++
++    strcpy(req, "{\"token\":");
++    append_json_escaped(req, sizeof(req), token);
++    strcat(req, ",\"op\":\"open_folder\",\"path\":");
++    append_json_escaped(req, sizeof(req), unix_root ? unix_root : "");
++    strcat(req, ",\"select\":");
++    append_json_escaped(req, sizeof(req), unix_sel ? unix_sel : "");
++    strcat(req, "}\n");
++
++    if (unix_root) HeapFree(GetProcessHeap(), 0, unix_root);
++    if (unix_sel) HeapFree(GetProcessHeap(), 0, unix_sel);
++
++    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
++        return FALSE;
++
++    s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
++    if (s == INVALID_SOCKET)
++    {
++        WSACleanup();
++        return FALSE;
++    }
++
++    memset(&sin, 0, sizeof(sin));
++    sin.sin_family = AF_INET;
++    sin.sin_port = htons((unsigned short)port);
++    sin.sin_addr.s_addr = inet_addr(addr);
++    if (sin.sin_addr.s_addr == INADDR_NONE)
++        sin.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
++
++    if (connect(s, (struct sockaddr *)&sin, sizeof(sin)) == 0)
++    {
++        req_len = strlen(req);
++        while (sent < req_len)
++        {
++            int k = send(s, req + sent, (int)(req_len - sent), 0);
++            if (k <= 0) break;
++            sent += (size_t)k;
++        }
++        shutdown(s, SD_SEND);
++        if (sent == req_len)
++        {
++            while (rlen < (int)sizeof(resp) - 1)
++            {
++                int k = recv(s, resp + rlen, (int)sizeof(resp) - 1 - rlen, 0);
++                if (k <= 0) break;
++                rlen += k;
++                resp[rlen] = '\0';
++                if (strchr(resp, '\n')) break;
++            }
++            if (rlen > 0 && strstr(resp, "\"status\"") && strstr(resp, "\"ok\""))
++                ok = TRUE;
++        }
++    }
++
++    closesocket(s);
++    WSACleanup();
++    return ok;
++}
++
+ int WINAPI wWinMain(HINSTANCE hinstance,
+                     HINSTANCE previnstance,
+                     LPWSTR cmdline,
+@@ -933,6 +1059,8 @@
+     if(parameters.root[0] && !PathIsDirectoryW(parameters.root))
+         if(ShellExecuteW(NULL,NULL,parameters.root,NULL,NULL,SW_SHOWDEFAULT) > (HINSTANCE)32)
+             ExitProcess(EXIT_SUCCESS);
++    if(try_open_host_file_manager(&parameters))
++        ExitProcess(EXIT_SUCCESS);
+     init_info.dwSize = sizeof(INITCOMMONCONTROLSEX);
+     init_info.dwICC = ICC_USEREX_CLASSES | ICC_BAR_CLASSES | ICC_COOL_CLASSES;
+     if(!InitCommonControlsEx(&init_info))

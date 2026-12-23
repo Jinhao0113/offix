@@ -1,0 +1,462 @@
+#!/bin/bash
+# Build Wine 12.0-rc3 compatibility DLLs for Office Home 2024 Current Channel.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+W="$root/.local/tools/opt/wine-devel"
+out="$root/.local/build/home"
+export PATH="$root/.local/build/bin:$root/.local/tools/usr/bin:$W/bin:$PATH"
+
+mkdir -p "$out" "$root/.local/build/bin"
+ln -sfn "$root/.local/tools/usr/bin/x86_64-w64-mingw32-gcc-posix" "$root/.local/build/bin/x86_64-w64-mingw32-gcc"
+
+verify_and_stage() {
+  local dll=$1 manifest=$2 dst=$3
+  local src="$root/source/rc3-excerpts/dlls/$dll"
+  local base="https://raw.githubusercontent.com/wine-mirror/wine/wine-12.0-rc3/dlls/$dll"
+  [[ -f "$root/lab/$manifest" ]] || { echo "missing lab/$manifest" >&2; exit 1; }
+  mkdir -p "$src"
+  while read -r hash file; do
+    if [[ ! -f "$src/$file" ]]; then
+      curl --proto '=https' -fsSL --retry 3 "$base/$file" -o "$src/$file.part"
+      echo "$hash  $src/$file.part" | sha256sum -c - >/dev/null
+      mv "$src/$file.part" "$src/$file"
+    fi
+  done < "$root/lab/$manifest"
+  (cd "$src" && sha256sum -c "$root/lab/$manifest" >/dev/null)
+  mkdir -p "$(dirname "$dst")"
+  cp -a "$src" "$dst"
+}
+
+build=$(mktemp -d "$root/.local/build-home-compat.XXXXXX")
+trap 'rm -rf -- "$build"' EXIT
+mkdir -p "$build/dlls" "$build/wine" "$root/source/rc3-excerpts/include/wine"
+while read -r hash file; do
+  if [[ ! -f "$root/source/rc3-excerpts/include/wine/$file" ]]; then
+    curl --proto '=https' -fsSL --retry 3 \
+      "https://raw.githubusercontent.com/wine-mirror/wine/wine-12.0-rc3/include/wine/$file" \
+      -o "$root/source/rc3-excerpts/include/wine/$file.part"
+    echo "$hash  $root/source/rc3-excerpts/include/wine/$file.part" | sha256sum -c - >/dev/null
+    mv "$root/source/rc3-excerpts/include/wine/$file.part" "$root/source/rc3-excerpts/include/wine/$file"
+  fi
+done < "$root/lab/wine-rc3-headers.sha256"
+(cd "$root/source/rc3-excerpts/include/wine" && sha256sum -c "$root/lab/wine-rc3-headers.sha256" >/dev/null)
+for h in asm condrv exception list vulkan wined3d; do
+  cp "$root/source/rc3-excerpts/include/wine/$h.h" "$build/wine/"
+done
+cp "$root/source/rc3-excerpts/include/wine/winedxgi.idl" "$build/wine/"
+
+# 1. officecompat.dll (User32/Kernel32 helper exports forwarded via kernel32 GetProcAddress)
+x86_64-w64-mingw32-gcc -shared -O2 -Wall -Werror -o "$out/officecompat.dll" "$root/lab/officecompat.c" -luser32
+echo "OK: $out/officecompat.dll"
+
+# 2. wintrust.dll (SoftpubCleanup handle ownership fix for Home Current installer)
+verify_and_stage wintrust wintrust.sha256 "$build/dlls/wintrust"
+patch -p1 -d "$build" < "$root/patches/wine-home-wintrust.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/wintrust" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/wintrust.dll" "$build/dlls/wintrust/wintrust.spec" "$build"/dlls/wintrust/*.c \
+  -lcrypt32 -luser32 -ladvapi32 -lcryptui -limagehlp
+cp -f "$out/wintrust.dll" "$root/.local/build/home-wintrust.dll"
+echo "OK: $out/wintrust.dll"
+
+# 3. kernel32.dll (SetFileShortNameW/A, FindPackagesByPackageFamily, user32 compat lookup, VS_VERSION_INFO)
+verify_and_stage kernel32 kernel32.sha256 "$build/dlls/kernel32"
+patch -p1 -d "$build" < "$root/patches/wine-home-kernel32.patch" >/dev/null
+wrc -I"$build/dlls/kernel32" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  -o "$build/dlls/kernel32/version.res" "$build/dlls/kernel32/version.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -nodefaultlibs -Wl,--allow-multiple-definition -Wl,--entry,DllMain \
+  -Wb,-F,KERNEL32.dll -Wl,--image-base,0x178000000 -D_KERNEL32_ -D_NORMALIZE_ -D__WINESRC__ -D__WINE_PE_BUILD \
+  -D_NO_CRT_STDIO_INLINE -U_UCRT -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/kernel32" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/kernel32.dll" "$build/dlls/kernel32/kernel32.spec" "$build"/dlls/kernel32/*.c "$build/dlls/kernel32/version.res" \
+  -lkernelbase -lntdll -lwinecrt0 -lntdll
+echo "OK: $out/kernel32.dll"
+
+# 4. kernelbase.dll (restore WINE_REGISTRY kernelbase.rgs + add VS_VERSION_INFO 10.0.19045.5796 for WebView2 159)
+verify_and_stage kernelbase kernelbase.sha256 "$build/dlls/kernelbase"
+patch -p1 -d "$build" < "$root/patches/wine-home-kernelbase.patch" >/dev/null
+python3 - "$W/lib/wine/x86_64-windows/kernelbase.dll" "$build/dlls/kernelbase/kernelbase.rgs" <<'PY'
+import struct, sys
+data = open(sys.argv[1], "rb").read()
+e_lfanew = struct.unpack_from("<I", data, 0x3c)[0]
+n_sec = struct.unpack_from("<H", data, e_lfanew + 6)[0]
+opt_sz = struct.unpack_from("<H", data, e_lfanew + 20)[0]
+rsrc_rva, _ = struct.unpack_from("<II", data, e_lfanew + 24 + 112 + 16)
+secs = [struct.unpack_from("<4I", data, e_lfanew + 24 + opt_sz + i * 40 + 8) for i in range(n_sec)]
+def rva_to_off(rva):
+    for vsz, va, rsz, roff in secs:
+        if va <= rva < va + max(vsz, rsz):
+            return roff + (rva - va)
+    raise SystemExit(f"unmapped rva {rva:#x}")
+base = rva_to_off(rsrc_rva)
+def read_dir(off):
+    _, _, _, _, n_named, n_id = struct.unpack_from("<IIHHHH", data, base + off)
+    out = []
+    for i in range(n_named + n_id):
+        noid, dord = struct.unpack_from("<II", data, base + off + 16 + i * 8)
+        if noid & 0x80000000:
+            soff = base + (noid & 0x7fffffff)
+            slen = struct.unpack_from("<H", data, soff)[0]
+            name = data[soff+2:soff+2+slen*2].decode("utf-16le")
+        else:
+            name = noid
+        out.append((name, dord))
+    return out
+for tname, tval in read_dir(0):
+    if tname == "WINE_REGISTRY" and (tval & 0x80000000):
+        for rname, rval in read_dir(tval & 0x7fffffff):
+            if rname == 1 and (rval & 0x80000000):
+                for lname, lval in read_dir(rval & 0x7fffffff):
+                    data_rva, sz, _, _ = struct.unpack_from("<IIII", data, base + lval)
+                    roff = rva_to_off(data_rva)
+                    open(sys.argv[2], "wb").write(data[roff:roff+sz])
+                    raise SystemExit(0)
+raise SystemExit("WINE_REGISTRY id 1 not found in stock kernelbase.dll")
+PY
+mkdir -p "$build/kb_gen"
+wmc -i -U -H "$build/kb_gen/winerror.h" -o "$build/kb_gen/winerror.rc" "$build/dlls/kernelbase/winerror.mc"
+wrc -I"$build/dlls/kernelbase" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  -o "$build/dlls/kernelbase/kernelbase.res" "$build/dlls/kernelbase/kernelbase.rc"
+wrc -I"$build/kb_gen" -I"$W/include/wine/windows" \
+  -o "$build/dlls/kernelbase/winerror.res" "$build/kb_gen/winerror.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -nodefaultlibs -nostartfiles -Wl,--entry,DllMain \
+  -Wb,-F,kernelbase.dll -Wl,--image-base,0x174000000 -DWINBASEAPI= -DWINADVAPI= -DWINUSERAPI= -DWINSHLWAPI= \
+  -D__WINESRC__ -D__WINE_PE_BUILD -D_NO_CRT_STDIO_INLINE -Dsnprintf=_snprintf -Dswprintf=_snwprintf -Dvswprintf=_vsnwprintf -U_UCRT -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/kernelbase" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/kernelbase.dll" "$build/dlls/kernelbase/kernelbase.spec" "$build"/dlls/kernelbase/*.c \
+  "$build/dlls/kernelbase/kernelbase.res" "$build/dlls/kernelbase/winerror.res" \
+  -luuid -lntdll -lwinecrt0 -lntdll -lgcc
+echo "OK: $out/kernelbase.dll"
+
+# 5. windows.globalization.dll (ILanguageStatics)
+verify_and_stage windows.globalization windows-globalization.sha256 "$build/dlls/windows.globalization"
+patch -p1 -d "$build" < "$root/patches/wine-home-globalization.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ -O2 -Wall -Werror \
+  -I"$build" -I"$build/dlls/windows.globalization" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/windows.globalization.dll" "$build/dlls/windows.globalization/windows.globalization.spec" \
+  "$build"/dlls/windows.globalization/*.c -lcombase -luuid
+echo "OK: $out/windows.globalization.dll"
+
+# 6. windows.web.dll (IJsonObjectStatics)
+verify_and_stage windows.web windows-web.sha256 "$build/dlls/windows.web"
+patch -p1 -d "$build" < "$root/patches/wine-home-web.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ -O2 -Wall -Werror \
+  -I"$build" -I"$build/dlls/windows.web" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/windows.web.dll" "$build/dlls/windows.web/windows.web.spec" \
+  "$build"/dlls/windows.web/*.c -lcombase -luuid
+echo "OK: $out/windows.web.dll"
+
+# Build static PE libz.a from bundled source/wine/libs/zlib for wininet & winhttp
+mkdir -p "$build/zlib"
+for zf in adler32 crc32 deflate inffast inflate inftrees trees zutil; do
+  x86_64-w64-mingw32-gcc -O2 -DZ_SOLO -I"$root/source/wine/libs/zlib" -c "$root/source/wine/libs/zlib/$zf.c" -o "$build/zlib/$zf.o"
+done
+x86_64-w64-mingw32-ar rcs "$build/libz.a" "$build"/zlib/*.o
+echo "OK: libz.a"
+
+# 7. wininet.dll (accept unimplemented tuning options like Option 11 instead of 12009 / 53u4r)
+verify_and_stage wininet wininet.sha256 "$build/dlls/wininet"
+patch -p1 -d "$build" < "$root/patches/wine-home-wininet.patch" >/dev/null
+mkdir -p "$build/wi_gen"
+wmc -i -U -H "$build/wi_gen/winineterror.h" -o "$build/wi_gen/winineterror.rc" "$build/dlls/wininet/winineterror.mc"
+wrc -I"$build/dlls/wininet" -I"$W/include/wine/windows" \
+  -o "$build/dlls/wininet/wininet.res" "$build/dlls/wininet/wininet.rc"
+wrc -I"$build/wi_gen" -I"$W/include/wine/windows" \
+  -o "$build/dlls/wininet/winineterror.res" "$build/wi_gen/winineterror.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D_WININET_INTERNAL_ -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/wininet" -I"$root/source/wine/libs/zlib" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/wininet.dll" "$build/dlls/wininet/wininet.spec" "$build"/dlls/wininet/*.c \
+  "$build/dlls/wininet/wininet.res" "$build/dlls/wininet/winineterror.res" \
+  "$build/libz.a" -lmpr -lshlwapi -lshell32 -luser32 -lws2_32 -ladvapi32 \
+  -lsecur32 -lcrypt32 -lcryptui -ldhcpcsvc -liphlpapi
+echo "OK: $out/wininet.dll"
+
+# 8. winhttp.dll (accept unimplemented tuning options >= 128 and autologon policy 77 instead of 12009 / 12018)
+verify_and_stage winhttp winhttp.sha256 "$build/dlls/winhttp"
+patch -p1 -d "$build" < "$root/patches/wine-home-winhttp.patch" >/dev/null
+mkdir -p "$build/wh_gen"
+widl -I"$W/include/wine/windows" -t -o "$build/wh_gen/winhttp_tlb.tlb" "$build/dlls/winhttp/winhttp_tlb.idl"
+echo '1 TYPELIB "winhttp_tlb.tlb"' > "$build/wh_gen/winhttp_tlb.rc"
+wrc -I"$build/wh_gen" -o "$build/dlls/winhttp/winhttp_tlb.res" "$build/wh_gen/winhttp_tlb.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D_WINHTTP_INTERNAL_ -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/winhttp" -I"$root/source/wine/libs/zlib" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/winhttp.dll" "$build/dlls/winhttp/winhttp.spec" "$build"/dlls/winhttp/*.c \
+  "$build/dlls/winhttp/winhttp_tlb.res" \
+  "$build/libz.a" -luuid -ljsproxy -luser32 -ladvapi32 -lws2_32 \
+  -loleaut32 -lcrypt32 -lsecur32 -liphlpapi -ldhcpcsvc
+echo "OK: $out/winhttp.dll"
+
+# 9. d2d1.dll (HiDPI PushAxisAlignedClip transform order + D2D1_UNIT_MODE_PIXELS scaling)
+verify_and_stage d2d1 d2d1.sha256 "$build/dlls/d2d1"
+patch -p1 -d "$build" < "$root/patches/wine-home-d2d1.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/d2d1" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/d2d1.dll" "$build/dlls/d2d1/d2d1.spec" "$build"/dlls/d2d1/*.c \
+  -ld3d10_1 -ldxguid -luuid -lgdi32 -luser32 -ladvapi32 -ld3dcompiler \
+  -ldwrite -lxmllite -lole32
+echo "OK: $out/d2d1.dll"
+
+# 10. dxgi.dll (distinct backbuffers + post-present copy for FLIP_SEQUENTIAL/FLIP_DISCARD/SEQUENTIAL)
+verify_and_stage dxgi dxgi.sha256 "$build/dlls/dxgi"
+patch -p1 -d "$build" < "$root/patches/wine-home-dxgi.patch" >/dev/null
+widl -I"$build" -I"$W/include" -I"$W/include/wine/windows" -h -o "$build/wine/winedxgi.h" "$build/wine/winedxgi.idl"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/dxgi" -I"$root/source/wine/libs/vkd3d/include" \
+  -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/dxgi.dll" "$build/dlls/dxgi/dxgi.spec" "$build"/dlls/dxgi/*.c \
+  -lgdi32 -ldxguid -luuid -lwined3d -luser32 -lwin32u
+echo "OK: $out/dxgi.dll"
+
+# 11. virtdisk.dll (return ERROR_VIRTDISK_NOT_VIRTUAL_DISK so template MOTW checks do not crash)
+verify_and_stage virtdisk virtdisk.sha256 "$build/dlls/virtdisk"
+patch -p1 -d "$build" < "$root/patches/wine-home-virtdisk.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/virtdisk" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/virtdisk.dll" "$build/dlls/virtdisk/virtdisk.spec" "$build"/dlls/virtdisk/*.c
+echo "OK: $out/virtdisk.dll"
+
+# 12. msctf.dll (TSF OnSelectionChange/OnLayoutChange/OnTextChange -> SetIMECompositionRect)
+verify_and_stage msctf msctf.sha256 "$build/dlls/msctf"
+patch -p1 -d "$build" < "$root/patches/wine-home-msctf.patch" >/dev/null
+widl -I"$W/include/wine/windows" -r -o "$build/dlls/msctf/msctf_classes.rgs" "$build/dlls/msctf/msctf_classes.idl"
+cat > "$build/dlls/msctf/msctf.rc" <<'EOF'
+MSCTF_CLASSES_R_RES WINE_REGISTRY "msctf_classes.rgs"
+#define WINE_FILEDESCRIPTION_STR "Wine Msctf"
+#define WINE_FILENAME_STR "msctf.dll"
+#define WINE_FILEVERSION 5,1,2600,3319
+#include "wine/wine_common_ver.rc"
+EOF
+wrc -I"$build/dlls/msctf" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  -o "$build/dlls/msctf/msctf.res" "$build/dlls/msctf/msctf.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/msctf" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/msctf.dll" "$build/dlls/msctf/msctf.spec" "$build"/dlls/msctf/*.c \
+  "$build/dlls/msctf/msctf.res" -luuid -lole32 -loleaut32 -luser32 -ladvapi32 -lwin32u
+echo "OK: $out/msctf.dll"
+
+# 13. xmllite.dll (deduplicate xmlns declarations in IXmlWriter::WriteAttributeString for OneDrive CSI SOAP)
+verify_and_stage xmllite xmllite.sha256 "$build/dlls/xmllite"
+patch -p1 -d "$build" < "$root/patches/wine-home-xmllite.patch" >/dev/null
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/xmllite" -I"$W/include" -I"$W/include/wine/windows" -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/xmllite.dll" "$build/dlls/xmllite/xmllite.spec" "$build"/dlls/xmllite/*.c \
+  -luuid
+echo "OK: $out/xmllite.dll"
+
+# 14. winecfg.exe (Graphics tab Direct2D antialiasing selector)
+wc_src="$root/source/rc3-excerpts/programs/winecfg"
+wc_base="https://raw.githubusercontent.com/wine-mirror/wine/wine-12.0-rc3/programs/winecfg"
+mkdir -p "$wc_src" "$build/programs" "$build/po"
+while read -r hash file; do
+  if [[ ! -f "$wc_src/$file" ]]; then
+    curl --proto '=https' -fsSL --retry 3 "$wc_base/$file" -o "$wc_src/$file.part"
+    echo "$hash  $wc_src/$file.part" | sha256sum -c - >/dev/null
+    mv "$wc_src/$file.part" "$wc_src/$file"
+  fi
+done < "$root/lab/winecfg.sha256"
+(cd "$wc_src" && sha256sum -c "$root/lab/winecfg.sha256" >/dev/null)
+cp -a "$wc_src" "$build/programs/winecfg"
+patch -p1 -d "$build" < "$root/patches/wine-home-winecfg.patch" >/dev/null
+for icon in winecfg logo; do
+  convert -background none "$build/programs/winecfg/$icon.svg" -define icon:auto-resize=16,32,48 \
+    "$build/programs/winecfg/$icon.ico"
+done
+python3 - "$root/source/wine/po/zh_CN.po" "$build/po/zh_CN.po" <<'PY'
+import sys
+from pathlib import Path
+
+src = Path(sys.argv[1]).read_text(encoding="utf-8")
+additions = [
+    ("Direct2D antialiasing", "Direct2D 抗锯齿"),
+    ("Shape &antialiasing:", "形状抗锯齿(&A):"),
+    ("Shader (analytical)", "着色器抗锯齿 (推荐)"),
+    ("4x MSAA", "4x MSAA 多重采样"),
+    ("Shader + 4x MSAA", "着色器 + 4x MSAA"),
+    ("Off (Wine default)", "关闭 (Wine 默认)"),
+    ("File dialogs", "文件对话框"),
+    ("File &dialogs:", "对话框模式(&D):"),
+    ("Ubuntu native file manager (Recommended)", "Ubuntu 原生文件管理器 (推荐)"),
+    ("Auto (native when no custom controls)", "智能切换 (仅无扩展控件时用原生)"),
+    ("Wine built-in dialog (classic fallback)", "Wine 内置窗口 (经典兼容)"),
+]
+out = [src.rstrip(), ""]
+for en, zh in additions:
+    if f'msgid "{en}"' not in src:
+        out.extend([f'msgid "{en}"', f'msgstr "{zh}"', ""])
+Path(sys.argv[2]).write_text("\n".join(out), encoding="utf-8")
+PY
+msgfmt -o "$build/po/zh_CN.mo" "$build/po/zh_CN.po"
+echo "zh_CN" > "$build/po/LINGUAS"
+wrc -I"$build/programs/winecfg" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  --po-dir="$build/po" -o "$build/programs/winecfg/winecfg.res" "$build/programs/winecfg/winecfg.rc"
+winegcc -b x86_64-w64-mingw32 -mwindows -municode -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/programs/winecfg" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/winecfg.exe" "$build"/programs/winecfg/*.c "$build/programs/winecfg/winecfg.res" \
+  -luuid -lcomdlg32 -lcomctl32 -lshell32 -lole32 -lwinmm -lshlwapi -luxtheme -luser32 -lgdi32 -ladvapi32
+echo "OK: $out/winecfg.exe"
+
+# 15. comdlg32.dll (Ubuntu native Portal FileChooser bridge + modernized Wine itemdlg fallback)
+verify_and_stage comdlg32 comdlg32.sha256 "$build/dlls/comdlg32"
+patch -p1 -d "$build" < "$root/patches/wine-home-comdlg32.patch" >/dev/null
+widl -I"$W/include/wine/windows" -r -o "$build/dlls/comdlg32/comdlg32_classes.rgs" "$build/dlls/comdlg32/comdlg32_classes.idl"
+cat > "$build/dlls/comdlg32/comdlg32_rgs.rc" <<'EOF'
+COMDLG32_CLASSES_R_RES WINE_REGISTRY "comdlg32_classes.rgs"
+#define WINE_FILEDESCRIPTION_STR "Common Dialog Boxes"
+#define WINE_FILENAME_STR "comdlg32.dll"
+#define WINE_FILEVERSION 6,0,2900,5512
+#include "wine/wine_common_ver.rc"
+EOF
+wrc -I"$build/dlls/comdlg32" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  -o "$build/dlls/comdlg32/comdlg32_rgs.res" "$build/dlls/comdlg32/comdlg32_rgs.rc"
+wrc -I"$build/dlls/comdlg32" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  --po-dir="$build/po" -o "$build/dlls/comdlg32/comdlg32.res" "$build/dlls/comdlg32/comdlg32.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D_COMDLG32_ -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/comdlg32" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/comdlg32.dll" "$build/dlls/comdlg32/comdlg32.spec" "$build"/dlls/comdlg32/*.c \
+  "$build/dlls/comdlg32/comdlg32.res" "$build/dlls/comdlg32/comdlg32_rgs.res" \
+  -luuid -lshell32 -lshlwapi -lcomctl32 -luser32 -lgdi32 -ladvapi32 -lole32 -lwinspool -lws2_32 -luxtheme
+echo "OK: $out/comdlg32.dll"
+
+# 16. explorer.exe (forward folder browsing to Ubuntu Nautilus while keeping desktop/systray intact)
+exp_src="$root/source/rc3-excerpts/programs/explorer"
+exp_base="https://raw.githubusercontent.com/wine-mirror/wine/wine-12.0-rc3/programs/explorer"
+mkdir -p "$exp_src"
+while read -r hash file; do
+  if [[ ! -f "$exp_src/$file" ]]; then
+    curl --proto '=https' -fsSL --retry 3 "$exp_base/$file" -o "$exp_src/$file.part"
+    echo "$hash  $exp_src/$file.part" | sha256sum -c - >/dev/null
+    mv "$exp_src/$file.part" "$exp_src/$file"
+  fi
+done < "$root/lab/explorer.sha256"
+(cd "$exp_src" && sha256sum -c "$root/lab/explorer.sha256" >/dev/null)
+cp -a "$exp_src" "$build/programs/explorer"
+patch -p1 -d "$build" < "$root/patches/wine-home-explorer.patch" >/dev/null
+wrc -I"$build/programs/explorer" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  --po-dir="$build/po" -o "$build/programs/explorer/explorer.res" "$build/programs/explorer/explorer.rc"
+winegcc -b x86_64-w64-mingw32 -mwindows -municode -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/programs/explorer" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/explorer.exe" "$build"/programs/explorer/*.c "$build/programs/explorer/explorer.res" \
+  -lrpcrt4 -luser32 -lgdi32 -ladvapi32 -lwin32u -lcomctl32 -lshell32 -loleaut32 -lole32 -lshlwapi -lws2_32
+echo "OK: $out/explorer.exe"
+
+# 17. dwmapi.dll (remove outer white NC border ring and MSO_BORDEREFFECT bars on Office 2024 under OFFICE_UNDECORATED=1)
+verify_and_stage dwmapi dwmapi.sha256 "$build/dlls/dwmapi"
+patch -p1 -d "$build" < "$root/patches/wine-home-dwmapi.patch" >/dev/null
+cat > "$build/dlls/dwmapi/dwmapi.rc" <<'EOF'
+#define WINE_FILEDESCRIPTION_STR "Desktop Window Manager API"
+#define WINE_FILENAME_STR "dwmapi.dll"
+#define WINE_FILEVERSION 6,0,6000,16386
+#include "wine/wine_common_ver.rc"
+EOF
+wrc -I"$build/dlls/dwmapi" -I"$root/source/wine/include" -I"$W/include/wine/windows" \
+  -o "$build/dlls/dwmapi/dwmapi.res" "$build/dlls/dwmapi/dwmapi.rc"
+winegcc -b x86_64-w64-mingw32 -shared -Wl,--wine-builtin -D__WINESRC__ \
+  -O2 -Wall -Werror -fno-strict-aliasing \
+  -I"$build" -I"$build/dlls/dwmapi" -I"$W/include" -I"$W/include/wine/windows" \
+  -L"$W/lib/wine/x86_64-windows" \
+  -o "$out/dwmapi.dll" "$build/dlls/dwmapi/dwmapi.spec" "$build"/dlls/dwmapi/*.c \
+  "$build/dlls/dwmapi/dwmapi.res" -luser32
+echo "OK: $out/dwmapi.dll"
+
+# Verify VS_VERSION_INFO and WINE_REGISTRY presence
+python3 - "$W/lib/wine/x86_64-windows/kernelbase.dll" "$out/kernelbase.dll" "$out/kernel32.dll" "$out/msctf.dll" "$out/comdlg32.dll" "$out/dwmapi.dll" <<'PY'
+import struct, sys
+def extract_rgs(path):
+    data = open(path, "rb").read()
+    e_lfanew = struct.unpack_from("<I", data, 0x3c)[0]
+    n_sec = struct.unpack_from("<H", data, e_lfanew + 6)[0]
+    opt_sz = struct.unpack_from("<H", data, e_lfanew + 20)[0]
+    rsrc_rva, _ = struct.unpack_from("<II", data, e_lfanew + 24 + 112 + 16)
+    secs = [struct.unpack_from("<4I", data, e_lfanew + 24 + opt_sz + i * 40 + 8) for i in range(n_sec)]
+    def rva_to_off(rva):
+        for vsz, va, rsz, roff in secs:
+            if va <= rva < va + max(vsz, rsz):
+                return roff + (rva - va)
+        raise SystemExit(f"unmapped rva {rva:#x}")
+    base = rva_to_off(rsrc_rva)
+    def read_dir(off):
+        _, _, _, _, n_named, n_id = struct.unpack_from("<IIHHHH", data, base + off)
+        out = []
+        for i in range(n_named + n_id):
+            noid, dord = struct.unpack_from("<II", data, base + off + 16 + i * 8)
+            if noid & 0x80000000:
+                soff = base + (noid & 0x7fffffff)
+                slen = struct.unpack_from("<H", data, soff)[0]
+                name = data[soff+2:soff+2+slen*2].decode("utf-16le")
+            else:
+                name = noid
+            out.append((name, dord))
+        return out
+    for tname, tval in read_dir(0):
+        if tname == "WINE_REGISTRY" and (tval & 0x80000000):
+            for rname, rval in read_dir(tval & 0x7fffffff):
+                if rname == 1 and (rval & 0x80000000):
+                    for lname, lval in read_dir(rval & 0x7fffffff):
+                        data_rva, sz, _, _ = struct.unpack_from("<IIII", data, base + lval)
+                        roff = rva_to_off(data_rva)
+                        return data[roff:roff+sz]
+    raise SystemExit(f"no WINE_REGISTRY in {path}")
+
+stock_rgs = extract_rgs(sys.argv[1])
+new_rgs = extract_rgs(sys.argv[2])
+assert stock_rgs == new_rgs, f"WINE_REGISTRY mismatch: {len(stock_rgs)} vs {len(new_rgs)}"
+for p in sys.argv[2:]:
+    d = open(p, "rb").read()
+    assert b"V\x00S\x00_\x00V\x00E\x00R\x00S\x00I\x00O\x00N\x00_\x00I\x00N\x00F\x00O" in d and b"\xbd\x04\xef\xfe" in d, f"missing VS_VERSION_INFO in {p}"
+    print(f"VERIFIED VS_VERSION_INFO: {p}")
+print(f"VERIFIED WINE_REGISTRY exact byte match: {len(new_rgs)} bytes")
+def has_named_rgs(path, target):
+    data = open(path, "rb").read()
+    e_lfanew = struct.unpack_from("<I", data, 0x3c)[0]
+    n_sec = struct.unpack_from("<H", data, e_lfanew + 6)[0]
+    opt_sz = struct.unpack_from("<H", data, e_lfanew + 20)[0]
+    rsrc_rva, _ = struct.unpack_from("<II", data, e_lfanew + 24 + 112 + 16)
+    secs = [struct.unpack_from("<4I", data, e_lfanew + 24 + opt_sz + i * 40 + 8) for i in range(n_sec)]
+    def rva_to_off(rva):
+        for vsz, va, rsz, roff in secs:
+            if va <= rva < va + max(vsz, rsz):
+                return roff + (rva - va)
+        raise SystemExit(f"unmapped rva {rva:#x}")
+    base = rva_to_off(rsrc_rva)
+    def read_dir(off):
+        _, _, _, _, n_named, n_id = struct.unpack_from("<IIHHHH", data, base + off)
+        out = []
+        for i in range(n_named + n_id):
+            noid, dord = struct.unpack_from("<II", data, base + off + 16 + i * 8)
+            if noid & 0x80000000:
+                soff = base + (noid & 0x7fffffff)
+                slen = struct.unpack_from("<H", data, soff)[0]
+                name = data[soff+2:soff+2+slen*2].decode("utf-16le")
+            else:
+                name = noid
+            out.append((name, dord))
+        return out
+    for tname, tval in read_dir(0):
+        if tname == "WINE_REGISTRY" and (tval & 0x80000000):
+            for rname, _ in read_dir(tval & 0x7fffffff):
+                if rname == target:
+                    return True
+    return False
+assert has_named_rgs(sys.argv[4], "MSCTF_CLASSES_R_RES"), f"missing MSCTF_CLASSES_R_RES in {sys.argv[4]}"
+print(f"VERIFIED WINE_REGISTRY MSCTF_CLASSES_R_RES: {sys.argv[4]}")
+assert has_named_rgs(sys.argv[5], "COMDLG32_CLASSES_R_RES"), f"missing COMDLG32_CLASSES_R_RES in {sys.argv[5]}"
+print(f"VERIFIED WINE_REGISTRY COMDLG32_CLASSES_R_RES: {sys.argv[5]}")
+PY

@@ -75,7 +75,15 @@ class Input:
 
 
 def windows():
-    return subprocess.check_output(["xwininfo", "-root", "-tree"], text=True, timeout=5)
+    # A splash screen can disappear while xwininfo is traversing the tree.
+    for attempt in range(3):
+        result = subprocess.run(["xwininfo", "-root", "-tree"], text=True,
+                                capture_output=True, timeout=5)
+        if result.returncode == 0:
+            return result.stdout
+        if "BadWindow" not in result.stderr or attempt == 2:
+            raise RuntimeError(result.stderr.strip() or "xwininfo failed")
+        time.sleep(0.1)
 
 
 def wait_for_view(app, process, ui, docs):
@@ -129,6 +137,12 @@ def wait_for_view(app, process, ui, docs):
         screen = ImageGrab.grab()
         if docs:
             failed = mismatches(app, screen, reference)
+            if app == "POWERPNT" and failed == ["thumbnail"] and not selected:
+                # The first-run recording tip sometimes leaves the slide pane blank.
+                ui.click(108, 261)
+                selected = True
+                time.sleep(0.8)
+                continue
             if failed:
                 reason = "render mismatch " + ", ".join(failed)
                 continue

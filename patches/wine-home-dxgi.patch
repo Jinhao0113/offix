@@ -1,0 +1,68 @@
+--- a/dlls/dxgi/dxgi_private.h
++++ b/dlls/dxgi/dxgi_private.h
+@@ -186,6 +186,7 @@
+     IDXGIOutput *target;
+     LONG present_count;
+     LONG in_set_fullscreen_state;
++    struct wined3d_device *wined3d_device;
+ };
+ 
+ HRESULT d3d11_swapchain_init(struct d3d11_swapchain *swapchain, struct dxgi_device *device,
+--- a/dlls/dxgi/swapchain.c
++++ b/dlls/dxgi/swapchain.c
+@@ -348,7 +348,34 @@
+     if (hr == WINED3DOK_PRESENT_OCCLUDED)
+         return DXGI_STATUS_OCCLUDED;
+     if (SUCCEEDED(hr))
++    {
++        struct wined3d_swapchain_desc desc;
++
++        /* Keep distinct backbuffers while preserving the presented frame in the
++         * newly rotated back buffer 0 so dirty-rect updates never flicker and
++         * clearing alternate buffers never erases popup contents. */
++        wined3d_mutex_lock();
++        wined3d_swapchain_get_desc(swapchain->wined3d_swapchain, &desc);
++        if (desc.backbuffer_count >= 2
++                && (desc.swap_effect == WINED3D_SWAP_EFFECT_FLIP_SEQUENTIAL
++                    || desc.swap_effect == WINED3D_SWAP_EFFECT_FLIP_DISCARD
++                    || desc.swap_effect == WINED3D_SWAP_EFFECT_SEQUENTIAL))
++        {
++            struct wined3d_texture *dst = wined3d_swapchain_get_back_buffer(swapchain->wined3d_swapchain, 0);
++            struct wined3d_texture *src = wined3d_swapchain_get_back_buffer(swapchain->wined3d_swapchain,
++                    desc.backbuffer_count - 1);
++            if (dst && src && dst != src && swapchain->wined3d_device)
++            {
++                struct wined3d_device_context *ctx = wined3d_device_get_immediate_context(swapchain->wined3d_device);
++                if (ctx)
++                    wined3d_device_context_copy_resource(ctx,
++                            wined3d_texture_get_resource(dst),
++                            wined3d_texture_get_resource(src));
++            }
++        }
++        wined3d_mutex_unlock();
+         InterlockedIncrement(&swapchain->present_count);
++    }
+     return hr;
+ }
+ 
+@@ -751,8 +775,10 @@
+     TRACE("iface %p, sync_interval %u, flags %#x, present_parameters %p.\n",
+             iface, sync_interval, flags, present_parameters);
+ 
+-    if (present_parameters)
+-        FIXME("Ignored present parameters %p.\n", present_parameters);
++    if (present_parameters && present_parameters->pScrollRect)
++        FIXME("Ignoring scroll rect in present_parameters %p.\n", present_parameters);
++    else if (present_parameters)
++        TRACE("Post-present copy preserves regions outside dirty rects (%p).\n", present_parameters);
+ 
+     return d3d11_swapchain_present(swapchain, sync_interval, flags);
+ }
+@@ -1073,6 +1099,7 @@
+     if (!desc->windowed && (!desc->backbuffer_width || !desc->backbuffer_height))
+         FIXME("Fullscreen swapchain with back buffer width/height equal to 0 not supported properly.\n");
+ 
++    swapchain->wined3d_device = device->wined3d_device;
+     fullscreen = !desc->windowed;
+     desc->windowed = TRUE;
+     if (FAILED(hr = wined3d_swapchain_create(device->wined3d_device, desc, &swapchain->state_parent,

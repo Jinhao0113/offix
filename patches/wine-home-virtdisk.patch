@@ -1,0 +1,11 @@
+--- a/dlls/virtdisk/virtdisk_main.c
++++ b/dlls/virtdisk/virtdisk_main.c
+@@ -42,7 +42,7 @@ DWORD WINAPI GetStorageDependencyInformation(HANDLE obj, GET_STORAGE_DEPENDENCY_
+ 
+     info->NumberEntries = 0;
+ 
+-    return ERROR_SUCCESS;
++    return ERROR_VIRTDISK_NOT_VIRTUAL_DISK;
+ }
+ 
+ DWORD WINAPI OpenVirtualDisk(VIRTUAL_STORAGE_TYPE *type, const WCHAR *path, VIRTUAL_DISK_ACCESS_MASK mask, OPEN_VIRTUAL_DISK_FLAG flags,

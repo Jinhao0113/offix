@@ -1,4 +1,4 @@
-"""Verify offline editing, saving, and persistence of OOXML files in activated Wine Office 2024 LTSC."""
+"""Verify Office 2024 editing and OOXML persistence in a private Wine display."""
 import ctypes as ct
 from pathlib import Path
 import re
@@ -12,8 +12,8 @@ from PIL import ImageGrab
 
 OFFICE = r"C:\Program Files\Microsoft Office\root\Office16"
 APPS = {"WINWORD": "docx", "EXCEL": "xlsx", "POWERPNT": "pptx"}
-WORD_MARKER = "WineLTSC2024WordEdit"
-PPT_MARKER = "WineLTSC2024PPTEdit"
+WORD_MARKER = "WineOffice2024WordEdit"
+PPT_MARKER = "WineOffice2024PPTEdit"
 
 
 class Input:
@@ -43,7 +43,7 @@ class Input:
     def type_ascii(self, text):
         shift = self.x.XKeysymToKeycode(self.display, self.x.XStringToKeysym(b"Shift_L"))
         for ch in text:
-            ks = self.x.XStringToKeysym(ch.encode())
+            ks = self.x.XStringToKeysym(b"space" if ch == " " else ch.encode())
             code = self.x.XKeysymToKeycode(self.display, ks)
             need_shift = ch.isupper()
             if need_shift:
@@ -73,7 +73,9 @@ def wait_for_main(app, process, ui):
         if process.poll() is not None:
             raise RuntimeError(f"{app} exited early, status {process.returncode}")
         tree = windows()
-        if "WineDbg" in tree:
+        if '"登录以设置 Office"' in tree:
+            raise RuntimeError(f"{app} requires sign-in before the edit test")
+        if "WineDbg" in tree or '"winedbg.exe"' in tree:
             raise RuntimeError(f"{app} entered WineDbg")
         dialog = re.search(r'"(Microsoft 尊重你的隐私 *|一起变得更好|助推你的体验|查看全新外观)"'
                            rf': \("{app.lower()}\.exe" .*?\)  +(\d+)x(\d+)\+(\d+)\+(\d+)', tree)
@@ -110,9 +112,29 @@ def handle_save_prompt_and_wait(app, process, ui):
         return process.wait(timeout=10)
     except subprocess.TimeoutExpired:
         tree = windows()
+        if "WineDbg" in tree or '"winedbg.exe"' in tree:
+            ImageGrab.grab().save(f"{app}-close-dialog.png")
+            Path(f"{app}-close-dialog.txt").write_text(tree)
+            raise RuntimeError(f"{app} entered WineDbg while closing")
+        main_open = any(
+            f'("{app.lower()}.exe"' in line and '"test ' in line
+            for line in tree.splitlines()
+        )
+        if not main_open:
+            try:
+                return process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                print(f"{app} main window already closed; terminating lingering background helpers")
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+                return 0
         ImageGrab.grab().save(f"{app}-close-dialog.png")
         Path(f"{app}-close-dialog.txt").write_text(tree)
-        # Press Enter or 's' if Office shows a Save confirmation dialog
+        # Press Enter if Office shows a Save confirmation dialog
         ui.key_combo("Return")
         return process.wait(timeout=15)
 
@@ -174,8 +196,10 @@ def run_app_edit(app, ext, ui, capture_only=False):
                     ui.type_ascii(" " + WORD_MARKER)
                     time.sleep(0.8)
                 elif app == "EXCEL":
-                    # Click B2 directly (row 2 is above B3 at y=312)
-                    ui.click(200, 287)
+                    # The activation banner moves the grid. Navigate from A1.
+                    ui.key_combo("Control_L", "Home")
+                    ui.key_combo("Right")
+                    ui.key_combo("Down")
                     time.sleep(0.5)
                     ui.type_ascii("10")
                     time.sleep(0.4)

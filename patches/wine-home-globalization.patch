@@ -1,0 +1,78 @@
+--- a/dlls/windows.globalization/main.c
++++ b/dlls/windows.globalization/main.c
+@@ -406,6 +406,7 @@
+ {
+     IActivationFactory IActivationFactory_iface;
+     ILanguageFactory ILanguageFactory_iface;
++    ILanguageStatics ILanguageStatics_iface;
+     LONG ref;
+ };
+ 
+@@ -837,6 +838,13 @@
+         return S_OK;
+     }
+ 
++    if (IsEqualGUID(iid, &IID_ILanguageStatics))
++    {
++        IUnknown_AddRef(iface);
++        *out = &factory->ILanguageStatics_iface;
++        return S_OK;
++    }
++
+     FIXME("%s not implemented, returning E_NOINTERFACE.\n", debugstr_guid(iid));
+     *out = NULL;
+     return E_NOINTERFACE;
+@@ -947,10 +955,53 @@
+     language_factory_CreateLanguage,
+ };
+ 
++DEFINE_IINSPECTABLE(language_statics, ILanguageStatics, struct language_factory, IActivationFactory_iface)
++
++static HRESULT STDMETHODCALLTYPE language_statics_IsWellFormed(
++        ILanguageStatics *iface, HSTRING tag, boolean *result)
++{
++    UINT32 len = 0;
++    const WCHAR *name = tag ? WindowsGetStringRawBuffer(tag, &len) : NULL;
++
++    TRACE("iface %p, tag %s, result %p.\n", iface, debugstr_hstring(tag), result);
++
++    if (!result) return E_POINTER;
++    *result = (name && len > 0 && len < LOCALE_NAME_MAX_LENGTH);
++    return S_OK;
++}
++
++static HRESULT STDMETHODCALLTYPE language_statics_get_CurrentInputMethodLanguageTag(
++        ILanguageStatics *iface, HSTRING *value)
++{
++    WCHAR tag[LOCALE_NAME_MAX_LENGTH];
++
++    TRACE("iface %p, value %p.\n", iface, value);
++
++    if (!value) return E_POINTER;
++    if (!GetUserDefaultLocaleName(tag, ARRAY_SIZE(tag)) || !tag[0])
++        wcscpy(tag, L"en-US");
++    return WindowsCreateString(tag, wcslen(tag), value);
++}
++
++static const struct ILanguageStaticsVtbl language_statics_vtbl =
++{
++    language_statics_QueryInterface,
++    language_statics_AddRef,
++    language_statics_Release,
++    /* IInspectable methods */
++    language_statics_GetIids,
++    language_statics_GetRuntimeClassName,
++    language_statics_GetTrustLevel,
++    /* ILanguageStatics methods */
++    language_statics_IsWellFormed,
++    language_statics_get_CurrentInputMethodLanguageTag,
++};
++
+ static struct language_factory language_factory =
+ {
+     {&activation_factory_language_vtbl},
+     {&language_factory_vtbl},
++    {&language_statics_vtbl},
+     0
+ };
+ 

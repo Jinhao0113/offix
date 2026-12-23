@@ -1,0 +1,25 @@
+#!/bin/bash
+# Fetch and pin the two browser runtimes used by the Home sign-in UI.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local/home-deps
+cd .local/home-deps
+fetch() {
+  local name=$1 sha=$2 url=$3
+  if [[ ! -f $name ]]; then
+    curl --proto '=https' -fLSs --retry 3 "$url" -o "$name.part"
+    echo "$sha  $name.part" | sha256sum -c -
+    mv "$name.part" "$name"
+  fi
+  echo "$sha  $name" | sha256sum -c -
+}
+
+gecko=wine-gecko-2.47.4-x86_64
+fetch gecko.tar.xz fd88fc7e537d058d7a8abf0c1ebc90c574892a466de86706a26d254710a82814 \
+  "https://dl.winehq.org/wine/wine-gecko/2.47.4/$gecko.tar.xz"
+if [[ ! -f $gecko/xul.dll ]]; then
+  tar -xf gecko.tar.xz
+fi
+fetch webview.exe 3676000d661ef2532b384d985c4e508862f3f7c0426a9e7c66895c28d9f0c8ac \
+  'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dce095bb-66f3-4fd6-b0f0-fe4592ee7bc4/MicrosoftEdgeWebView2RuntimeInstallerX64.exe'

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Pinned, x64 zh-CN Home 2024 Current-channel media for the offline ODT run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+manifest=$PWD/lab/home-current.sha256
+cdn=https://officecdn.microsoft.com/pr/492350f6-3a01-4f97-b9c0-c7c6ddf67d60/Office/Data
+mkdir -p .local/home-current/Office/Data
+cd .local/home-current/Office/Data
+while read -r hash name; do
+  if [[ ! -f $name ]]; then
+    mkdir -p "$(dirname "$name")"
+    for attempt in {1..40}; do
+      curl --proto '=https' -fLsS -C - "$cdn/$name" -o "$name.part" && break
+      sleep 2
+    done
+    echo "$hash  $name.part" | sha256sum -c -
+    mv "$name.part" "$name"
+  fi
+  echo "$hash  $name" | sha256sum -c -
+done <"$manifest"
+cp v64_16.0.20625.20262.cab v64.cab
