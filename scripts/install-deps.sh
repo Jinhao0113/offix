@@ -71,6 +71,8 @@ APT_PACKAGES=(
   x11-xserver-utils
   xvfb
   fonts-noto-cjk
+  libharfbuzz-subset0
+  libharfbuzz-dev
 )
 
 is_debian_like() {
