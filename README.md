@@ -1,4 +1,4 @@
-# Office 2024 on Linux
+# Offix — Office 2024 on Linux
 
 Run **Microsoft Office Home 2024 (Word, Excel, PowerPoint)** on Linux using a self-maintained Wine branch (`wine/` submodule, branch `office-2024`, based on `wine-12.0-rc3`), complete with a one-click installer and native Linux desktop integration (Dock launchers, official app & document icons, default file associations, native file chooser & file manager bridge, HiDPI scaling, and CJK IME support).
 
@@ -32,8 +32,8 @@ See [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for full scope and limitations, [do
 ## Quick Start (One-Click Install)
 
 ```bash
-git clone --recurse-submodules https://github.com/Jinhao0113/office-for-linux.git
-cd office-for-linux
+git clone --recurse-submodules https://github.com/Jinhao0113/offix.git
+cd offix
 ./install.sh
 ```
 
@@ -97,7 +97,7 @@ Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are als
 
 ## Maintaining the Wine Branch
 
-All Wine modifications live on the `office-2024` branch inside the `wine/` submodule (upstream remote `upstream` -> `https://github.com/wine-mirror/wine.git`, fork remote `origin` -> `https://github.com/Jinhao0113/wine.git`):
+All Wine modifications live on the `office-2024` branch inside the `wine/` submodule (upstream remote `upstream` -> `https://github.com/wine-mirror/wine.git`, fork remote `origin` -> `https://github.com/Jinhao0113/offix-wine.git`):
 
 ```bash
 cd wine
