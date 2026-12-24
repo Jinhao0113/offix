@@ -7,3 +7,6 @@
 /vm/
 /source/
 __pycache__/
+*.pyc
+.office-session.sock
+desktop-state.json

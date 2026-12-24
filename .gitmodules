@@ -1,0 +1,4 @@
+[submodule "wine"]
+	path = wine
+	url = https://github.com/Jinhao0113/wine.git
+	branch = office-2024
