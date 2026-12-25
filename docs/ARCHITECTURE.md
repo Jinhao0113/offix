@@ -3,61 +3,109 @@
 ## Repository Layout
 
 ```text
-office-for-linux/
-├── wine/                          # Git submodule: self-maintained Wine fork (branch: office-2024)
+offix/
+├── wine/                              # Git submodule: offix-wine (branch: office-2024, base: wine-12.0-rc3)
 ├── bin/
-│   └── office2024                 # Unified CLI & desktop launcher (symlinked to ~/.local/bin)
+│   └── office2024                     # Unified CLI & desktop launcher (symlinked to ~/.local/bin)
 ├── runtime/
-│   ├── sandbox.sh                 # Bubblewrap (bwrap) isolation wrapper using $OFFICE_DATA_DIR/wine
-│   ├── office-start.sh            # Inside-sandbox registry, locale, font, VBA MSI & service startup
-│   ├── session.py                 # Single-session AF_UNIX launcher supporting paths & file:// URIs
-│   ├── host-ui-bridge.py          # Host-side token-auth Portal FileChooser & Nautilus IPC bridge
-│   ├── register-vba-msi.py        # Idempotent VBAFiles* MSI / FeatureListForC2RGimme registration
-│   ├── home-config.sh             # One-time Gecko, WebView2 159, OneAuth & graphics setup
-│   ├── fontconfig-grayscale.conf  # Grayscale AA fontconfig override
-│   ├── xresources-grayscale       # Xft.rgba: none override
-│   ├── sandbox-xdg-open           # Safe no-op xdg-open wrapper inside bwrap
-│   └── odt/home-current.xml       # Offline ODT config for Home 2024 Current zh-CN
+│   ├── sandbox.sh                     # Bubblewrap (bwrap) isolation wrapper using $OFFICE_DATA_DIR/wine
+│   ├── office-start.sh                # Inside-sandbox drivers, registry, locale, font, VBA MSI & services
+│   ├── session.py                     # Single-session AF_UNIX launcher (paths, file:// URIs, activation token)
+│   ├── host-ui-bridge.py              # Host-side token-auth Portal FileChooser & Nautilus IPC bridge
+│   ├── register-vba-msi.py            # Idempotent VBAFiles* MSI / FeatureListForC2RGimme registration
+│   ├── home-config.sh                 # One-time GeckoPath, WebView2 159, OneAuth, Wayland AppId & graphics setup
+│   ├── fontconfig-grayscale.conf      # Grayscale AA fontconfig override
+│   ├── xresources-grayscale           # Xft.rgba: none override (X11 fallback)
+│   ├── sandbox-xdg-open               # Safe no-op xdg-open wrapper inside bwrap
+│   └── odt/home-current.xml           # Offline ODT config for Home 2024 Current zh-CN
 ├── scripts/
-│   ├── install-deps.sh            # Distro package installer (--check supported)
-│   ├── build-wine.sh              # Full WoW64 Wine build & PE resource/export verification
-│   ├── fetch-media.sh             # Official downloads with SHA-256 verification & cache reuse
-│   ├── setup-prefix.sh            # Non-destructive profile migration or fresh offline ODT install
-│   ├── extract-icons.py           # Pure-Python PE RT_GROUP_ICON -> hicolor PNG extractor
-│   └── desktop-integration.py     # .desktop, MIME icon XML, default handlers, GNOME Dock pinning
+│   ├── install-deps.sh                # Distro package installer (--check supported)
+│   ├── build-wine.sh                  # Full WoW64 Wine build, sysroot fallback & PE export/resource verification
+│   ├── fetch-media.sh                 # Official downloads with SHA-256 verification & cache reuse
+│   ├── setup-prefix.sh                # Non-destructive profile migration or fresh offline ODT install
+│   ├── extract-icons.py               # Pure-Python PE RT_GROUP_ICON -> hicolor PNG extractor
+│   └── desktop-integration.py         # .desktop, MIME icon XML, default handlers, GNOME Dock pinning
 ├── manifests/
-│   ├── home-current.sha256        # Pinned Office Home 2024 Current (16.0.20625.20262) media
-│   └── runtimes.sha256            # Pinned MSXML6 SP2, Wine Gecko 2.47.4, Edge WebView2 159
+│   ├── home-current.sha256            # Pinned Office Home 2024 Current (16.0.20625.20262) media
+│   └── runtimes.sha256                # Pinned MSXML6 SP2, Wine Gecko 2.47.4, Edge WebView2 159
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── BOUNDARIES.md
-├── research/                      # Archived LTSC/KMS/VM/regression experiments
-├── evidence/                      # Historical screenshots and verification logs
-├── install.sh                     # One-click reproducible installer
-└── uninstall.sh                   # Clean uninstaller (restores MIME defaults & Dock)
+├── research/
+│   ├── check-wayland-office.py        # End-to-end pure-Wayland verification suite (IME/clipboard/HiDPI/save)
+│   ├── wayland-test-compositor.c      # Headless Wayland compositor for automated verification
+│   ├── macro-stress/                  # Heavy VBA/COM/ADODB/PDF stress test suite
+│   ├── check-home-login.py            # Automated Home 2024 OneAuth sign-in probe
+│   ├── check-edit-save.py             # Edit/save persistence check
+│   └── ...                            # Archived phase 1–4 LTSC/KMS/VM/regression tools
+├── evidence/                          # Historical screenshots and verification logs
+├── RESEARCH.md                        # Archived Chinese research report (phases 1–5)
+├── install.sh                         # One-click reproducible installer
+└── uninstall.sh                       # Clean uninstaller (restores MIME defaults & Dock)
 ```
 
-## Self-Maintained Wine Branch (`wine/`, branch `office-2024`)
+## Self-Maintained Wine Branch (`wine/`, `offix-wine` branch `office-2024`)
 
-Instead of maintaining external `.patch` files, `lab/*.sha256` source excerpts, binary byte-patches (`combase.dll`), or forwarding shims (`officecompat.dll`), all changes live directly in git commits on top of upstream tag `wine-12.0-rc3`:
+All Wine fixes live directly as git commits on top of upstream tag `wine-12.0-rc3` (no external `.patch` queue, no binary byte-patches, no forwarding shims):
 
-1. `sppc/slc` — License store, `pkeyconfig-office.xrm-ms` validation, KMS v6 client (honest `SL_E_NOT_SUPPORTED` for `SLSetAuthenticationData`).
-2. `efswrt` — `Windows.Security.EnterpriseData.ProtectionPolicyManager` WinRT stub (registered in `configure.ac`).
-3. `wbemprox/wbemdisp/wscript` — `SoftwareLicensingProduct`/`Service` WMI classes, `DISPATCH_METHOD`, `IServiceProvider`.
-4. `combase` — `CoRegisterActivationFilter` returns `S_OK` in C source (replaces binary byte-patch).
-5. `wintrust/virtdisk/xmllite` — `SoftpubCleanup` handle fix, `ERROR_VIRTDISK_NOT_VIRTUAL_DISK`, `IXmlWriter` `xmlns` deduplication.
-6. `kernel32/kernelbase/user32` — `SetFileShortNameW/A`, `FindPackagesByPackageFamily`, `QueueUserAPC2` guard, `COREWEBVIEW2_FORCED_HOSTING_MODE` ignore, `VS_VERSION_INFO 10.0.19045.5796` (keeping `WINE_REGISTRY`), and native `user32` `CalculatePopupWindowPosition` / `InheritWindowMonitor` (replaces `officecompat.dll`).
-7. `windows.globalization/windows.web` — `ILanguageStatics` and JSON object/array serialization.
-8. `wininet/winhttp` — Accept OneAuth tuning options.
-9. `d2d1/dxgi` — HiDPI clip transform order, pixel unit mode, SVG root element, command list/effect playback, configurable AA, flip swapchain distinct backbuffer copy.
-10. `msctf/dwmapi` — TSF caret spot bridge to XIM and outer Office border stripping under `OFFICE_UNDECORATED=1`.
-11. `comdlg32/explorer/winecfg` + `po/zh_CN.po` — Native `xdg-desktop-portal` FileChooser & Nautilus bridge, modernized fallback dialog, and Chinese `winecfg` options.
-12. `build` — Regenerated `configure` for `dlls/efswrt`.
+### 1. Licensing, WinRT & WMI
+- **`sppc/slc`** — License store, `pkeyconfig-office.xrm-ms` validation, KMS v6 client, and honest `SL_E_NOT_SUPPORTED` for `SLSetAuthenticationData`.
+- **`efswrt`** — `Windows.Security.EnterpriseData.ProtectionPolicyManager` WinRT stub (registered in `configure.ac`).
+- **`wbemprox/wbemdisp/wscript`** — `SoftwareLicensingProduct`/`Service` WMI classes, `DISPATCH_METHOD`, and `IServiceProvider`.
 
-## Runtime Data Layout (`$OFFICE_DATA_DIR`, default `~/.local/share/office-for-linux`)
+### 2. Core Win32, COM, Automation & Networking
+- **`combase/oleaut32`** — `CoRegisterActivationFilter` returns `S_OK`, STA shutdown & cross-thread stub release fixes, typelib vft scaling, and out-of-proc `Invoke` leak fix.
+- **`kernel32/kernelbase/user32`** — `SetFileShortNameW/A`, `FindPackagesByPackageFamily`, `QueueUserAPC2` guard, `COREWEBVIEW2_FORCED_HOSTING_MODE` ignore, `VS_VERSION_INFO 10.0.19045.5796` (preserving `WINE_REGISTRY`), and native `user32` `CalculatePopupWindowPosition` / `InheritWindowMonitor`.
+- **`wintrust/virtdisk/xmllite`** — `SoftpubCleanup` handle fix, `ERROR_VIRTDISK_NOT_VIRTUAL_DISK`, and `IXmlWriter` `xmlns` deduplication.
+- **`windows.globalization/windows.web`** — `ILanguageStatics`, JSON object/array serialization, and `HttpBaseProtocolFilter` stub.
+- **`wininet/winhttp`** — OneAuth tuning options, in-flight socket I/O cancellation on handle close, and `receive_timeout` fallback.
+- **`msado15/shcore/shell32`** — `ADODB.Stream` encodings, memstream `Commit`, and `BindData2` fallback.
 
+### 3. Native Wayland Display & Desktop Integration
+- **`dlls/winewayland.drv`** (`xdg-activation-v1.xml`, `xdg-foreign-unstable-v2.xml`) — Child `client_surface` and popup `wl_subsurface` Z-order restacking, owned modal `xdg_toplevel_set_parent`, per-app desktop `app_id` mapping, `zxdg_exporter_v2` transient parent handle export, `xdg_activation_v1` focus activation, maximize/restore & fractional HiDPI geometry sync, `zwp_text_input_v3` IME HKL/cursor-rect handling, headless/DPMS output fallback, and multi-MIME clipboard support.
+- **`dlls/comdlg32/host_dialog.c`** — Native `xdg-desktop-portal` FileChooser parented via `wayland:<handle>` (`zxdg_exporter_v2`) or `x11:<xid>`.
+- **`dlls/dwmapi/dwmapi_main.c`** — Outer Office frame border stripping (`office_frame_wndproc_outer` / `OFFICE_UNDECORATED=1`) with work-area clipping guard.
+- **`dlls/msctf`** — TSF caret spot bridge to Wayland `zwp_text_input_v3` / XIM.
+- **`dlls/win32u/input.c`** — Non-blocking `WM_PALETTEISCHANGING` notification during window activation.
+- **`programs/explorer/desktop.c`** — Default graphics driver order updated to `mac,wayland,x11`.
+
+### 4. Dual Desktop UI Theme Engine & Settings
+- **`include/wine/modern_ui.h`** (registered in `include/Makefile.in`) — Shared theme tokens and style resolution (`MUI_STYLE_WIN10` vs `MUI_STYLE_GNOME`, controlled by `WINE_UI_STYLE` or `HKCU\Software\Wine\UI\Style`).
+- **`dlls/uxtheme`, `dlls/win32u/defwnd.c`** — Non-client frame, caption, and control theme painting.
+- **`dlls/user32`, `dlls/comctl32`, `dlls/comctl32_v6`** — Modernized button, combo, cursor/icon, message box, listview, progress bar, trackbar, and task dialog rendering.
+- **`dlls/credui`, `dlls/shell32`** — Updated credential dialogs, shell dialogs, file operation UI, and resources.
+- **`programs/wineboot`, `programs/winecfg`, `po/zh_CN.po`** — Restyled shutdown/boot UI, persistent display backend selector (`Wayland` / `Auto` / `X11`), UI style switcher (`Windows 10` / `GNOME`), Direct2D AA selector, and Chinese translations.
+
+### 5. Typography, Direct2D/DXGI & PDF/GDI+/EMF Rendering
+- **`dlls/dwrite`, `dlls/win32u/freetype.c`** — Quarter-pixel subpixel glyph origin caching and rasterization, `FT_Outline_EmboldenXY` stem darkening for small ppem, and legacy `GASP_DOGRAY` table bypass so smoothed fonts do not drop to 1-bit bitmaps.
+- **`dlls/d2d1`, `dlls/dxgi`** — HiDPI clip transform order, pixel unit mode, SVG root element, command list/effect playback with custom effect vertex shader & constant-buffer support, configurable analytical/4× MSAA antialiasing, and flip swapchain backbuffer copy preservation.
+- **`dlls/fontsub`** — HarfBuzz font subsetting for EMF-to-PDF export.
+- **`dlls/gdi32/emfdc.c`** — Respect `TA_UPDATECP` current position when recording `EMREXTTEXTOUTW` bounds.
+- **`dlls/gdiplus/{gdiplus_private.h,graphics.c,metafile.c}`** — Map `CoordinateSpaceDevice` <-> `WineCoordinateSpaceGdiDevice` in public `GdipTransformPoints` so `graphics->gdi_transform` is applied consistently with native Windows GDI+ (keeping internal callers on `gdip_transform_points` to avoid double-scaling), and accumulate `METAFILE_AdjustFrameRect` / `METAFILE_AdjustFramePath` bounds across EMF+ draw/fill records so `auto_frame` metafiles emit accurate `ENHMETAHEADER.rclFrame` bounds.
+
+### 6. Offline-Clean Runtime Addon Policy
+- **`dlls/appwiz.cpl`** (`addons.c` deleted; `Makefile.in`, `appwiz.c`, `appwiz.h`, `appwiz.rc`, `res.h` cleaned) — Removed all download URLs, download/SHA/install dialogs, and implicit `~/.cache/wine` MSI installation. `start_params()` logs a warning and returns `TRUE` for `install_gecko` / `install_mono` so `shell32/control.c` exits cleanly instead of opening Add/Remove Programs.
+- **`dlls/mshtml/nsembed.c`** — Deleted `install_wine_gecko()` and its call; kept `find_wine_gecko_reg()`, `find_wine_gecko_datadir()`, and `find_wine_gecko_unix()` so explicit local `GeckoPath` loading continues to work.
+- **`dlls/mscoree/mscoree_main.c`** — Deleted `invoke_appwiz()`; kept local runtime lookup helpers.
+
+## Runtime Architecture & Data Layout
+
+### Launch Flow
+1. **`bin/office2024`** resolves the display backend (`OFFICE_DISPLAY_BACKEND` -> `HKCU\Software\Wine\Drivers\DisplayBackend` -> `wayland`), detects the Wayland socket (or X11 fallback), and runs doctor/desktop/settings subcommands.
+2. **`runtime/host-ui-bridge.py`** serves token-authenticated localhost IPC for native `xdg-desktop-portal` file dialogs and Nautilus.
+3. **`runtime/sandbox.sh`** mounts `$OFFICE_DATA_DIR/wine`, the active Wayland (or X11) socket, selected GPU DRM node, `/dev/shm`, user fonts, and document paths into an isolated `bwrap` sandbox.
+4. **`runtime/office-start.sh`** configures the active graphics driver (`wayland` with per-app `AppId`, or `x11`), DPI, grayscale fontconfig, VBA MSI registrations, and service startup order (`SamSs` -> `ClickToRunSvc`).
+5. **`runtime/session.py`** reuses a single running Wine session over an `AF_UNIX` socket, forwarding document paths, `file://` URIs, and `XDG_ACTIVATION_TOKEN`.
+
+### `$OFFICE_DATA_DIR` (default: `~/.local/share/office-for-linux`)
 - `wine/` — Installed custom WoW64 Wine (`bin/`, `lib/wine/x86_64-windows/`, `lib/wine/i386-windows/`, `lib/wine/x86_64-unix/`).
 - `cache/` — SHA-256 verified downloads (MSXML6 SP2, Gecko 2.47.4, WebView2 159, ODT, Office media).
 - `base/` — Clean post-install Office Home 2024 prefix snapshot.
 - `profile/` — Live interactive user prefix (account sign-in, recent docs, preferences).
 - `desktop-state.json` — Saved previous MIME default handlers and GNOME Dock entries for lossless rollback.
+
+## Verification Suites
+
+- **`office2024 doctor`** — Verifies custom Wine binaries (including `winewayland.so`/`.drv`), prefix integrity, desktop icons, MIME defaults, Dock pinning, and display configuration.
+- **`research/check-wayland-office.py` + `research/wayland-test-compositor.c`** — Headless pure-Wayland verification (`DISPLAY` unset): zero `winex11.so`, `app_id`, `zxdg_exporter_v2`, `xdg_activation_v1`, borderless maximize/restore, `zwp_text_input_v3` CJK IME + TSF caret tracking, `wl_data_device` clipboard, 200% fractional HiDPI, and OOXML edit/save persistence.
+- **`research/macro-stress/`** — Heavy VBA/COM/ADODB/PDF stress suite.

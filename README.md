@@ -1,33 +1,39 @@
-# Offix — Office 2024 on Linux
+# Offix — Microsoft Office 2024 on Linux
 
-Run **Microsoft Office Home 2024 (Word, Excel, PowerPoint)** on Linux using a self-maintained Wine branch (`wine/` submodule, branch `office-2024`, based on `wine-12.0-rc3`), complete with a one-click installer and native Linux desktop integration (Dock launchers, official app & document icons, default file associations, native file chooser & file manager bridge, HiDPI scaling, and CJK IME support).
+Run **Microsoft Office Home 2024 (Word, Excel, PowerPoint)** on Linux using the self-maintained **`offix-wine`** WoW64 branch (`wine/` submodule, branch `office-2024`, based on `wine-12.0-rc3`), complete with a one-click installer, native Wayland rendering, dual Windows 10 / GNOME UI theming, and seamless Linux desktop integration.
 
-> **Note:** Editing documents requires a genuine **Microsoft Office Home 2024 Retail** license bound to your personal Microsoft account at <https://setup.office.com>. This project does **not** bypass licensing or include proprietary Microsoft assets.
+> **Licensing Notice:** Editing documents requires a genuine **Microsoft Office Home 2024 Retail** license redeemed to your personal Microsoft account at <https://setup.office.com>. This project does **not** bypass licensing or redistribute proprietary Microsoft assets.
 
-See [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for full scope and limitations, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repo and Wine branch layout, and [RESEARCH.md](RESEARCH.md) for historical research notes and evidence.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repository and `offix-wine` subsystem layout, [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for full scope and limitations, and [RESEARCH.md](RESEARCH.md) for archived Chinese research notes and evidence.
 
-## What Works
+## Key Capabilities
 
-- **Self-maintained WoW64 Wine branch (`wine/`)**: Full `i386,x86_64` build from source with all fixes maintained directly as git commits on `office-2024` (no patch queue, no binary byte-patches, no external `officecompat.dll`).
-- **OneAuth + Edge WebView2 159 sign-in**: Passes Word/Excel/PowerPoint sign-in flow up to the Microsoft personal account verification page.
-- **Native Linux desktop integration**:
-  - Multi-resolution official app and document icons extracted locally from your installed Office 2024 prefix into `~/.local/share/icons/hicolor/`.
-  - Custom MIME `<icon name="..."/>` overrides (`~/.local/share/mime/packages/office-for-linux.xml`) so `.docx`, `.xlsx`, `.pptx`, and legacy formats show Office icons even under Ubuntu's `Yaru` theme.
-  - Freedesktop `.desktop` launchers with accurate `StartupWMClass` (`winword.exe`, `excel.exe`, `powerpnt.exe`) pinned to GNOME Dock.
-  - Default file handlers for Microsoft Office formats (with automatic backup & restore on uninstall).
-- **Native UX inside Wine**:
-  - Ubuntu `xdg-desktop-portal` native Open/Save file chooser and Nautilus file manager bridge.
-  - Auto-detected HiDPI scaling (`96–192` DPI) and borderless Office window integration.
-  - CJK IME (XIM / IBus) caret spot positioning.
-  - Configurable Direct2D antialiasing and file dialog mode via `office2024 winecfg`.
-  - Single-session reuse across Word, Excel, and PowerPoint launches (`file://` URIs and Chinese paths supported).
+- **Self-maintained, offline-clean `offix-wine` branch (`wine/`)**:
+  - Full `i386,x86_64` WoW64 source build where every fix lives directly as clean git commits on `office-2024` (no patch queues, no binary byte-patches, no external `officecompat.dll`).
+  - **All automatic Gecko and Mono network downloads, download dialogs, and implicit `~/.cache/wine` MSI auto-installs removed** (`appwiz.cpl/addons.c` deleted, `mshtml` and `mscoree` auto-install hooks removed). Explicit local runtime lookup paths remain intact (such as Office 2024's pinned `GeckoPath = Z:\gecko`).
+- **Native Wayland display (`winewayland.drv`) by default**:
+  - Runs directly over Wayland without X11 or XWayland (`OFFICE_DISPLAY_BACKEND=wayland|auto|x11` remains configurable).
+  - Win32 child `client_surface` and popup `wl_subsurface` restacking (fixing Excel grid and Ribbon dropdowns), owned modal `xdg_toplevel_set_parent`, borderless Office framing, and maximize/restore geometry synchronization.
+  - Per-app desktop `app_id` mapping, `zxdg_exporter_v2` transient parent handles for native `xdg-desktop-portal` file dialogs, and `xdg_activation_v1` focus handoff across single-session launches.
+  - Fractional & integer HiDPI scaling (`96–192` DPI via `wp_fractional_scale_v1` + `wp_viewporter`), native `zwp_text_input_v3` CJK IME with TSF caret tracking, and multi-MIME Wayland clipboard (`UTF-8` plain text and `RTF`).
+- **Dual Desktop UI Theme Engine**:
+  - Switchable **Windows 10 Classic** and **Linux GNOME (Adwaita Light)** visual styles across Win32 frames, common controls, dialogs, `wineboot`, and `winecfg` (`WINE_UI_STYLE=win10|gnome` or via `office2024 winecfg`).
+- **Typography, Direct2D/DXGI & Scientific Vector Rendering**:
+  - DirectWrite quarter-pixel subpixel glyph positioning, FreeType stem darkening, and legacy `GASP_DOGRAY` table bypass so CJK and serif fonts stay smooth at desktop sizes.
+  - Direct2D custom effect shader & constant-buffer playback, SVG/command-list rendering, and configurable analytical shader / 4× MSAA antialiasing, plus flip swapchain copy preservation in `dxgi`.
+  - HarfBuzz font subsetting (`fontsub`) for EMF-to-PDF export.
+  - Root-cause **GDI+/EMF+ fixes**: `GdipTransformPoints` device-space `gdi_transform` mapping, EMF+ `auto_frame` bounds accumulation across draw/fill records, and `TA_UPDATECP` text bounds handling — verified on Office 2024 EMF/PDF rendering and OriginPro 2027 `page.aa=1` anti-aliased live canvas & PNG export without native `GdiPlus.dll`.
+- **Office 2024 OneAuth & Native Linux Desktop Integration**:
+  - Edge WebView2 159 sign-in flow up to the Microsoft personal account verification page.
+  - Multi-resolution official app and document icons extracted locally into `~/.local/share/icons/hicolor/`, with custom MIME `<icon name="..."/>` overrides under `~/.local/share/mime/packages/office-for-linux.xml`.
+  - Freedesktop `.desktop` launchers pinned to GNOME Dock with accurate `StartupWMClass` / `app_id`, default file associations (backed up and restored on uninstall), Ubuntu `xdg-desktop-portal` file chooser, Nautilus file manager bridge, and `bwrap` sandboxing with single-session reuse (`file://` URIs and Chinese paths supported).
 
 ## Requirements
 
-- `x86_64` Linux (tested on **Ubuntu 26.04 LTS**, GNOME Wayland/XWayland)
-- Local X11 or XWayland display
-- Genuine Microsoft Office Home 2024 Retail license (for edit mode)
-- Internet access for initial Wine submodule clone, build dependencies, and pinned official downloads
+- `x86_64` Linux (tested on **Ubuntu 26.04 LTS**, GNOME Wayland)
+- Local Wayland display (`WAYLAND_DISPLAY`; legacy X11/XWayland supported via `OFFICE_DISPLAY_BACKEND=x11` or `auto`)
+- Genuine Microsoft Office Home 2024 Retail license (for document editing)
+- Internet access for initial submodule clone, build dependencies, and pinned official downloads
 
 ## Quick Start (One-Click Install)
 
@@ -37,17 +43,17 @@ cd offix
 ./install.sh
 ```
 
-`install.sh` performs 6 idempotent steps:
+`install.sh` runs 6 idempotent steps:
 1. Installs required build and runtime packages (`scripts/install-deps.sh`).
-2. Builds and verifies full WoW64 Wine from `wine/` (`scripts/build-wine.sh`).
+2. Builds and verifies full WoW64 Wine from `wine/` (`scripts/build-wine.sh`, including automatic `libxkbregistry-dev` sysroot fallback on Ubuntu/Debian if headers are missing).
 3. Downloads and SHA-256 verifies MSXML6 SP2, Wine Gecko 2.47.4, Edge WebView2 159, Office Deployment Tool, and Office Home 2024 Current (`16.0.20625.20262`, zh-CN) (`scripts/fetch-media.sh`).
 4. Installs Office Home 2024 offline into `~/.local/share/office-for-linux/` (or non-destructively migrates an existing `.local/home2024/` profile) (`scripts/setup-prefix.sh`).
 5. Extracts official icons, installs `.desktop` files, registers MIME file icons, sets default handlers, and pins Word/Excel/PowerPoint to GNOME Dock (`scripts/desktop-integration.py`).
 6. Runs `office2024 doctor` to verify the full stack.
 
-Useful flags:
-- `./install.sh --skip-deps` — skip `apt-get` (for non-Debian distros with manually installed packages).
-- `./install.sh --no-default` — keep your existing default apps (still installs icons, MIME icons, and launchers).
+Useful installer flags:
+- `./install.sh --skip-deps` — skip `apt-get` (for non-Debian distributions with manually installed packages).
+- `./install.sh --no-default` — keep existing default apps (still installs icons, MIME icons, and launchers).
 - `./install.sh --no-dock` — do not pin launchers to GNOME Dock.
 - `./install.sh --rebuild-wine` — force rebuilding Wine even if the submodule commit is unchanged.
 - `./install.sh --fresh-prefix` — force a fresh offline Office installation.
@@ -55,14 +61,14 @@ Useful flags:
 
 ## Usage
 
-Launch from the GNOME Dock, application menu, file manager (double-clicking `.docx`/`.xlsx`/`.pptx`), or terminal:
+Launch from the GNOME Dock, application menu, file manager (double-clicking `.docx`, `.xlsx`, `.pptx`), or terminal:
 
 ```bash
 office2024 word [file ...]
 office2024 excel [file ...]
 office2024 powerpoint [file ...]
 office2024 open <file ...>        # Dispatch by extension (supports file:// URIs)
-office2024 winecfg                # Configure Direct2D AA & native file dialog mode
+office2024 winecfg                # Configure display backend, UI style, Direct2D AA & file dialogs
 office2024 explorer [path]        # Test Nautilus file manager bridge
 office2024 doctor                 # Check Wine, prefix, icons, defaults, Dock & display
 office2024 desktop status         # Inspect desktop integration status
@@ -70,18 +76,20 @@ office2024 desktop restore-default
 office2024 desktop unpin-dock
 ```
 
-Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are also symlinked into `~/.local/bin/`.
+Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are symlinked into `~/.local/bin/`.
 
 ### Environment Variables
 
 | Variable | Description |
 |---|---|
 | `OFFICE_DATA_DIR` | Data directory (default: `~/.local/share/office-for-linux`) |
-| `OFFICE_DPI` | Override DPI (`96`–`192`; auto-detected from `Xft.dpi`/GNOME) |
+| `OFFICE_DISPLAY_BACKEND` | Display backend override: `wayland` (default, pure Wayland without X11), `auto` (Wayland then X11), or `x11` (persisted via `office2024 winecfg`) |
+| `WINE_UI_STYLE` | Wine dual UI theme override: `win10` (Windows 10 Classic) or `gnome` (Linux GNOME / Adwaita Light); also configurable in `office2024 winecfg` |
+| `OFFICE_DPI` | Override DPI (`96`–`192`; auto-detected from Wayland/Mutter/GNOME) |
 | `OFFICE_GPU` | `auto` (default), `amd`, `nvidia`, or `all` |
 | `OFFICE_SWRAST=1` | Force Mesa software rendering |
 | `OFFICE_RENDERER` | Override WineD3D renderer (e.g. `vulkan`) |
-| `OFFICE_INPUT_STYLE` | `overthespot` (default), `onthespot`, `offthespot`, or `root` |
+| `OFFICE_INPUT_STYLE` | `overthespot` (default), `onthespot`, `offthespot`, or `root` (X11 fallback only) |
 | `OFFICE_FILE_DIALOG_MODE` | `native` (default), `auto`, or `wine` |
 | `OFFICE_EXPLORER_MODE` | `native` (default) or `wine` |
 | `OFFICE_KEEP_BORDER=1` | Keep Office's outer border strip |
@@ -89,24 +97,23 @@ Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are als
 
 ## Boundaries & Limitations
 
-- **Genuine Home 2024 Retail license required** for editing documents; redeem at <https://setup.office.com> before signing in (do not click "I have a product key").
+- **Genuine Home 2024 Retail license required** for editing; redeem at <https://setup.office.com> before signing in (do not click "I have a product key").
 - **LTSC KMS cannot unlock editing** due to Microsoft's `sppsvc.exe` RSA-2048 `SLSetAuthenticationData` authentication gate.
+- **No implicit Gecko/Mono downloads** — `offix-wine` never fetches or auto-installs Gecko/Mono at runtime; Office 2024 explicitly loads its SHA-256 verified local Gecko 2.47.4 via `GeckoPath = Z:\gecko`.
 - **Word, Excel, and PowerPoint only** — Outlook, Access, and OneNote are not targeted.
-- **X11/XWayland required**, hardware acceleration is disabled (`FakeTerminalServer=1`), and external links (`xdg-open`) are sandboxed.
-- See [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for the complete list.
+- See [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for the complete list of supported environments and trade-offs.
 
-## Maintaining the Wine Branch
+## Maintaining the `offix-wine` Submodule
 
-All Wine modifications live on the `office-2024` branch inside the `wine/` submodule (upstream remote `upstream` -> `https://github.com/wine-mirror/wine.git`, fork remote `origin` -> `https://github.com/Jinhao0113/offix-wine.git`):
+All Wine changes live on branch `office-2024` inside `wine/` (`origin` -> `https://github.com/Jinhao0113/offix-wine.git`, `upstream` -> `https://github.com/wine-mirror/wine.git`):
 
 ```bash
 cd wine
 git log --oneline wine-12.0-rc3..HEAD
-# To publish your fork:
-git push -u origin office-2024
+git push origin office-2024
 ```
 
-To rebuild after committing changes in `wine/`:
+Rebuild and verify after committing changes in `wine/`:
 
 ```bash
 ./scripts/build-wine.sh
@@ -128,4 +135,4 @@ To also delete `~/.local/share/office-for-linux` (custom Wine, cache, Office pre
 
 ## License
 
-Scripts and documentation are licensed under [MIT](LICENSE). The `wine/` submodule remains under LGPL-2.1-or-later. Microsoft Office 2024 and runtime installers remain proprietary Microsoft software and are not redistributed here.
+Offix scripts and documentation are licensed under [MIT](LICENSE). The `wine/` (`offix-wine`) submodule remains under LGPL-2.1-or-later. Microsoft Office 2024 and runtime installers remain proprietary Microsoft software and are not redistributed here.
