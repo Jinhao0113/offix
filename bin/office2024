@@ -49,7 +49,7 @@ Commands:
   excel [file ...]        Launch Microsoft Excel 2024 (optionally opening files)
   powerpoint [file ...]   Launch Microsoft PowerPoint 2024 (optionally opening files)
   open <file ...>         Open documents by extension (supports file:// URIs)
-  winecfg                 Open Office 2024 compatibility settings (AA, file dialogs)
+  winecfg                 Open Office 2024 settings (display backend, AA, file dialogs)
   explorer [path]         Test Wine Explorer / Ubuntu Nautilus file manager bridge
   desktop <subcommand>    install | remove | status | set-default | restore-default | pin-dock | unpin-dock
   doctor                  Check custom Wine, prefix, icons, MIME defaults, Dock, and display
@@ -58,11 +58,12 @@ Commands:
 
 Environment variables:
   OFFICE_DATA_DIR         Data root (default: ~/.local/share/office-for-linux)
-  OFFICE_DPI              Override DPI (96..192; auto-detected from Xft/GNOME)
+  OFFICE_DISPLAY_BACKEND  Override display backend: wayland | auto | x11 (default: winecfg or wayland)
+  OFFICE_DPI              Override DPI (96..192; auto-detected from Wayland/GNOME)
   OFFICE_GPU              auto | amd | nvidia | all
   OFFICE_SWRAST=1         Force Mesa software rendering
   OFFICE_RENDERER         Override WineD3D renderer (e.g. vulkan)
-  OFFICE_INPUT_STYLE      overthespot | onthespot | offthespot | root
+  OFFICE_INPUT_STYLE      overthespot | onthespot | offthespot | root (X11 fallback only)
   OFFICE_FILE_DIALOG_MODE native | auto | wine
   OFFICE_EXPLORER_MODE    native | wine
   OFFICE_KEEP_BORDER=1    Keep Office's outer border strip
@@ -70,6 +71,102 @@ Environment variables:
 EOF
   exit 0
 fi
+
+read_configured_display_backend() {
+  BACKEND_PREF="wayland"
+  BACKEND_SOURCE="default"
+  if [[ -n "${OFFICE_DISPLAY_BACKEND:-}" ]]; then
+    BACKEND_PREF="$OFFICE_DISPLAY_BACKEND"
+    BACKEND_SOURCE="env"
+    return 0
+  fi
+  local user_reg="$office_data_dir/profile/prefix/user.reg"
+  if [[ -f "$user_reg" ]]; then
+    local reg_val
+    reg_val="$(awk '
+      {
+        line = $0
+        sub(/\r$/, "", line)
+      }
+      line == "[Software\\\\Wine\\\\Drivers]" || index(line, "[Software\\\\Wine\\\\Drivers] ") == 1 {
+        in_sec = 1
+        next
+      }
+      substr(line, 1, 1) == "[" {
+        in_sec = 0
+      }
+      in_sec && index(line, "\"DisplayBackend\"=\"") == 1 {
+        val = substr(line, 19)
+        sub(/"[[:space:]]*$/, "", val)
+        print tolower(val)
+        exit
+      }
+    ' "$user_reg")"
+    case "$reg_val" in
+      wayland|auto|x11)
+        BACKEND_PREF="$reg_val"
+        BACKEND_SOURCE="winecfg"
+        ;;
+      wayland,x11|mac,wayland,x11)
+        BACKEND_PREF="auto"
+        BACKEND_SOURCE="winecfg"
+        ;;
+    esac
+  fi
+}
+
+detect_wayland_socket() {
+  local host_rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  local cand=""
+  WL_SOCKET_PATH=""
+  WL_DISPLAY_NAME=""
+
+  if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if [[ "$WAYLAND_DISPLAY" == /* ]]; then
+      cand="$WAYLAND_DISPLAY"
+    else
+      cand="$host_rt/$WAYLAND_DISPLAY"
+    fi
+    if [[ -S "$cand" ]]; then
+      WL_SOCKET_PATH="$cand"
+      WL_DISPLAY_NAME="$(basename "$cand")"
+      return 0
+    fi
+  fi
+
+  for cand in "$host_rt"/wayland-*; do
+    [[ "$cand" == *.lock ]] && continue
+    if [[ -S "$cand" && -O "$cand" ]]; then
+      WL_SOCKET_PATH="$cand"
+      WL_DISPLAY_NAME="$(basename "$cand")"
+      return 0
+    fi
+  done
+  return 1
+}
+
+detect_x11_socket() {
+  X11_SOCKET_PATH=""
+  if [[ ! "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
+    for sock in /tmp/.X11-unix/X*; do
+      if [[ -S "$sock" && -O "$sock" ]]; then
+        local num
+        num="$(basename "$sock")"
+        DISPLAY=":${num#X}"
+        export DISPLAY
+        break
+      fi
+    done
+  fi
+  if [[ "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
+    local cand="/tmp/.X11-unix/X${BASH_REMATCH[1]}"
+    if [[ -S "$cand" ]]; then
+      X11_SOCKET_PATH="$cand"
+      return 0
+    fi
+  fi
+  return 1
+}
 
 if [[ "$mode" == desktop ]]; then
   shift
@@ -96,18 +193,21 @@ if [[ "$mode" == doctor ]]; then
     echo "       Version: $("$wine_install/bin/wine" --version)"
   fi
   check_item "Wine kernelbase.dll exists" test -f "$wine_install/lib/wine/x86_64-windows/kernelbase.dll"
+  check_item "Wine Wayland driver (winewayland.so & .drv)" bash -c "test -f '$wine_install/lib/wine/x86_64-unix/winewayland.so' && test -f '$wine_install/lib/wine/x86_64-windows/winewayland.drv' && test -f '$wine_install/lib/wine/i386-windows/winewayland.drv'"
   check_item "Wine efswrt.dll (x86_64 & i386)" bash -c "test -f '$wine_install/lib/wine/x86_64-windows/efswrt.dll' && test -f '$wine_install/lib/wine/i386-windows/efswrt.dll'"
   check_item "Office 2024 profile prefix" test -f "$office_data_dir/profile/prefix/drive_c/Program Files/Microsoft Office/root/Office16/WINWORD.EXE"
   check_item "Wine Gecko 2.47.4 cache" test -f "$cache_dir/gecko/wine-gecko-2.47.4-x86_64/xul.dll"
   check_item "Bubblewrap (bwrap)" command -v bwrap
   check_item "Python GI (Gio/GLib)" /usr/bin/python3 -c 'import gi; gi.require_version("Gio", "2.0"); gi.require_version("GLib", "2.0")'
   python3 "$REPO_ROOT/scripts/desktop-integration.py" status
-  if [[ -n "${DISPLAY:-}" ]]; then
-    printf '[PASS] DISPLAY=%s\n' "$DISPLAY"
-  elif ls /tmp/.X11-unix/X* >/dev/null 2>&1; then
-    printf '[PASS] X11 socket present (will auto-detect DISPLAY)\n'
+  read_configured_display_backend
+  backend_pref="$BACKEND_PREF"
+  if [[ "$backend_pref" != x11 ]] && detect_wayland_socket; then
+    printf '[PASS] Wayland display socket: %s (WAYLAND_DISPLAY=%s, backend=%s [%s])\n' "$WL_SOCKET_PATH" "$WL_DISPLAY_NAME" "$backend_pref" "$BACKEND_SOURCE"
+  elif [[ "$backend_pref" != wayland ]] && detect_x11_socket; then
+    printf '[PASS] X11 display socket: %s (DISPLAY=%s, backend=%s [%s])\n' "$X11_SOCKET_PATH" "$DISPLAY" "$backend_pref" "$BACKEND_SOURCE"
   else
-    printf '[WARN] No X11/XWayland DISPLAY detected\n'
+    printf '[WARN] No matching display socket detected for backend=%s [%s]\n' "$backend_pref" "$BACKEND_SOURCE"
   fi
   exit "$rc"
 fi
@@ -122,6 +222,51 @@ profile_dir="$office_data_dir/profile"
 base_dir="$office_data_dir/base"
 lock_file="$office_data_dir/office2024.lock"
 mkdir -p "$office_data_dir"
+
+active_backend=""
+case "$mode" in
+  word|excel|powerpoint|open|winecfg|explorer)
+    read_configured_display_backend
+    backend_pref="$BACKEND_PREF"
+    case "$backend_pref" in
+      wayland)
+        if detect_wayland_socket; then
+          active_backend="wayland"
+        else
+          notify_error "A local Wayland display socket is required for backend=wayland (set OFFICE_DISPLAY_BACKEND=x11 or configure Auto/X11 in 'office2024 winecfg')."
+          exit 1
+        fi
+        ;;
+      auto)
+        if detect_wayland_socket; then
+          active_backend="wayland"
+        elif detect_x11_socket; then
+          active_backend="x11"
+        else
+          notify_error "No local Wayland or X11 display socket detected."
+          exit 1
+        fi
+        ;;
+      x11)
+        if detect_x11_socket; then
+          active_backend="x11"
+        else
+          notify_error "A local X11 or XWayland display is required for backend=x11 (run 'OFFICE_DISPLAY_BACKEND=wayland office2024 winecfg' to switch back to Wayland)."
+          exit 1
+        fi
+        ;;
+      *)
+        notify_error "Invalid OFFICE_DISPLAY_BACKEND='$backend_pref' (expected wayland, auto, or x11)."
+        exit 2
+        ;;
+    esac
+    if [[ "$active_backend" == wayland ]]; then
+      export OFFICE_DISPLAY_ID="wayland:$WL_SOCKET_PATH"
+    else
+      export OFFICE_DISPLAY_ID="x11:$DISPLAY"
+    fi
+    ;;
+esac
 
 exec 9>>"$lock_file"
 case "$mode" in
@@ -190,36 +335,178 @@ if [[ ! -d "$profile_dir/prefix" ]]; then
   exit 1
 fi
 
-# Auto-detect DISPLAY if launched from a context without it
-if [[ ! "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
-  for sock in /tmp/.X11-unix/X*; do
-    if [[ -S "$sock" && -O "$sock" ]]; then
-      num="$(basename "$sock")"
-      DISPLAY=":${num#X}"
-      export DISPLAY
-      break
-    fi
-  done
-fi
-if [[ ! "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
-  notify_error "A local X11 or XWayland display is required."
-  exit 1
-fi
-socket="/tmp/.X11-unix/X${BASH_REMATCH[1]}"
+detect_wayland_scale() {
+  python3 - "$1" <<'PY' 2>/dev/null || true
+import ctypes, os, sys
+
+sock = sys.argv[1]
+os.environ["WAYLAND_DISPLAY"] = sock
+wl = ctypes.CDLL("libwayland-client.so.0")
+
+class wl_message(ctypes.Structure):
+    _fields_ = [("name", ctypes.c_char_p), ("signature", ctypes.c_char_p), ("types", ctypes.c_void_p)]
+
+class wl_interface(ctypes.Structure):
+    _fields_ = [
+        ("name", ctypes.c_char_p), ("version", ctypes.c_int),
+        ("method_count", ctypes.c_int), ("methods", ctypes.POINTER(wl_message)),
+        ("event_count", ctypes.c_int), ("events", ctypes.POINTER(wl_message)),
+    ]
+
+wl_display_interface = wl_interface.in_dll(wl, "wl_display_interface")
+wl_registry_interface = wl_interface.in_dll(wl, "wl_registry_interface")
+wl_output_interface = wl_interface.in_dll(wl, "wl_output_interface")
+
+wl.wl_display_connect.argtypes = [ctypes.c_char_p]
+wl.wl_display_connect.restype = ctypes.c_void_p
+wl.wl_display_disconnect.argtypes = [ctypes.c_void_p]
+wl.wl_display_roundtrip.argtypes = [ctypes.c_void_p]
+wl.wl_proxy_marshal_flags.argtypes = [
+    ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(wl_interface),
+    ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
+]
+wl.wl_proxy_marshal_flags.restype = ctypes.c_void_p
+wl.wl_proxy_get_version.argtypes = [ctypes.c_void_p]
+wl.wl_proxy_get_version.restype = ctypes.c_uint32
+wl.wl_proxy_add_listener.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
+
+# Bind wl_output via wl_registry_bind (opcode 0, signature "usun")
+wl_registry_bind_fn = wl.wl_proxy_marshal_flags
+wl_registry_bind_fn.argtypes = [
+    ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(wl_interface),
+    ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_char_p,
+    ctypes.c_uint32, ctypes.c_void_p,
+]
+
+GEOM_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int32)
+MODE_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32)
+DONE_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p)
+SCALE_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int32)
+
+class OutputListener(ctypes.Structure):
+    _fields_ = [("geom", GEOM_CB), ("mode", MODE_CB), ("done", DONE_CB), ("scale", SCALE_CB)]
+
+scales = []
+@GEOM_CB
+def on_geom(*_a): pass
+@MODE_CB
+def on_mode(*_a): pass
+@DONE_CB
+def on_done(*_a): pass
+@SCALE_CB
+def on_scale(_d, _o, s):
+    if s > 0:
+        scales.append(float(s))
+
+out_listener = OutputListener(on_geom, on_mode, on_done, on_scale)
+outputs = []
+
+GLOBAL_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_uint32)
+REMOVE_CB = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32)
+
+class RegListener(ctypes.Structure):
+    _fields_ = [("global_cb", GLOBAL_CB), ("remove_cb", REMOVE_CB)]
+
+@GLOBAL_CB
+def on_global(_data, reg, name, iface, ver):
+    if iface == b"wl_output":
+        v = min(ver, 2)
+        out = wl_registry_bind_fn(reg, 0, ctypes.byref(wl_output_interface), v, 0, name, wl_output_interface.name, v, None)
+        if out:
+            outputs.append(out)
+            wl.wl_proxy_add_listener(out, ctypes.byref(out_listener), None)
+
+@REMOVE_CB
+def on_remove(*_a): pass
+
+dpy = wl.wl_display_connect(None)
+if dpy:
+    wl.wl_proxy_marshal_flags.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(wl_interface),
+        ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
+    ]
+    reg = wl.wl_proxy_marshal_flags(dpy, 1, ctypes.byref(wl_registry_interface), wl.wl_proxy_get_version(dpy), 0, None)
+    wl_registry_bind_fn.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(wl_interface),
+        ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_char_p,
+        ctypes.c_uint32, ctypes.c_void_p,
+    ]
+    rl = RegListener(on_global, on_remove)
+    wl.wl_proxy_add_listener(reg, ctypes.byref(rl), None)
+    wl.wl_display_roundtrip(dpy)
+    if outputs:
+        wl.wl_display_roundtrip(dpy)
+    wl.wl_display_disconnect(dpy)
+    if scales:
+        print(max(scales))
+PY
+}
+
+detect_mutter_scale() {
+  python3 - <<'PY' 2>/dev/null || true
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+res = bus.call_sync(
+    "org.gnome.Mutter.DisplayConfig",
+    "/org/gnome/Mutter/DisplayConfig",
+    "org.gnome.Mutter.DisplayConfig",
+    "GetCurrentState",
+    None,
+    None,
+    Gio.DBusCallFlags.NONE,
+    1500,
+    None,
+)
+_, _, logical_monitors, _ = res.unpack()
+primary_scale = 0.0
+max_scale = 0.0
+for lm in logical_monitors:
+    scale = float(lm[2])
+    is_primary = bool(lm[4])
+    if is_primary and scale > 0:
+        primary_scale = scale
+    if scale > max_scale:
+        max_scale = scale
+chosen = primary_scale or max_scale
+if chosen > 0:
+    print(chosen)
+PY
+}
 
 detect_host_dpi() {
-  local raw='' dpi
+  local raw='' dpi tf='1.0' scale=''
   if [[ -n "${OFFICE_DPI:-}" ]]; then
     raw="$OFFICE_DPI"
-  elif command -v xrdb >/dev/null 2>&1; then
-    raw=$(xrdb -query 2>/dev/null | awk '/^Xft\.dpi:/ {print $2; exit}' || true)
-  fi
-  if [[ -z "$raw" ]] && command -v gsettings >/dev/null 2>&1; then
-    local sf tf
-    sf=$(gsettings get org.gnome.desktop.interface scaling-factor 2>/dev/null | awk '{print $NF}' || echo 0)
-    tf=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null || echo 1.0)
-    if [[ "${sf:-0}" =~ ^[0-9]+$ ]] && (( sf > 0 )); then
-      raw=$(awk -v s="$sf" -v t="${tf:-1}" 'BEGIN { printf "%.0f", 96 * s * t }')
+  elif [[ "$active_backend" == wayland ]]; then
+    if command -v gsettings >/dev/null 2>&1; then
+      tf=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null || echo 1.0)
+    fi
+    scale=$(detect_mutter_scale)
+    if [[ -z "$scale" ]]; then
+      scale=$(detect_wayland_scale "$WL_SOCKET_PATH")
+    fi
+    if [[ -z "$scale" ]] && command -v gsettings >/dev/null 2>&1; then
+      local sf
+      sf=$(gsettings get org.gnome.desktop.interface scaling-factor 2>/dev/null | awk '{print $NF}' || echo 0)
+      if [[ "${sf:-0}" =~ ^[0-9]+$ ]] && (( sf > 0 )); then
+        scale="$sf"
+      fi
+    fi
+    raw=$(awk -v s="${scale:-1}" -v t="${tf:-1}" 'BEGIN { if (s + 0 <= 0) s = 1; if (t + 0 <= 0) t = 1; printf "%.0f", 96 * s * t }')
+  else
+    if command -v xrdb >/dev/null 2>&1; then
+      raw=$(xrdb -query 2>/dev/null | awk '/^Xft\.dpi:/ {print $2; exit}' || true)
+    fi
+    if [[ -z "$raw" ]] && command -v gsettings >/dev/null 2>&1; then
+      local sf
+      sf=$(gsettings get org.gnome.desktop.interface scaling-factor 2>/dev/null | awk '{print $NF}' || echo 0)
+      tf=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null || echo 1.0)
+      if [[ "${sf:-0}" =~ ^[0-9]+$ ]] && (( sf > 0 )); then
+        raw=$(awk -v s="$sf" -v t="${tf:-1}" 'BEGIN { printf "%.0f", 96 * s * t }')
+      fi
     fi
   fi
   dpi=$(awk -v r="${raw:-96}" 'BEGIN { if (r + 0 <= 0) r = 96; printf "%d", r + 0.5 }')
@@ -232,13 +519,33 @@ detect_host_dpi() {
 
 dpi=$(detect_host_dpi)
 options+=(
-  --ro-bind "$socket" "$socket"
-  --setenv DISPLAY "$DISPLAY"
+  --setenv OFFICE_DISPLAY_ID "$OFFICE_DISPLAY_ID"
   --setenv OFFICE_KEEP_RECOVERY 1
   --setenv OFFICE_DPI "$dpi"
   --setenv OFFICE_UNDECORATED 1
   --setenv OFFICE_INTERACTIVE_GRAPHICS 1
 )
+if [[ "$active_backend" == wayland ]]; then
+  sandbox_rt="/run/user/$(id -u)"
+  options+=(
+    --dir /run
+    --dir /run/user
+    --dir "$sandbox_rt"
+    --ro-bind "$WL_SOCKET_PATH" "$sandbox_rt/$WL_DISPLAY_NAME"
+    --setenv XDG_RUNTIME_DIR "$sandbox_rt"
+    --setenv WAYLAND_DISPLAY "$WL_DISPLAY_NAME"
+    --setenv XDG_SESSION_TYPE wayland
+    --setenv OFFICE_WAYLAND 1
+  )
+  if [[ -n "${XDG_ACTIVATION_TOKEN:-}" ]]; then
+    options+=(--setenv XDG_ACTIVATION_TOKEN "$XDG_ACTIVATION_TOKEN")
+  fi
+else
+  options+=(
+    --ro-bind "$X11_SOCKET_PATH" "$X11_SOCKET_PATH"
+    --setenv DISPLAY "$DISPLAY"
+  )
+fi
 if [[ -d "$HOME/.local/share/fonts" ]]; then
   post_options+=(--dir /work/.local --dir /work/.local/share --ro-bind "$HOME/.local/share/fonts" /work/.local/share/fonts)
 fi
@@ -291,7 +598,7 @@ setup_gpu_binds() {
     if [[ -n "$selected_render" && -e "/dev/dri/$selected_render" ]]; then
       options+=(--dev-bind "/dev/dri/$selected_render" "/dev/dri/$selected_render")
     fi
-    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices; do
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/class/drm; do
       [[ -d "$sysdir" ]] && options+=(--ro-bind "$sysdir" "$sysdir")
     done
     options+=(--setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/50_mesa.json)
@@ -303,7 +610,7 @@ setup_gpu_binds() {
     for dev in /dev/nvidia*; do
       [[ -e "$dev" ]] && options+=(--dev-bind "$dev" "$dev")
     done
-    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module; do
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module /sys/class/drm; do
       [[ -d "$sysdir" ]] && options+=(--ro-bind "$sysdir" "$sysdir")
     done
     options+=(--setenv __EGL_VENDOR_LIBRARY_FILENAMES /usr/share/glvnd/egl_vendor.d/10_nvidia.json)
@@ -312,7 +619,7 @@ setup_gpu_binds() {
     for dev in /dev/nvidia*; do
       [[ -e "$dev" ]] && options+=(--dev-bind "$dev" "$dev")
     done
-    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module; do
+    for sysdir in /sys/dev/char /sys/bus/pci /sys/devices /sys/module /sys/class/drm; do
       [[ -d "$sysdir" ]] && options+=(--ro-bind "$sysdir" "$sysdir")
     done
   fi
@@ -327,7 +634,13 @@ fi
 
 cursor_size="${XCURSOR_SIZE:-}"
 cursor_theme="${XCURSOR_THEME:-}"
-if command -v xrdb >/dev/null 2>&1; then
+if command -v gsettings >/dev/null 2>&1; then
+  [[ -n "$cursor_size" ]] || cursor_size=$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | awk '{print $NF}' || true)
+  if [[ -z "$cursor_theme" ]]; then
+    cursor_theme=$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'" || true)
+  fi
+fi
+if [[ "$active_backend" == x11 ]] && command -v xrdb >/dev/null 2>&1; then
   xrdb_out=$(xrdb -query 2>/dev/null || true)
   [[ -n "$cursor_size" ]] || cursor_size=$(awk '/^Xcursor\.size:/ {print $2; exit}' <<<"$xrdb_out" || true)
   [[ -n "$cursor_theme" ]] || cursor_theme=$(awk '/^Xcursor\.theme:/ {print $2; exit}' <<<"$xrdb_out" || true)
@@ -335,24 +648,26 @@ fi
 [[ -n "$cursor_size" ]] && options+=(--setenv XCURSOR_SIZE "$cursor_size")
 [[ -n "$cursor_theme" ]] && options+=(--setenv XCURSOR_THEME "$cursor_theme")
 
-xmodifiers="${XMODIFIERS:-}"
-if [[ -z "$xmodifiers" ]] && command -v xprop >/dev/null 2>&1; then
-  xim_server=$(xprop -root XIM_SERVERS 2>/dev/null | grep -oE '@server=[A-Za-z0-9_.-]+' | head -n1 || true)
-  if [[ -n "$xim_server" ]]; then
-    xmodifiers="@im=${xim_server#@server=}"
+if [[ "$active_backend" == x11 ]]; then
+  xmodifiers="${XMODIFIERS:-}"
+  if [[ -z "$xmodifiers" ]] && command -v xprop >/dev/null 2>&1; then
+    xim_server=$(xprop -root XIM_SERVERS 2>/dev/null | grep -oE '@server=[A-Za-z0-9_.-]+' | head -n1 || true)
+    if [[ -n "$xim_server" ]]; then
+      xmodifiers="@im=${xim_server#@server=}"
+    fi
   fi
-fi
-[[ -n "$xmodifiers" ]] && options+=(--setenv XMODIFIERS "$xmodifiers")
-for im_var in GTK_IM_MODULE QT_IM_MODULE QT_IM_MODULES; do
-  if [[ -n "${!im_var:-}" ]]; then
-    options+=(--setenv "$im_var" "${!im_var}")
-  fi
-done
-options+=(--setenv OFFICE_INPUT_STYLE "${OFFICE_INPUT_STYLE:-overthespot}")
+  [[ -n "$xmodifiers" ]] && options+=(--setenv XMODIFIERS "$xmodifiers")
+  for im_var in GTK_IM_MODULE QT_IM_MODULE QT_IM_MODULES; do
+    if [[ -n "${!im_var:-}" ]]; then
+      options+=(--setenv "$im_var" "${!im_var}")
+    fi
+  done
+  options+=(--setenv OFFICE_INPUT_STYLE "${OFFICE_INPUT_STYLE:-overthespot}")
 
-auth="${XAUTHORITY:-$HOME/.Xauthority}"
-if [[ -f "$auth" ]]; then
-  options+=(--ro-bind "$auth" /tmp/Xauthority --setenv XAUTHORITY /tmp/Xauthority)
+  auth="${XAUTHORITY:-$HOME/.Xauthority}"
+  if [[ -f "$auth" ]]; then
+    options+=(--ro-bind "$auth" /tmp/Xauthority --setenv XAUTHORITY /tmp/Xauthority)
+  fi
 fi
 display=()
 
@@ -474,7 +789,8 @@ if os.path.isfile(xdg_file):
 # Also expose parent dirs of explicitly requested files located outside $HOME (e.g. /tmp/foo.docx)
 if req_raw:
     try:
-        _, groups = json.loads(req_raw)
+        parsed_req = json.loads(req_raw)
+        groups = parsed_req[1] if isinstance(parsed_req, list) and len(parsed_req) >= 2 else {}
         for paths in groups.values():
             for p in paths:
                 parent = os.path.dirname(os.path.abspath(p))

@@ -68,13 +68,55 @@ if [[ "$CLEAN" -eq 1 ]]; then
 fi
 mkdir -p "$WINE_BUILD" "$WINE_INSTALL"
 
+# Provide a user-space fallback sysroot for libxkbregistry development headers/pc
+# when libxkbregistry0 runtime is installed on Debian/Ubuntu but libxkbregistry-dev
+# has not yet been installed via sudo apt-get.
+EXTRA_PKG_CONFIG_PATH=""
+EXTRA_CPPFLAGS=""
+EXTRA_LDFLAGS=""
+if ! pkg-config --exists xkbregistry 2>/dev/null; then
+  SYSROOT="$WINE_BUILD/sysroot"
+  if [[ ! -f "$SYSROOT/usr/include/xkbcommon/xkbregistry.h" ]] && command -v apt-get >/dev/null 2>&1 && command -v dpkg-deb >/dev/null 2>&1; then
+    echo "Fetching libxkbregistry-dev headers into local build sysroot ($SYSROOT)..."
+    mkdir -p "$SYSROOT/debs"
+    (
+      cd "$SYSROOT/debs"
+      apt-get download libxkbregistry-dev >/dev/null
+      for deb in libxkbregistry-dev_*.deb; do
+        [[ -f "$deb" ]] && dpkg-deb -x "$deb" "$SYSROOT"
+      done
+    )
+  fi
+  if [[ -f "$SYSROOT/usr/include/xkbcommon/xkbregistry.h" ]]; then
+    for pcdir in "$SYSROOT"/usr/lib/*/pkgconfig "$SYSROOT"/usr/share/pkgconfig; do
+      if [[ -d "$pcdir" ]]; then
+        sed -i "s|^prefix=/usr$|prefix=$SYSROOT/usr|" "$pcdir"/*.pc 2>/dev/null || true
+        EXTRA_PKG_CONFIG_PATH="${EXTRA_PKG_CONFIG_PATH:+$EXTRA_PKG_CONFIG_PATH:}$pcdir"
+      fi
+    done
+    EXTRA_CPPFLAGS="-I$SYSROOT/usr/include"
+    for libdir in "$SYSROOT"/usr/lib/*; do
+      if [[ -d "$libdir" && -L "$libdir/libxkbregistry.so" ]]; then
+        sys_target="/usr/lib/$(basename "$libdir")/$(readlink "$libdir/libxkbregistry.so")"
+        [[ -e "$sys_target" ]] && ln -sfn "$sys_target" "$libdir/libxkbregistry.so"
+        EXTRA_LDFLAGS="${EXTRA_LDFLAGS:+$EXTRA_LDFLAGS }-L$libdir"
+      fi
+    done
+  fi
+fi
+
 CONFIG_LOG="$WINE_BUILD/configure.log"
 echo "Configuring WoW64 Wine (prefix: $WINE_INSTALL)..."
 (
   cd "$WINE_BUILD"
+  if [[ -n "$EXTRA_PKG_CONFIG_PATH" ]]; then
+    export PKG_CONFIG_PATH="${EXTRA_PKG_CONFIG_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+  fi
   "$WINE_SRC/configure" \
     --prefix="$WINE_INSTALL" \
-    --enable-archs=i386,x86_64
+    --enable-archs=i386,x86_64 \
+    ${EXTRA_CPPFLAGS:+CPPFLAGS="$EXTRA_CPPFLAGS"} \
+    ${EXTRA_LDFLAGS:+LDFLAGS="$EXTRA_LDFLAGS"}
 ) 2>&1 | tee "$CONFIG_LOG"
 
 # Fail fast if mandatory subsystems were disabled by configure
@@ -87,6 +129,10 @@ checks = [
     ("libgnutls", "libgnutls28-dev"),
     ("libfreetype", "libfreetype-dev"),
     ("fontconfig", "libfontconfig-dev"),
+    ("wayland-client", "libwayland-dev"),
+    ("wayland-scanner", "libwayland-bin"),
+    ("libxkbcommon", "libxkbcommon-dev"),
+    ("libxkbregistry", "libxkbregistry-dev"),
     ("X11", "libx11-dev"),
     ("Xrender", "libxrender-dev"),
     ("Xrandr", "libxrandr-dev"),
@@ -107,7 +153,7 @@ if missing:
     for line, pkg in missing:
         print(f"  {line}  (install {pkg})", file=sys.stderr)
     raise SystemExit(1)
-print("Verified mandatory Wine configure features are enabled.")
+print("Verified mandatory Wine configure features (including Wayland driver) are enabled.")
 PY
 
 JOBS="$(nproc 2>/dev/null || echo 4)"
@@ -194,11 +240,13 @@ def has_version_info(path: Path, expected_ver: str | None = None):
         return expected_ver.encode("utf-16le") in data
     return True
 
-for dll in ("kernelbase.dll", "kernel32.dll", "msctf.dll", "comdlg32.dll", "dwmapi.dll", "efswrt.dll", "sppc.dll", "user32.dll", "combase.dll"):
+for dll in ("kernelbase.dll", "kernel32.dll", "msctf.dll", "comdlg32.dll", "dwmapi.dll", "efswrt.dll", "sppc.dll", "user32.dll", "combase.dll", "winewayland.drv"):
     assert (x64 / dll).is_file(), f"Missing {x64 / dll}"
 
 assert (x86 / "efswrt.dll").is_file(), f"Missing {x86 / 'efswrt.dll'}"
 assert (x86 / "sppc.dll").is_file(), f"Missing {x86 / 'sppc.dll'}"
+assert (x86 / "winewayland.drv").is_file(), f"Missing {x86 / 'winewayland.drv'}"
+assert (root / "lib/wine/x86_64-unix/winewayland.so").is_file(), f"Missing {root / 'lib/wine/x86_64-unix/winewayland.so'}"
 
 kb_rgs = list_wine_registry_resources(x64 / "kernelbase.dll")
 assert 1 in kb_rgs, f"kernelbase.dll missing WINE_REGISTRY id 1: {kb_rgs}"

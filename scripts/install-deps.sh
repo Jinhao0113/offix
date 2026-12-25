@@ -39,10 +39,12 @@ APT_PACKAGES=(
   libxinerama-dev
   libxxf86vm-dev
   libxkbcommon-dev
+  libxkbregistry-dev
   libvulkan-dev
   libgl-dev
   libegl-dev
   libwayland-dev
+  wayland-protocols
   libpulse-dev
   libasound2-dev
   libcups2-dev

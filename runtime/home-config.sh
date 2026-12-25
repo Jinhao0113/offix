@@ -36,3 +36,8 @@ for exe in WINWORD.EXE EXCEL.EXE POWERPNT.EXE; do
   wine reg add "HKCU\Software\Wine\AppDefaults\\$exe\X11 Driver" /v Decorated /t REG_SZ /d N /f
   wine reg add "HKCU\Software\Wine\AppDefaults\\$exe\X11 Driver" /v Managed /t REG_SZ /d Y /f
 done
+wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d wayland,x11 /f
+wine reg add 'HKCU\Software\Wine\AppDefaults\winword.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-word /f
+wine reg add 'HKCU\Software\Wine\AppDefaults\excel.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-excel /f
+wine reg add 'HKCU\Software\Wine\AppDefaults\powerpnt.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-powerpoint /f
+wine reg add 'HKCU\Software\Wine\AppDefaults\winecfg.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-settings /f

@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
 # Runs inside the Wine sandbox to initialize graphics, locale, services, and run the command.
 set -eu
-trap "wineserver -k || true" EXIT
+trap "wineserver -k && wineserver -w || true" EXIT
 
 if [[ -n ${OFFICE_DPI:-} || ${OFFICE_INTERACTIVE_GRAPHICS:-0} == 1 ]]; then
   export FONTCONFIG_FILE=/runtime/fontconfig-grayscale.conf
   export XENVIRONMENT=/runtime/xresources-grayscale
 fi
 
-if [[ -n ${OFFICE_DPI:-} || ${OFFICE_UNDECORATED:-0} == 1 || -n ${OFFICE_WINED3D_RENDERER:-} || ${OFFICE_INTERACTIVE_GRAPHICS:-0} == 1 || -n ${OFFICE_INPUT_STYLE:-} ]]; then
+if [[ -n ${OFFICE_DPI:-} || ${OFFICE_UNDECORATED:-0} == 1 || -n ${OFFICE_WINED3D_RENDERER:-} || ${OFFICE_INTERACTIVE_GRAPHICS:-0} == 1 || -n ${OFFICE_INPUT_STYLE:-} || ${OFFICE_WAYLAND:-0} == 1 || -n ${WAYLAND_DISPLAY:-} || -n ${DISPLAY:-} ]]; then
+  if [[ ${OFFICE_WAYLAND:-0} == 1 || ( -n ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} ) ]]; then
+    wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d wayland /f >>service.log 2>&1
+    wine reg add 'HKCU\Software\Wine\AppDefaults\winword.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-word /f >>service.log 2>&1
+    wine reg add 'HKCU\Software\Wine\AppDefaults\excel.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-excel /f >>service.log 2>&1
+    wine reg add 'HKCU\Software\Wine\AppDefaults\powerpnt.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-powerpoint /f >>service.log 2>&1
+    wine reg add 'HKCU\Software\Wine\AppDefaults\winecfg.exe\Wayland Driver' /v AppId /t REG_SZ /d office-for-linux-settings /f >>service.log 2>&1
+  else
+    wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d x11 /f >>service.log 2>&1
+  fi
   if [[ -n ${OFFICE_DPI:-} ]]; then
     wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d "$OFFICE_DPI" /f >>service.log 2>&1
     wine reg add 'HKCU\Software\Wine\Fonts' /v LogPixels /t REG_DWORD /d "$OFFICE_DPI" /f >>service.log 2>&1

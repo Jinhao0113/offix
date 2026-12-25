@@ -48,9 +48,20 @@ def documents(cwd, mode, files):
     return groups or {mode: []}
 
 
+def current_display_id():
+    return (
+        os.environ.get("OFFICE_DISPLAY_ID")
+        or os.environ.get("WAYLAND_DISPLAY")
+        or os.environ.get("DISPLAY")
+    )
+
+
 def request(profile, cwd, mode, *files):
-    payload = json.dumps([os.environ.get("DISPLAY"), documents(cwd, mode, files)],
-                         ensure_ascii=False).encode()
+    activation_token = os.environ.get("XDG_ACTIVATION_TOKEN") or ""
+    payload = json.dumps(
+        [current_display_id(), documents(cwd, mode, files), activation_token],
+        ensure_ascii=False,
+    ).encode()
     if len(payload) > MAX_PACKET:
         raise ValueError("Too many file paths for one launch")
 
@@ -82,8 +93,13 @@ def request(profile, cwd, mode, *files):
 
 
 def launch(packet, processes):
-    display, groups = json.loads(packet)
-    if display != os.environ.get("DISPLAY"):
+    parsed = json.loads(packet)
+    if not isinstance(parsed, list) or len(parsed) not in (2, 3):
+        raise ValueError("Invalid Office request")
+    display = parsed[0]
+    groups = parsed[1]
+    activation_token = parsed[2] if len(parsed) == 3 and isinstance(parsed[2], str) else ""
+    if display != current_display_id():
         raise ValueError("Office is already running on a different display")
     if not isinstance(groups, dict) or not groups:
         raise ValueError("Invalid Office request")
@@ -99,8 +115,11 @@ def launch(packet, processes):
                 raise ValueError(f"File not visible inside the Office session: {path}")
             command.append("Z:" + path.replace("/", "\\"))
         commands.append(command)
+    env = os.environ.copy()
+    if activation_token:
+        env["XDG_ACTIVATION_TOKEN"] = activation_token
     for command in commands:
-        processes.append(subprocess.Popen(command))
+        processes.append(subprocess.Popen(command, env=env))
 
 
 def serve(initial):
