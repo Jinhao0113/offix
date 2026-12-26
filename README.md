@@ -43,6 +43,8 @@ cd offix
 ./install.sh
 ```
 
+> **Note:** You do **not** need to download an Office ISO or run a separate Office installer. `./install.sh` automatically downloads the official Office Home 2024 media from Microsoft's CDN and installs it offline. If the installer is interrupted, simply re-run `./install.sh` — it resumes idempotently and reuses cached build artifacts, verified downloads, and existing prefixes.
+
 `install.sh` runs 6 idempotent steps:
 1. Installs required build and runtime packages (`scripts/install-deps.sh`).
 2. Builds and verifies full WoW64 Wine from `wine/` (`scripts/build-wine.sh`, including automatic `libxkbregistry-dev` sysroot fallback on Ubuntu/Debian if headers are missing).
@@ -58,6 +60,14 @@ Useful installer flags:
 - `./install.sh --rebuild-wine` — force rebuilding Wine even if the submodule commit is unchanged.
 - `./install.sh --fresh-prefix` — force a fresh offline Office installation.
 - `./install.sh --odt /path/to/setup.exe` — supply a local Office Deployment Tool binary.
+
+### After `./install.sh`: First Launch & Activation
+
+1. No additional Office installation is required — Word, Excel, and PowerPoint are already installed in `~/.local/share/office-for-linux/profile`.
+2. If you have not already bound your genuine **Office Home 2024 Retail** key to your personal Microsoft account, redeem it first in a web browser at <https://setup.office.com>.
+3. Launch Word, Excel, or PowerPoint from the GNOME Dock / application menu, or run `office2024 word`.
+4. Sign in with that Microsoft account when prompted (do **not** click "I have a product key").
+5. *(Optional)* Run `office2024 winecfg` to adjust the display backend, Win10/GNOME UI style, Light/Dark mode, Direct2D antialiasing, or native file dialogs.
 
 ## Usage
 
