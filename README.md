@@ -38,26 +38,29 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repository and `offix-w
 ## Quick Start (One-Click Install)
 
 ```bash
-git clone --recurse-submodules https://github.com/Jinhao0113/offix.git
+git clone https://github.com/Jinhao0113/offix.git
 cd offix
 ./install.sh
 ```
 
-> **Note:** You do **not** need to download an Office ISO or run a separate Office installer. `./install.sh` automatically downloads the official Office Home 2024 media from Microsoft's CDN and installs it offline. If the installer is interrupted, simply re-run `./install.sh` — it resumes idempotently and reuses cached build artifacts, verified downloads, and existing prefixes.
+> **Note:** You do **not** need `--recurse-submodules`, a compiler toolchain, an Office ISO, or a separate Office installer. `./install.sh` downloads a prebuilt, SHA-256 verified WoW64 `offix-wine` release from [Jinhao0113/offix-wine Releases](https://github.com/Jinhao0113/offix-wine/releases) and installs official Office Home 2024 media offline. To compile `offix-wine` from source instead, clone with `--recurse-submodules` and pass `--build-wine`. If the installer is interrupted, simply re-run `./install.sh` — it resumes idempotently and reuses cached downloads and existing prefixes.
 
 `install.sh` runs 6 idempotent steps:
-1. Installs required build and runtime packages (`scripts/install-deps.sh`).
-2. Builds and verifies full WoW64 Wine from `wine/` (`scripts/build-wine.sh`, including automatic `libxkbregistry-dev` sysroot fallback on Ubuntu/Debian if headers are missing).
+1. Installs required runtime packages (`scripts/install-deps.sh --runtime-only`; adds build toolchains only with `--build-wine`).
+2. Downloads, SHA-256 verifies, and checks the pinned prebuilt WoW64 `offix-wine` release (`scripts/fetch-wine.sh` + `manifests/wine-release.env` + `scripts/verify-wine.py`), or compiles from `wine/` when `--build-wine` is passed (`scripts/build-wine.sh`).
 3. Downloads and SHA-256 verifies MSXML6 SP2, Wine Gecko 2.47.4, Edge WebView2 159, Office Deployment Tool, and Office Home 2024 Current (`16.0.20625.20262`, zh-CN) (`scripts/fetch-media.sh`).
 4. Installs Office Home 2024 offline into `~/.local/share/office-for-linux/` (or non-destructively migrates an existing `.local/home2024/` profile) (`scripts/setup-prefix.sh`).
 5. Extracts official icons, installs `.desktop` files, registers MIME file icons, sets default handlers, and pins Word/Excel/PowerPoint to GNOME Dock (`scripts/desktop-integration.py`).
 6. Runs `office2024 doctor` to verify the full stack.
 
 Useful installer flags:
+- `./install.sh --build-wine` — compile `offix-wine` from the `wine/` submodule instead of downloading the prebuilt release.
+- `./install.sh --rebuild-wine` — force rebuilding `offix-wine` from source (implies `--build-wine`).
+- `./install.sh --wine-tag TAG` — download a specific prebuilt `offix-wine` release tag (or `latest`).
+- `./install.sh --wine-tarball PATH` — install prebuilt `offix-wine` from a local `.tar.xz` archive.
 - `./install.sh --skip-deps` — skip `apt-get` (for non-Debian distributions with manually installed packages).
 - `./install.sh --no-default` — keep existing default apps (still installs icons, MIME icons, and launchers).
 - `./install.sh --no-dock` — do not pin launchers to GNOME Dock.
-- `./install.sh --rebuild-wine` — force rebuilding Wine even if the submodule commit is unchanged.
 - `./install.sh --fresh-prefix` — force a fresh offline Office installation.
 - `./install.sh --odt /path/to/setup.exe` — supply a local Office Deployment Tool binary.
 
@@ -114,17 +117,27 @@ Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are sym
 - **Word, Excel, and PowerPoint only** — Outlook, Access, and OneNote are not targeted.
 - See [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for the complete list of supported environments and trade-offs.
 
-## Maintaining the `offix-wine` Submodule
+## Standalone Prebuilt `offix-wine` & Source Maintenance
 
-All Wine changes live on branch `office-2024` inside `wine/` (`origin` -> `https://github.com/Jinhao0113/offix-wine.git`, `upstream` -> `https://github.com/wine-mirror/wine.git`):
+If you only want the improved WoW64 Wine (native Wayland, Win10/GNOME Light & Dark theming, DirectWrite/Direct2D/GDI+ fixes, offline-clean addons) **without** installing Office, download the relocatable tarball directly from <https://github.com/Jinhao0113/offix-wine/releases/latest>:
 
 ```bash
+sha256sum -c SHA256SUMS.txt
+mkdir -p ~/.local/opt
+tar -xJf offix-wine-*-linux-x86_64.tar.xz -C ~/.local/opt
+~/.local/opt/offix-wine/bin/wine --version
+```
+
+All Wine changes live on branch `office-2024` inside `wine/` (`origin` -> `https://github.com/Jinhao0113/offix-wine.git`, `upstream` -> `https://github.com/wine-mirror/wine.git`). Pushing an `offix-wine-*` tag automatically builds, verifies, and publishes a new prebuilt release via GitHub Actions:
+
+```bash
+git submodule update --init wine
 cd wine
 git log --oneline wine-12.0-rc3..HEAD
 git push origin office-2024
 ```
 
-Rebuild and verify after committing changes in `wine/`:
+Rebuild and verify locally from source after committing changes in `wine/`:
 
 ```bash
 ./scripts/build-wine.sh

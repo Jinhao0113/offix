@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# One-click reproducible installer for Office Home 2024 on Linux.
+# One-click reproducible installer for Office Home 2024 / Microsoft 365 on Linux.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 OFFICE_DATA_DIR="${OFFICE_DATA_DIR:-$HOME/.local/share/office-for-linux}"
 SKIP_DEPS=0
+BUILD_WINE=0
 REBUILD_WINE=0
+WINE_TAG=""
+WINE_TARBALL=""
 FRESH_PREFIX=0
 SKIP_DESKTOP=0
 NO_DEFAULT=0
@@ -15,7 +18,10 @@ ODT_OVERRIDE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skip-deps) SKIP_DEPS=1; shift ;;
-    --rebuild-wine) REBUILD_WINE=1; shift ;;
+    --build-wine) BUILD_WINE=1; shift ;;
+    --rebuild-wine) BUILD_WINE=1; REBUILD_WINE=1; shift ;;
+    --wine-tag) WINE_TAG="$2"; shift 2 ;;
+    --wine-tarball) WINE_TARBALL="$2"; shift 2 ;;
     --fresh-prefix) FRESH_PREFIX=1; shift ;;
     --skip-desktop) SKIP_DESKTOP=1; shift ;;
     --no-default) NO_DEFAULT=1; shift ;;
@@ -27,14 +33,17 @@ while [[ $# -gt 0 ]]; do
 Usage: ./install.sh [options]
 
 Options:
-  --skip-deps       Skip system dependency installation (apt-get)
-  --rebuild-wine    Force rebuilding Wine from the wine/ submodule
-  --fresh-prefix    Force a clean Office Home 2024 installation
-  --skip-desktop    Skip .desktop, icons, MIME defaults, and Dock pinning
-  --no-default      Do not set Office 2024 as default app for Office files
-  --no-dock         Do not pin Word/Excel/PowerPoint to the GNOME Dock
-  --data-dir PATH   Override data directory (default: ~/.local/share/office-for-linux)
-  --odt PATH        Use a local Office Deployment Tool setup.exe
+  --skip-deps          Skip system dependency installation (apt-get)
+  --build-wine         Build offix-wine from the wine/ submodule instead of using a prebuilt release
+  --rebuild-wine       Force rebuilding offix-wine from source (implies --build-wine)
+  --wine-tag TAG       Download a specific prebuilt offix-wine release tag (or "latest")
+  --wine-tarball PATH  Install prebuilt offix-wine from a local .tar.xz archive
+  --fresh-prefix       Force a clean Office installation
+  --skip-desktop       Skip .desktop, icons, MIME defaults, and Dock pinning
+  --no-default         Do not set Office 2024 as default app for Office files
+  --no-dock            Do not pin Word/Excel/PowerPoint to the GNOME Dock
+  --data-dir PATH      Override data directory (default: ~/.local/share/office-for-linux)
+  --odt PATH           Use a local Office Deployment Tool setup.exe
 EOF
       exit 0
       ;;
@@ -49,18 +58,30 @@ export OFFICE_DATA_DIR
 
 echo "==> [1/6] Checking and installing system dependencies"
 if [[ "$SKIP_DEPS" -eq 0 ]]; then
-  "$REPO_ROOT/scripts/install-deps.sh"
+  if [[ "$BUILD_WINE" -eq 1 ]]; then
+    "$REPO_ROOT/scripts/install-deps.sh"
+  else
+    "$REPO_ROOT/scripts/install-deps.sh" --runtime-only
+  fi
 else
   echo "Skipped (--skip-deps)"
 fi
 
-echo "==> [2/6] Building self-maintained WoW64 Wine (office-2024 branch)"
-if [[ ! -f "$REPO_ROOT/wine/configure" ]]; then
-  git -C "$REPO_ROOT" submodule update --init wine
+if [[ "$BUILD_WINE" -eq 1 ]]; then
+  echo "==> [2/6] Building self-maintained WoW64 Wine from source (office-2024 branch)"
+  if [[ ! -f "$REPO_ROOT/wine/configure" ]]; then
+    git -C "$REPO_ROOT" submodule update --init wine
+  fi
+  wine_args=(--data-dir "$OFFICE_DATA_DIR")
+  [[ "$REBUILD_WINE" -eq 1 ]] && wine_args+=(--force)
+  "$REPO_ROOT/scripts/build-wine.sh" "${wine_args[@]}"
+else
+  echo "==> [2/6] Downloading prebuilt WoW64 offix-wine release"
+  wine_args=(--data-dir "$OFFICE_DATA_DIR")
+  [[ -n "$WINE_TAG" ]] && wine_args+=(--tag "$WINE_TAG")
+  [[ -n "$WINE_TARBALL" ]] && wine_args+=(--tarball "$WINE_TARBALL")
+  "$REPO_ROOT/scripts/fetch-wine.sh" "${wine_args[@]}"
 fi
-wine_args=(--data-dir "$OFFICE_DATA_DIR")
-[[ "$REBUILD_WINE" -eq 1 ]] && wine_args+=(--force)
-"$REPO_ROOT/scripts/build-wine.sh" "${wine_args[@]}"
 
 echo "==> [3/6] Fetching and verifying official runtimes and Office media"
 fetch_args=(--data-dir "$OFFICE_DATA_DIR")

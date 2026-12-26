@@ -2,18 +2,88 @@
 set -euo pipefail
 
 CHECK_ONLY=0
-if [[ "${1:-}" == "--check" ]]; then
-  CHECK_ONLY=1
-elif [[ $# -gt 0 ]]; then
-  echo "Usage: $0 [--check]" >&2
-  exit 2
-fi
+RUNTIME_ONLY=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --check)
+      CHECK_ONLY=1
+      shift
+      ;;
+    --runtime-only)
+      RUNTIME_ONLY=1
+      shift
+      ;;
+    *)
+      echo "Usage: $0 [--runtime-only] [--check]" >&2
+      exit 2
+      ;;
+  esac
+done
 
-APT_PACKAGES=(
+RUNTIME_PACKAGES=(
+  # Runtime tools & shared libraries for prebuilt offix-wine
+  curl
+  ca-certificates
+  xz-utils
+  "libgnutls30t64|libgnutls30"
+  libfreetype6
+  libfontconfig1
+  libx11-6
+  libxext6
+  libxrender1
+  libxrandr2
+  libxcursor1
+  libxi6
+  libxcomposite1
+  libxfixes3
+  libxinerama1
+  libxxf86vm1
+  libxkbcommon0
+  libxkbregistry0
+  libvulkan1
+  libgl1
+  libegl1
+  libwayland-client0
+  libwayland-egl1
+  libpulse0
+  "libasound2t64|libasound2"
+  "libcups2t64|libcups2"
+  libkrb5-3
+  libgssapi-krb5-2
+  libdbus-1-3
+  libudev1
+  libusb-1.0-0
+  "libpcap0.8t64|libpcap0.8"
+  libgstreamer1.0-0
+  libgstreamer-plugins-base1.0-0
+  libharfbuzz0b
+  libharfbuzz-subset0
+
+  # Office setup & native Linux desktop integration
+  bubblewrap
+  cabextract
+  "7zip|p7zip-full"
+  imagemagick
+  python3
+  python3-gi
+  gir1.2-glib-2.0
+  xdg-utils
+  desktop-file-utils
+  shared-mime-info
+  libnotify-bin
+  x11-utils
+  x11-xserver-utils
+  xvfb
+  fonts-noto-cjk
+)
+
+BUILD_PACKAGES=(
   # Core build & WoW64 Wine toolchain
   build-essential
   gcc-mingw-w64-x86-64-posix
   gcc-mingw-w64-i686-posix
+  g++-mingw-w64-x86-64-posix
+  g++-mingw-w64-i686-posix
   bison
   flex
   autoconf
@@ -21,10 +91,8 @@ APT_PACKAGES=(
   gettext
   perl
   git
-  curl
-  ca-certificates
 
-  # Mandatory & recommended Wine Unix development libraries
+  # Wine Unix development libraries
   libgnutls28-dev
   libfreetype-dev
   libfontconfig-dev
@@ -44,6 +112,7 @@ APT_PACKAGES=(
   libgl-dev
   libegl-dev
   libwayland-dev
+  libwayland-bin
   wayland-protocols
   libpulse-dev
   libasound2-dev
@@ -56,26 +125,16 @@ APT_PACKAGES=(
   libunwind-dev
   libgstreamer1.0-dev
   libgstreamer-plugins-base1.0-dev
-
-  # Runtime & native Linux desktop integration
-  bubblewrap
-  cabextract
-  7zip
-  imagemagick
-  python3
-  python3-gi
-  gir1.2-glib-2.0
-  xdg-utils
-  desktop-file-utils
-  shared-mime-info
-  libnotify-bin
-  x11-utils
-  x11-xserver-utils
-  xvfb
-  fonts-noto-cjk
-  libharfbuzz-subset0
   libharfbuzz-dev
 )
+
+if [[ "$RUNTIME_ONLY" -eq 1 ]]; then
+  APT_PACKAGES=("${RUNTIME_PACKAGES[@]}")
+  DEP_LABEL="runtime"
+else
+  APT_PACKAGES=("${RUNTIME_PACKAGES[@]}" "${BUILD_PACKAGES[@]}")
+  DEP_LABEL="build and runtime"
+fi
 
 is_debian_like() {
   [[ -r /etc/os-release ]] || return 1
@@ -89,7 +148,7 @@ is_debian_like() {
 
 if ! is_debian_like; then
   echo "Detected non-Debian/Ubuntu distribution." >&2
-  echo "Please install equivalent build and runtime packages manually:" >&2
+  echo "Please install equivalent $DEP_LABEL packages manually:" >&2
   printf '  %s\n' "${APT_PACKAGES[@]}" >&2
   if [[ "$CHECK_ONLY" -eq 1 ]]; then
     exit 1
@@ -98,29 +157,42 @@ if ! is_debian_like; then
   exit 0
 fi
 
-# Fallback if 7zip package is unavailable in older Debian/Ubuntu releases.
-if ! apt-cache show 7zip >/dev/null 2>&1 && apt-cache show p7zip-full >/dev/null 2>&1; then
-  for i in "${!APT_PACKAGES[@]}"; do
-    if [[ "${APT_PACKAGES[$i]}" == "7zip" ]]; then
-      APT_PACKAGES[$i]="p7zip-full"
+is_pkg_installed() {
+  local pkg=$1
+  dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -Fxq "install ok installed"
+}
+
+resolve_missing_pkg() {
+  local spec=$1 alt
+  IFS='|' read -r -a alts <<< "$spec"
+  for alt in "${alts[@]}"; do
+    if is_pkg_installed "$alt"; then
+      return 1
     fi
   done
-fi
+  for alt in "${alts[@]}"; do
+    if apt-cache show "$alt" >/dev/null 2>&1; then
+      echo "$alt"
+      return 0
+    fi
+  done
+  echo "${alts[0]}"
+  return 0
+}
 
 MISSING=()
-for pkg in "${APT_PACKAGES[@]}"; do
-  status=$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)
-  if [[ "$status" != "install ok installed" ]]; then
+for spec in "${APT_PACKAGES[@]}"; do
+  if pkg="$(resolve_missing_pkg "$spec")"; then
     MISSING+=("$pkg")
   fi
 done
 
 if [[ "${#MISSING[@]}" -eq 0 ]]; then
-  echo "All required build and runtime dependencies are installed."
+  echo "All required $DEP_LABEL dependencies are installed."
   exit 0
 fi
 
-echo "Missing packages (${#MISSING[@]}):"
+echo "Missing $DEP_LABEL packages (${#MISSING[@]}):"
 printf '  %s\n' "${MISSING[@]}"
 
 if [[ "$CHECK_ONLY" -eq 1 ]]; then

@@ -19,13 +19,16 @@ offix/
 │   ├── sandbox-xdg-open               # Safe no-op xdg-open wrapper inside bwrap
 │   └── odt/home-current.xml           # Offline ODT config for Home 2024 Current zh-CN
 ├── scripts/
-│   ├── install-deps.sh                # Distro package installer (--check supported)
-│   ├── build-wine.sh                  # Full WoW64 Wine build, sysroot fallback & PE export/resource verification
+│   ├── install-deps.sh                # Distro package installer (--runtime-only / --check supported)
+│   ├── fetch-wine.sh                  # Download, SHA-256 verify & install prebuilt offix-wine release
+│   ├── build-wine.sh                  # Full WoW64 Wine source build & sysroot fallback (--build-wine)
+│   ├── verify-wine.py                 # Shared PE resource, export & Wayland driver verifier
 │   ├── fetch-media.sh                 # Official downloads with SHA-256 verification & cache reuse
 │   ├── setup-prefix.sh                # Non-destructive profile migration or fresh offline ODT install
 │   ├── extract-icons.py               # Pure-Python PE RT_GROUP_ICON -> hicolor PNG extractor
 │   └── desktop-integration.py         # .desktop, MIME icon XML, default handlers, GNOME Dock pinning
 ├── manifests/
+│   ├── wine-release.env               # Pinned prebuilt offix-wine release repo, tag & commit SHA
 │   ├── home-current.sha256            # Pinned Office Home 2024 Current (16.0.20625.20262) media
 │   └── runtimes.sha256                # Pinned MSXML6 SP2, Wine Gecko 2.47.4, Edge WebView2 159
 ├── docs/
