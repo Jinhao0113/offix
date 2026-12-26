@@ -97,8 +97,9 @@ Installation complete!
 Next steps:
   1. Launch Word, Excel, or PowerPoint from your Dock / app menu, or run:
        office2024 word
-  2. Sign in with a Microsoft account bound to a genuine Office Home 2024
-     Retail license (redeem your key first at https://setup.office.com).
+  2. Sign in with a Microsoft account that has a genuine Microsoft 365
+     subscription or Office Home 2024 Retail license (redeem retail keys
+     first at https://setup.office.com).
   3. Customize Direct2D antialiasing or native file dialog mode via:
        office2024 winecfg
 EOF

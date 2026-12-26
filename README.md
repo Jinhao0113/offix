@@ -1,8 +1,8 @@
 # Offix — Microsoft Office 2024 on Linux
 
-Run **Microsoft Office Home 2024 (Word, Excel, PowerPoint)** on Linux using the self-maintained **`offix-wine`** WoW64 branch (`wine/` submodule, branch `office-2024`, based on `wine-12.0-rc3`), complete with a one-click installer, native Wayland rendering, dual Windows 10 / GNOME UI theming, and seamless Linux desktop integration.
+Run **Microsoft Office Home 2024 / Microsoft 365 (Word, Excel, PowerPoint)** on Linux using the self-maintained **`offix-wine`** WoW64 branch (`wine/` submodule, branch `office-2024`, based on `wine-12.0-rc3`), complete with a one-click installer, native Wayland rendering, dual Windows 10 / GNOME UI theming, and seamless Linux desktop integration.
 
-> **Licensing Notice:** Editing documents requires a genuine **Microsoft Office Home 2024 Retail** license redeemed to your personal Microsoft account at <https://setup.office.com>. This project does **not** bypass licensing or redistribute proprietary Microsoft assets.
+> **Licensing Notice:** Editing documents requires a genuine **Microsoft 365** subscription or **Microsoft Office Home 2024 Retail** license on your Microsoft account (redeem retail product keys first at <https://setup.office.com>). This project does **not** bypass licensing or redistribute proprietary Microsoft assets.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repository and `offix-wine` subsystem layout, [docs/BOUNDARIES.md](docs/BOUNDARIES.md) for full scope and limitations, and [RESEARCH.md](RESEARCH.md) for archived Chinese research notes and evidence.
 
@@ -32,7 +32,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repository and `offix-w
 
 - `x86_64` Linux (tested on **Ubuntu 26.04 LTS**, GNOME Wayland)
 - Local Wayland display (`WAYLAND_DISPLAY`; legacy X11/XWayland supported via `OFFICE_DISPLAY_BACKEND=x11` or `auto`)
-- Genuine Microsoft Office Home 2024 Retail license (for document editing)
+- Genuine Microsoft 365 subscription or Microsoft Office Home 2024 Retail license (for document editing)
 - Internet access for initial submodule clone, build dependencies, and pinned official downloads
 
 ## Quick Start (One-Click Install)
@@ -64,7 +64,7 @@ Useful installer flags:
 ### After `./install.sh`: First Launch & Activation
 
 1. No additional Office installation is required — Word, Excel, and PowerPoint are already installed in `~/.local/share/office-for-linux/profile`.
-2. If you have not already bound your genuine **Office Home 2024 Retail** key to your personal Microsoft account, redeem it first in a web browser at <https://setup.office.com>.
+2. Make sure your Microsoft account has an active **Microsoft 365** subscription or a genuine **Office Home 2024 Retail** license (if you have a retail product key, redeem it first in a web browser at <https://setup.office.com>).
 3. Launch Word, Excel, or PowerPoint from the GNOME Dock / application menu, or run `office2024 word`.
 4. Sign in with that Microsoft account when prompted (do **not** click "I have a product key").
 5. *(Optional)* Run `office2024 winecfg` to adjust the display backend, Win10/GNOME UI style, Light/Dark mode, Direct2D antialiasing, or native file dialogs.
@@ -108,7 +108,7 @@ Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are sym
 
 ## Boundaries & Limitations
 
-- **Genuine Home 2024 Retail license required** for editing; redeem at <https://setup.office.com> before signing in (do not click "I have a product key").
+- **Genuine Microsoft 365 subscription or Home 2024 Retail license required** for editing — sign in with your Microsoft account (redeem retail keys at <https://setup.office.com> first; do not click "I have a product key").
 - **LTSC KMS cannot unlock editing** due to Microsoft's `sppsvc.exe` RSA-2048 `SLSetAuthenticationData` authentication gate.
 - **No implicit Gecko/Mono downloads** — `offix-wine` never fetches or auto-installs Gecko/Mono at runtime; Office 2024 explicitly loads its SHA-256 verified local Gecko 2.47.4 via `GeckoPath = Z:\gecko`.
 - **Word, Excel, and PowerPoint only** — Outlook, Access, and OneNote are not targeted.
