@@ -123,6 +123,8 @@ if [[ "$FRESH" -eq 1 || ! -d "$base_dir/prefix/drive_c/Program Files/Microsoft O
     ln -sfn /test "$WINEPREFIX/dosdevices/e:"
     wine reg add "HKCU\\Software\\Wine\\AppDefaults\\OfficeClickToRun.exe\\DllOverrides" /v appxdeploymentclient /t REG_SZ /d "" /f
     timeout -k 5 600 wine "E:\\setup.exe" /configure "E:\\test.xml"
+    timeout -k 5 30 wineboot -s || true
+    wineserver -k || true
     wineserver -w
   '
 
