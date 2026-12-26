@@ -62,22 +62,23 @@ All Wine fixes live directly as git commits on top of upstream tag `wine-12.0-rc
 - **`msado15/shcore/shell32`** — `ADODB.Stream` encodings, memstream `Commit`, and `BindData2` fallback.
 
 ### 3. Native Wayland Display & Desktop Integration
-- **`dlls/winewayland.drv`** (`xdg-activation-v1.xml`, `xdg-foreign-unstable-v2.xml`) — Child `client_surface` and popup `wl_subsurface` Z-order restacking, owned modal `xdg_toplevel_set_parent`, per-app desktop `app_id` mapping, `zxdg_exporter_v2` transient parent handle export, `xdg_activation_v1` focus activation, maximize/restore & fractional HiDPI geometry sync, `zwp_text_input_v3` IME HKL/cursor-rect handling, headless/DPMS output fallback, and multi-MIME clipboard support.
+- **`dlls/winewayland.drv`**, **`server/window.c`** (`xdg-activation-v1.xml`, `xdg-foreign-unstable-v2.xml`) — Child `client_surface` and popup `wl_subsurface` Z-order restacking, pointer cursor restoration on pointer enter/leave, layered child clipping (`server/window.c`) & restacking, owned modal `xdg_toplevel_set_parent`, per-app desktop `app_id` mapping, `zxdg_exporter_v2` transient parent handle export, `xdg_activation_v1` focus activation, maximize/restore & fractional HiDPI geometry sync, `zwp_text_input_v3` IME HKL/cursor-rect handling, headless/DPMS output fallback, and multi-MIME clipboard support.
+- **`dlls/win32u/dce.c`** — Cross-process remote window surface blit (`WM_WINE_REMOTE_BLIT`) for drivers without `pPutImage`.
 - **`dlls/comdlg32/host_dialog.c`** — Native `xdg-desktop-portal` FileChooser parented via `wayland:<handle>` (`zxdg_exporter_v2`) or `x11:<xid>`.
-- **`dlls/dwmapi/dwmapi_main.c`** — Outer Office frame border stripping (`office_frame_wndproc_outer` / `OFFICE_UNDECORATED=1`) with work-area clipping guard.
+- **`dlls/dwmapi/dwmapi_main.c`** — Outer Office frame border stripping (`office_frame_wndproc_outer` / `OFFICE_UNDECORATED=1`) with work-area clipping guard, and `DWMWA_USE_IMMERSIVE_DARK_MODE` (`19`/`20`) attribute read/write support.
 - **`dlls/msctf`** — TSF caret spot bridge to Wayland `zwp_text_input_v3` / XIM.
 - **`dlls/win32u/input.c`** — Non-blocking `WM_PALETTEISCHANGING` notification during window activation.
 - **`programs/explorer/desktop.c`** — Default graphics driver order updated to `mac,wayland,x11`.
 
-### 4. Dual Desktop UI Theme Engine & Settings
-- **`include/wine/modern_ui.h`** (registered in `include/Makefile.in`) — Shared theme tokens and style resolution (`MUI_STYLE_WIN10` vs `MUI_STYLE_GNOME`, controlled by `WINE_UI_STYLE` or `HKCU\Software\Wine\UI\Style`).
-- **`dlls/uxtheme`, `dlls/win32u/defwnd.c`** — Non-client frame, caption, and control theme painting.
-- **`dlls/user32`, `dlls/comctl32`, `dlls/comctl32_v6`** — Modernized button, combo, cursor/icon, message box, listview, progress bar, trackbar, and task dialog rendering.
+### 4. Dual Desktop UI Theme Engine (Light & Dark Modes) & Settings
+- **`include/wine/modern_ui.h`** (registered in `include/Makefile.in`) — Shared theme tokens and style resolution (`MUI_STYLE_WIN10` vs `MUI_STYLE_GNOME`, Light and Dark palettes, controlled by `WINE_UI_STYLE`, `WINE_DARK_MODE`, `HKCU\Software\Wine\UI\Style`, or `AppsUseLightTheme`).
+- **`dlls/uxtheme`, `dlls/win32u/{defwnd,menu,window}.c`** — Dark ordinals (`133`/`135`/`136`/`137`), `DarkMode_Explorer` / `__DarkMode` alias classes, dark scrollbars (`uxtheme/scrollbar.c`), dark non-client frames/titlebars/menus, owner-chain window icon lookup, and control theme painting.
+- **`dlls/user32`, `dlls/comctl32`, `dlls/comctl32_v6`** — Light & Dark button, checkbox, radio, scrollbar (`SCROLL_DrawDarkBar`), combo, cursor/icon, message box, listview (`bCustomBk`), treeview, progress bar, trackbar, task dialog rendering, and dynamic tooltip text buffers (`tooltips.c`).
 - **`dlls/credui`, `dlls/shell32`** — Updated credential dialogs, shell dialogs, file operation UI, and resources.
-- **`programs/wineboot`, `programs/winecfg`, `po/zh_CN.po`** — Restyled shutdown/boot UI, persistent display backend selector (`Wayland` / `Auto` / `X11`), UI style switcher (`Windows 10` / `GNOME`), Direct2D AA selector, and Chinese translations.
+- **`programs/wineboot`, `programs/winecfg`, `programs/notepad`, `po/zh_CN.po`** — Restyled shutdown/boot UI, persistent display backend selector (`Wayland` / `Auto` / `X11`), UI style switcher (`Windows 10` / `GNOME`), live Light/Dark **Color mode** toggle (broadcasting `ImmersiveColorSet` & `WM_THEMECHANGED`), Direct2D AA selector, `notepad.exe` HiDPI font scaling & Dark Mode, and Chinese translations.
 
 ### 5. Typography, Direct2D/DXGI & PDF/GDI+/EMF Rendering
-- **`dlls/dwrite`, `dlls/win32u/freetype.c`** — Quarter-pixel subpixel glyph origin caching and rasterization, `FT_Outline_EmboldenXY` stem darkening for small ppem, and legacy `GASP_DOGRAY` table bypass so smoothed fonts do not drop to 1-bit bitmaps.
+- **`dlls/dwrite`, `dlls/win32u/{font,freetype}.c`** — Quarter-pixel subpixel glyph origin caching and rasterization, `FT_Outline_EmboldenXY` stem darkening for small ppem, legacy `GASP_DOGRAY` table bypass so smoothed fonts do not drop to 1-bit bitmaps, and CR/LF control-character `.notdef` suppression (`font.c`).
 - **`dlls/d2d1`, `dlls/dxgi`** — HiDPI clip transform order, pixel unit mode, SVG root element, command list/effect playback with custom effect vertex shader & constant-buffer support, configurable analytical/4× MSAA antialiasing, and flip swapchain backbuffer copy preservation.
 - **`dlls/fontsub`** — HarfBuzz font subsetting for EMF-to-PDF export.
 - **`dlls/gdi32/emfdc.c`** — Respect `TA_UPDATECP` current position when recording `EMREXTTEXTOUTW` bounds.
@@ -85,7 +86,7 @@ All Wine fixes live directly as git commits on top of upstream tag `wine-12.0-rc
 
 ### 6. Offline-Clean Runtime Addon Policy
 - **`dlls/appwiz.cpl`** (`addons.c` deleted; `Makefile.in`, `appwiz.c`, `appwiz.h`, `appwiz.rc`, `res.h` cleaned) — Removed all download URLs, download/SHA/install dialogs, and implicit `~/.cache/wine` MSI installation. `start_params()` logs a warning and returns `TRUE` for `install_gecko` / `install_mono` so `shell32/control.c` exits cleanly instead of opening Add/Remove Programs.
-- **`dlls/mshtml/nsembed.c`** — Deleted `install_wine_gecko()` and its call; kept `find_wine_gecko_reg()`, `find_wine_gecko_datadir()`, and `find_wine_gecko_unix()` so explicit local `GeckoPath` loading continues to work.
+- **`dlls/mshtml/nsembed.c`** — Deleted `install_wine_gecko()` and its call; kept `find_wine_gecko_reg()`, `find_wine_gecko_datadir()`, and `find_wine_gecko_unix()` so explicit local `GeckoPath` loading continues to work, and added `xul.dll` `VirtualQuery` >32 MB stack clamp (`patch_xul_virtual_query`).
 - **`dlls/mscoree/mscoree_main.c`** — Deleted `invoke_appwiz()`; kept local runtime lookup helpers.
 
 ## Runtime Architecture & Data Layout

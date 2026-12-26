@@ -13,11 +13,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the repository and `offix-w
   - **All automatic Gecko and Mono network downloads, download dialogs, and implicit `~/.cache/wine` MSI auto-installs removed** (`appwiz.cpl/addons.c` deleted, `mshtml` and `mscoree` auto-install hooks removed). Explicit local runtime lookup paths remain intact (such as Office 2024's pinned `GeckoPath = Z:\gecko`).
 - **Native Wayland display (`winewayland.drv`) by default**:
   - Runs directly over Wayland without X11 or XWayland (`OFFICE_DISPLAY_BACKEND=wayland|auto|x11` remains configurable).
-  - Win32 child `client_surface` and popup `wl_subsurface` restacking (fixing Excel grid and Ribbon dropdowns), owned modal `xdg_toplevel_set_parent`, borderless Office framing, and maximize/restore geometry synchronization.
+  - Win32 child `client_surface` and popup `wl_subsurface` restacking (fixing Excel grid, Ribbon dropdowns, and layered child clipping/stacking), pointer cursor restoration, owned modal `xdg_toplevel_set_parent`, borderless Office framing, and maximize/restore geometry synchronization.
   - Per-app desktop `app_id` mapping, `zxdg_exporter_v2` transient parent handles for native `xdg-desktop-portal` file dialogs, and `xdg_activation_v1` focus handoff across single-session launches.
   - Fractional & integer HiDPI scaling (`96–192` DPI via `wp_fractional_scale_v1` + `wp_viewporter`), native `zwp_text_input_v3` CJK IME with TSF caret tracking, and multi-MIME Wayland clipboard (`UTF-8` plain text and `RTF`).
-- **Dual Desktop UI Theme Engine**:
-  - Switchable **Windows 10 Classic** and **Linux GNOME (Adwaita Light)** visual styles across Win32 frames, common controls, dialogs, `wineboot`, and `winecfg` (`WINE_UI_STYLE=win10|gnome` or via `office2024 winecfg`).
+- **Dual Desktop UI Theme Engine (Light & Dark Modes)**:
+  - Switchable **Windows 10 Classic** and **Linux GNOME (Adwaita)** visual styles in both **Light** and **Dark** color modes across Win32 frames, titlebars (`DWMWA_USE_IMMERSIVE_DARK_MODE`), menus, scrollbars, common controls (`DarkMode_Explorer`), dialogs, `wineboot`, `winecfg`, and `notepad.exe` (`WINE_UI_STYLE=win10|gnome`, `WINE_DARK_MODE=1|0`, or live-toggleable via `office2024 winecfg`).
 - **Typography, Direct2D/DXGI & Scientific Vector Rendering**:
   - DirectWrite quarter-pixel subpixel glyph positioning, FreeType stem darkening, and legacy `GASP_DOGRAY` table bypass so CJK and serif fonts stay smooth at desktop sizes.
   - Direct2D custom effect shader & constant-buffer playback, SVG/command-list rendering, and configurable analytical shader / 4× MSAA antialiasing, plus flip swapchain copy preservation in `dxgi`.
@@ -68,7 +68,7 @@ office2024 word [file ...]
 office2024 excel [file ...]
 office2024 powerpoint [file ...]
 office2024 open <file ...>        # Dispatch by extension (supports file:// URIs)
-office2024 winecfg                # Configure display backend, UI style, Direct2D AA & file dialogs
+office2024 winecfg                # Configure display backend, UI style, Light/Dark mode, Direct2D AA & file dialogs
 office2024 explorer [path]        # Test Nautilus file manager bridge
 office2024 doctor                 # Check Wine, prefix, icons, defaults, Dock & display
 office2024 desktop status         # Inspect desktop integration status
@@ -84,7 +84,8 @@ Short CLI aliases `office-word`, `office-excel`, and `office-powerpoint` are sym
 |---|---|
 | `OFFICE_DATA_DIR` | Data directory (default: `~/.local/share/office-for-linux`) |
 | `OFFICE_DISPLAY_BACKEND` | Display backend override: `wayland` (default, pure Wayland without X11), `auto` (Wayland then X11), or `x11` (persisted via `office2024 winecfg`) |
-| `WINE_UI_STYLE` | Wine dual UI theme override: `win10` (Windows 10 Classic) or `gnome` (Linux GNOME / Adwaita Light); also configurable in `office2024 winecfg` |
+| `WINE_UI_STYLE` | Wine dual UI theme override: `win10` (Windows 10 Classic) or `gnome` (Linux GNOME / Adwaita); also configurable in `office2024 winecfg` |
+| `WINE_DARK_MODE` | Wine color mode override: `1`/`true`/`dark` (Dark Mode) or `0`/`false`/`light` (Light Mode); also live-toggleable in `office2024 winecfg` (`AppsUseLightTheme`) |
 | `OFFICE_DPI` | Override DPI (`96`–`192`; auto-detected from Wayland/Mutter/GNOME) |
 | `OFFICE_GPU` | `auto` (default), `amd`, `nvidia`, or `all` |
 | `OFFICE_SWRAST=1` | Force Mesa software rendering |
